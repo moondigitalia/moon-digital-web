@@ -19,7 +19,7 @@ async function leerConNavegador(url, ms) {
     }
     navegador = await puppeteer.launch({ executablePath: ruta, args, headless: 'shell', defaultViewport: { width: 1280, height: 900 } });
     const pagina = await navegador.newPage();
-    await pagina.setUserAgent('Mozilla/5.0 (compatible; MOON-Digital-lector/1.0)');
+    await pagina.setUserAgent('Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36');
     await pagina.setExtraHTTPHeaders({ 'Accept-Language': 'es-MX,es;q=0.9' });
     // Fotos, videos y letras no hacen falta para leer: no se bajan (más rápido y menos memoria).
     await pagina.setRequestInterception(true);

@@ -25,10 +25,18 @@ function leerCuerpo(req) {
   });
 }
 
+// (30-nov-2026) Varias páginas (ej. las de medicomarketing.mx) cierran la puerta a quien se presenta como "lector":
+// se pide la página como la pide un navegador normal. Si aun así no abre, se abre con el navegador de verdad (abajo).
+const COMO_NAVEGADOR = {
+  'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0.0.0 Safari/537.36',
+  'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+  'Accept-Language': 'es-MX,es;q=0.9,en;q=0.5',
+};
 async function traer(url, ms) {
   const c = new AbortController(); const reloj = setTimeout(() => c.abort(), ms || 9000);
   try {
-    const r = await fetch(url, { signal: c.signal, redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MOON-Digital-lector/1.0)', 'Accept-Language': 'es-MX,es;q=0.9' } });
+    const r = await fetch(url, { signal: c.signal, redirect: 'follow', headers: COMO_NAVEGADOR });
+    if (!r.ok) console.log('TRAER', r.status, url);
     if (!r.ok || !/html|text/i.test(r.headers.get('content-type') || '')) return null;
     const html = (await r.text()).slice(0, 1500000);
     return { html, final: r.url || url };
@@ -112,7 +120,7 @@ async function textoDelCodigo(html, base) {
   const bajar = async u => {
     if (leidos.has(u.href) || leidos.size >= 10) return null; leidos.add(u.href);
     const c = new AbortController(); const reloj = setTimeout(() => c.abort(), 6000);
-    try { const r = await fetch(u.href, { signal: c.signal, headers: { 'User-Agent': 'Mozilla/5.0 (compatible; MOON-Digital-lector/1.0)' } }); return r.ok ? (await r.text()).slice(0, 4000000) : null; }
+    try { const r = await fetch(u.href, { signal: c.signal, headers: COMO_NAVEGADOR }); return r.ok ? (await r.text()).slice(0, 4000000) : null; }
     catch (e) { return null; } finally { clearTimeout(reloj); }
   };
   // Todo a la vez (no uno tras otro) para no pasarnos del tiempo: a lo mucho ~12 s extra.
@@ -135,7 +143,13 @@ async function leerSitio(entrada) {
   try { host = new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return { error: 'link' }; }
   if (RED_SOCIAL.test(host)) return { error: 'red_social' };
   const p = await traer(url, 7000);
-  if (!p) return { error: 'no_abre' };
+  if (!p) {
+    // No abrió (la página rechaza lectores, tarda o pide algo extra): se abre con el navegador de verdad.
+    const vista = await leerConNavegador(url, 30000).catch(() => null);
+    const visto = vista && vista.texto.replace(/\s+\n/g, '\n').trim();
+    if (!visto || visto.replace(/\s/g, '').length < 300) return { error: vista ? 'poco_texto' : 'no_abre' };
+    return { texto: ('Página: ' + vista.final + '\n' + [vista.titulo && 'Título: ' + vista.titulo, vista.desc && 'Descripción: ' + vista.desc].filter(Boolean).join('\n') + '\n' + visto).slice(0, MAX_TEXTO) };
+  }
   let texto = 'Página: ' + p.final + '\n' + aTexto(p.html);
   const extra = await Promise.all(enlacesUtiles(p.html, p.final).map(u => traer(u, 5000).then(x => x ? '\n\nPágina: ' + x.final + '\n' + aTexto(x.html) : '')));
   texto = (texto + extra.join('')).slice(0, MAX_TEXTO);
