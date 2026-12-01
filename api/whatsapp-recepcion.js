@@ -1,0 +1,256 @@
+// RECEPCIONISTA DE MOON POR WHATSAPP (Recepciones a Volumen, 1-dic-2026).
+// El WhatsApp Business del negocio sigue en su celular ("coexistencia"); un enchufe (Dualhook) hace que WhatsApp
+// mande aquí cada mensaje. La recepcionista contesta con LAS MISMAS instrucciones y LA MISMA agenda que en el teléfono.
+//
+// Dirección que se le da al enchufe:  https://moondigitalia.com/api/whatsapp-recepcion?c=<cliente>&k=<token>
+//   <token> = firma(CF_D1_TOKEN, cliente): nadie más puede escribir aquí. Sirve también como "verify token".
+// Lo de cada cliente vive en SU base (este repositorio es público):
+//   config 'whatsapp'      → { numero_id, llave, modo: 'prueba'|'real', solo_a: [10 dígitos], no_contesta: [10 dígitos],
+//                              silencio_horas: 12, api: 'https://api.dualhook.com/v25.0' }
+//   instrucciones → se leen de la recepcionista de voz en ElevenLabs (agente_id en config 'whatsapp'), así nunca se
+//                   desfasan de la llamada; si no se pueden leer, se usa config 'instrucciones' (copia de respaldo).
+// ?ensayo=1 (con el mismo token): contesta en la respuesta y no envía nada; cuenta como prueba.
+// Reglas: en modo prueba solo contesta a los números de solo_a y todo queda como prueba (sin avisos);
+// nunca contesta a no_contesta; si alguien del negocio escribió en ese chat, se calla silencio_horas.
+const crypto = require('crypto');
+const recepcion = require('./recepcion.js');
+
+const MODELOS = ['claude-haiku-5-5', 'claude-haiku-4-5'];
+const MAX_VUELTAS = 4;
+
+function token(cliente) {
+  return crypto.createHmac('sha256', String(process.env.CF_D1_TOKEN || '') + ':whatsapp-recepcion').update(cliente).digest('hex').slice(0, 32);
+}
+function igual(a, b) {
+  if (!a || !b) return false;
+  const x = Buffer.from(String(a)), y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+function base(cliente) {
+  let mapa = {};
+  try { mapa = JSON.parse(process.env.RECEPCION_BASES || '{}'); } catch (e) { mapa = {}; }
+  return /^[a-z0-9-]{2,40}$/.test(cliente || '') ? mapa[cliente] : null;
+}
+async function sql(bd, q, params) {
+  const { CF_ACCOUNT_ID, CF_D1_TOKEN } = process.env;
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/d1/database/${bd}/query`, {
+    method: 'POST', headers: { Authorization: `Bearer ${CF_D1_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sql: q, params: params || [] }), signal: AbortSignal.timeout(12000),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.success) throw new Error('base ' + r.status);
+  return ((j.result && j.result[0]) || {}).results || [];
+}
+function leer(req) {
+  if (req.body && typeof req.body === 'object') return Promise.resolve(req.body);
+  return new Promise((ok) => {
+    let s = '';
+    req.on('data', (c) => { s += c; if (s.length > 200000) req.destroy(); });
+    req.on('end', () => { try { ok(JSON.parse(s || '{}')); } catch (e) { ok({}); } });
+    req.on('error', () => ok({}));
+  });
+}
+const tel10 = (t) => { const d = String(t || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; };
+const ahoraIso = () => new Date().toISOString();
+
+// ---------- lo que llega de WhatsApp (formato oficial de Meta) ----------
+function eventos(cuerpo) {
+  const fuera = [];
+  for (const e of cuerpo.entry || []) for (const c of e.changes || []) {
+    const v = c.value || {};
+    if (c.field === 'messages') {
+      for (const m of v.messages || []) {
+        const texto = m.type === 'text' ? m.text && m.text.body
+          : m.type === 'button' ? m.button && m.button.text
+          : m.type === 'interactive' ? (m.interactive && ((m.interactive.button_reply || {}).title || (m.interactive.list_reply || {}).title)) : '';
+        fuera.push({ tipo: 'paciente', id: m.id, de: tel10(m.from), texto: texto || '', clase: m.type, nombre: ((v.contacts || [])[0] || {}).profile ? v.contacts[0].profile.name : '' });
+      }
+    }
+    if (c.field === 'smb_message_echoes') {
+      for (const m of v.message_echoes || v.messages || []) fuera.push({ tipo: 'negocio', id: m.id, de: tel10(m.to), texto: (m.text && m.text.body) || '' });
+    }
+  }
+  return fuera;
+}
+
+// ---------- las herramientas: las mismas de la llamada, contra la misma agenda ----------
+const HERRAMIENTAS = [
+  { name: 'ver_horarios', description: 'Consulta los horarios libres en la agenda real. Úsala SIEMPRE antes de ofrecer un día u hora, sin anunciarlo. Ofrece solo 2 o 3 de las opciones.',
+    input_schema: { type: 'object', properties: { tipo: { type: 'string', enum: ['primera_vez', 'seguimiento'] }, dia: { type: 'string', description: 'Solo si pidió un día concreto: AAAA-MM-DD.' } }, required: ['tipo'] } },
+  { name: 'apartar_cita', description: "Aparta la cita (queda 'por confirmar'). UNA sola vez, cuando ya tienes horario elegido, nombre y motivo. Si responde ocupado, ofrece las opciones que regresa. Si responde ya_tiene_cita, toma el recado.",
+    input_schema: { type: 'object', properties: { inicio: { type: 'string', description: "El campo 'inicio' EXACTO que regresó ver_horarios." }, tipo: { type: 'string', enum: ['primera_vez', 'seguimiento'] }, nombre: { type: 'string' }, motivo: { type: 'string' }, notas: { type: 'string' } }, required: ['inicio', 'tipo', 'nombre', 'motivo'] } },
+  { name: 'tomar_recado', description: 'Guarda un recado para el negocio. Cuando no quiere cita, pide cancelar, pregunta algo que no está en tu información, hay una urgencia o falla la agenda. Pregunta su nombre antes si no lo tienes.',
+    input_schema: { type: 'object', properties: { nombre: { type: 'string' }, recado: { type: 'string' }, urgente: { type: 'boolean' } }, required: ['nombre', 'recado', 'urgente'] } },
+];
+const ACCION = { ver_horarios: 'horarios', apartar_cita: 'apartar', tomar_recado: 'recado' };
+
+// Llama a la misma función que usa la llamada, por dentro (sin salir a internet).
+function usarAgenda(cuerpo) {
+  return new Promise((ok) => {
+    const req = { method: 'POST', headers: { 'x-recepcion-clave': process.env.RECEPCION_CLAVE || '' }, body: cuerpo };
+    const res = { _s: 200, setHeader() {}, status(s) { this._s = s; return this; }, json(j) { ok(j); } };
+    Promise.resolve(recepcion(req, res)).catch(() => ok({ ok: false, error: 'La agenda no respondió: toma el recado.' }));
+  });
+}
+
+async function pensar(sistema, mensajes, herramienta) {
+  const llave = process.env.ANTHROPIC_LLAVE;
+  for (const modelo of MODELOS) {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST', headers: { 'x-api-key': llave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
+      body: JSON.stringify({ model: modelo, max_tokens: 600, system: sistema, tools: HERRAMIENTAS, messages: mensajes }),
+      signal: AbortSignal.timeout(25000),
+    });
+    const j = await r.json().catch(() => ({}));
+    if (r.status === 404 || (r.status === 400 && /model/i.test((j.error || {}).message || ''))) continue;
+    if (!r.ok) throw new Error('modelo ' + r.status);
+    herramienta.gasto.push({ modelo, ...(j.usage || {}) });
+    return j;
+  }
+  throw new Error('sin modelo');
+}
+
+// Una vuelta de la recepcionista: lee la plática y regresa lo que hay que contestar.
+async function contestar({ instrucciones, cfg, cliente, telefono, nombrePerfil, historial, prueba, fechaTexto }) {
+  const sistema = [
+    { type: 'text', text: instrucciones, cache_control: { type: 'ephemeral' } },
+    { type: 'text', text: `\n\n## ESTA PLÁTICA\nEstás en el chat escrito de WhatsApp del negocio, no en llamada. Hoy es ${fechaTexto}. El número de la persona es ${telefono} (ya lo tienes: no se lo pidas; sí tiene WhatsApp).${nombrePerfil ? ` En su perfil aparece como "${nombrePerfil}" (confirma su nombre antes de apartar).` : ''} El aviso de privacidad ya se le mandó en el primer mensaje: no se lo vuelvas a preguntar si ya contestó. Aquí no hay llamada: no existe pasar la llamada ni colgar; en una urgencia toma el recado urgente y dile que la doctora le escribe o le llama en cuanto vea el aviso. Escribe como en WhatsApp: corto, sin asteriscos ni listas.` },
+  ];
+  const mensajes = historial.map((m) => ({ role: m.quien === 'paciente' ? 'user' : 'assistant', content: m.texto }));
+  // Dos mensajes seguidos del mismo lado se juntan (el modelo pide turnos alternados).
+  const juntos = [];
+  for (const m of mensajes) { const u = juntos[juntos.length - 1]; if (u && u.role === m.role) u.content += '\n' + m.content; else juntos.push({ ...m }); }
+  while (juntos.length && juntos[0].role !== 'user') juntos.shift();
+  const registro = { gasto: [], acciones: [] };
+  const conversacion = `wa-${telefono}-${new Date().toISOString().slice(0, 10)}`;
+  for (let i = 0; i < MAX_VUELTAS; i++) {
+    const r = await pensar(sistema, juntos, registro);
+    const usos = (r.content || []).filter((b) => b.type === 'tool_use');
+    if (!usos.length) {
+      const texto = (r.content || []).filter((b) => b.type === 'text').map((b) => b.text).join('\n').trim();
+      return { texto, registro };
+    }
+    juntos.push({ role: 'assistant', content: r.content });
+    const resultados = [];
+    for (const u of usos) {
+      const x = u.input || {};
+      const cuerpo = { accion: ACCION[u.name], cliente, conversacion, prueba, tipo: x.tipo, dia: x.dia, inicio: x.inicio, nombre: x.nombre, motivo: x.motivo, notas: x.notas, recado: x.recado, urgente: x.urgente === true, telefono_llamada: telefono, whatsapp: true };
+      const salida = ACCION[u.name] ? await usarAgenda(cuerpo) : { ok: false, error: 'herramienta desconocida' };
+      registro.acciones.push({ herramienta: u.name, ok: !!salida.ok });
+      resultados.push({ type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(salida) });
+    }
+    juntos.push({ role: 'user', content: resultados });
+  }
+  return { texto: '', registro };
+}
+
+// Las instrucciones vivas de la recepcionista de voz (una sola fuente para llamada y WhatsApp).
+async function instruccionesVivas(cfg, respaldo) {
+  const llave = process.env.ELEVENLABS_LECTURA;
+  if (cfg.agente_id && llave) {
+    try {
+      const r = await fetch(`https://api.elevenlabs.io/v1/convai/agents/${encodeURIComponent(cfg.agente_id)}`, { headers: { 'xi-api-key': llave }, signal: AbortSignal.timeout(6000) });
+      const j = await r.json().catch(() => ({}));
+      const t = (((j.conversation_config || {}).agent || {}).prompt || {}).prompt;
+      if (r.ok && t && t.length > 500) return { texto: t, fuente: 'elevenlabs' };
+    } catch (e) { /* se usa el respaldo */ }
+  }
+  return { texto: respaldo || '', fuente: 'respaldo' };
+}
+
+async function enviar(cfg, telefono, texto) {
+  const r = await fetch(`${cfg.api || 'https://api.dualhook.com/v25.0'}/${cfg.numero_id}/messages`, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + cfg.llave, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ messaging_product: 'whatsapp', recipient_type: 'individual', to: '52' + telefono, type: 'text', text: { preview_url: false, body: texto } }),
+    signal: AbortSignal.timeout(12000),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error('envío ' + r.status + ' ' + ((j.error || {}).message || ''));
+  return ((j.messages || [])[0] || {}).id || '';
+}
+
+const TABLA = `CREATE TABLE IF NOT EXISTS mensajes (id INTEGER PRIMARY KEY AUTOINCREMENT, wamid TEXT UNIQUE, telefono TEXT,
+  quien TEXT, texto TEXT, prueba INTEGER DEFAULT 0, creado TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')), detalle TEXT)`;
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+  const cliente = String(q.c || '');
+  const bd = base(cliente);
+  // Entra quien trae el token de la dirección (WhatsApp) o el candado de la agenda (MOON, para ensayos y preparar).
+  const conCandado = !!process.env.RECEPCION_CLAVE && igual(req.headers['x-recepcion-clave'], process.env.RECEPCION_CLAVE);
+  if (!bd || !(igual(q.k, token(cliente)) || conCandado)) { res.status(401).json({ ok: false }); return; }
+  if (conCandado && q.preparar === '1') {   // la dirección completa que se le da al enchufe
+    res.status(200).json({ ok: true, url: `https://moondigitalia.com/api/whatsapp-recepcion?c=${cliente}&k=${token(cliente)}` });
+    return;
+  }
+  if (conCandado && !igual(q.k, token(cliente)) && q.ensayo !== '1') { res.status(401).json({ ok: false }); return; }
+
+  // Verificación de WhatsApp al conectar la dirección.
+  if (req.method === 'GET') {
+    if (q['hub.mode'] === 'subscribe' && igual(q['hub.verify_token'], token(cliente))) { res.status(200).send(String(q['hub.challenge'] || '')); return; }
+    res.status(200).json({ ok: true, listo: true });
+    return;
+  }
+  if (req.method !== 'POST') { res.status(405).json({ ok: false }); return; }
+
+  const cuerpo = await leer(req);
+  const lista = eventos(cuerpo);
+  if (!lista.length) { res.status(200).json({ ok: true }); return; }   // estados (entregado, leído) y demás: nada que hacer
+  try {
+    await sql(bd, TABLA);
+    const filas = await sql(bd, "SELECT clave, valor FROM config WHERE clave IN ('whatsapp','instrucciones','negocio')");
+    const conf = Object.fromEntries(filas.map((f) => [f.clave, f.valor]));
+    const cfg = JSON.parse(conf.whatsapp || '{}');
+    const negocio = JSON.parse(conf.negocio || '{}');
+    const ensayo = q.ensayo === '1';   // contesta aquí mismo y no manda nada por WhatsApp (para probar el cerebro)
+    const prueba = ensayo || cfg.modo !== 'real';
+    const textos = [];
+    const hechos = [];
+
+    for (const ev of lista) {
+      // Lo que escribe alguien del negocio desde su app: se guarda y Sofía se calla en ese chat.
+      if (ev.tipo === 'negocio') {
+        await sql(bd, 'INSERT OR IGNORE INTO mensajes (wamid, telefono, quien, texto, prueba) VALUES (?, ?, ?, ?, ?)', [ev.id, ev.de, 'negocio', ev.texto, prueba ? 1 : 0]);
+        hechos.push('negocio');
+        continue;
+      }
+      if (!ev.de) continue;
+      const nuevo = await sql(bd, 'INSERT OR IGNORE INTO mensajes (wamid, telefono, quien, texto, prueba) VALUES (?, ?, ?, ?, ?) RETURNING id', [ev.id, ev.de, 'paciente', ev.texto || `[${ev.clase}]`, prueba ? 1 : 0]);
+      if (!nuevo.length) { hechos.push('repetido'); continue; }               // WhatsApp a veces manda dos veces lo mismo
+      if (!ensayo && prueba && !(cfg.solo_a || []).includes(ev.de)) { hechos.push('fuera de prueba'); continue; }
+      if ((cfg.no_contesta || []).includes(ev.de)) { hechos.push('no contesta'); continue; }
+      const horas = cfg.silencio_horas || 12;
+      const silencio = await sql(bd, "SELECT 1 FROM mensajes WHERE telefono = ? AND quien = 'negocio' AND creado > strftime('%Y-%m-%dT%H:%M:%SZ','now', ?) LIMIT 1", [ev.de, `-${horas} hours`]);
+      if (silencio.length) { hechos.push('lo atiende el negocio'); continue; }
+
+      let texto;
+      let registro = { gasto: [], acciones: [] };
+      if (ev.clase !== 'text' && !ev.texto) {
+        texto = 'Por aquí solo puedo leer mensajes escritos. ¿Me lo escribe, por favor?';
+      } else {
+        const historial = await sql(bd, "SELECT quien, texto FROM mensajes WHERE telefono = ? AND quien IN ('paciente','sofia') AND creado > strftime('%Y-%m-%dT%H:%M:%SZ','now','-24 hours') ORDER BY id DESC LIMIT 30", [ev.de]);
+        historial.reverse();
+        const primero = historial.filter((m) => m.quien === 'sofia').length === 0;
+        if (primero && cfg.saludo) {
+          texto = cfg.saludo;   // el saludo con el aviso de privacidad, igual que en la llamada
+        } else {
+          const viva = await instruccionesVivas(cfg, conf.instrucciones);
+          if (!viva.texto) throw new Error('sin instrucciones');
+          const r = await contestar({ instrucciones: viva.texto.replace(/\{\{system__caller_id\}\}/g, ev.de), cfg, cliente, telefono: ev.de, nombrePerfil: ev.nombre, historial, prueba, fechaTexto: recepcion._piezas.enPalabras(new Intl.DateTimeFormat('sv-SE', { timeZone: negocio.zona || 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T')) });
+          texto = r.texto; registro = r.registro;
+        }
+      }
+      if (!texto) { hechos.push('sin respuesta'); continue; }
+      const wamid = ensayo ? 'ensayo-' + ahoraIso() + Math.random() : await enviar(cfg, ev.de, texto);
+      if (ensayo) textos.push({ texto, acciones: registro.acciones, gasto: registro.gasto });
+      await sql(bd, 'INSERT INTO mensajes (wamid, telefono, quien, texto, prueba, detalle) VALUES (?, ?, ?, ?, ?, ?)', [wamid || 'sofia-' + ahoraIso() + Math.random(), ev.de, 'sofia', texto, prueba ? 1 : 0, JSON.stringify(registro)]);
+      hechos.push('contestó');
+    }
+    res.status(200).json(ensayo ? { ok: true, hechos, textos } : { ok: true, hechos });
+  } catch (e) {
+    console.error('[whatsapp-recepcion]', cliente, e.message);
+    res.status(200).json({ ok: false });   // a WhatsApp siempre 200: si no, reintenta y se duplica
+  }
+};
+module.exports._piezas = { eventos, token, contestar, HERRAMIENTAS };
