@@ -185,9 +185,19 @@ module.exports = async (req, res) => {
       }
       const fin = sumarMin(inicio, dur);
       const telefono = tel10(d.telefono) || tel10(d.telefono_llamada);
+      const conv = limpio(d.conversacion, 80);
+      // Una sola cita por confirmar por persona: si ya tiene una de otra llamada, no se duplica (toma recado).
+      if (telefono) {
+        const ya = await sql(bd, `SELECT inicio FROM citas WHERE telefono = ? AND estado = 'por_confirmar' AND prueba = ? AND COALESCE(conversacion,'') <> ? AND inicio >= ?`, [telefono, prueba, conv, ahoraLocal(cfg.zona)]);
+        if (ya.filas.length) { res.status(200).json({ ok: false, ya_tiene_cita: true, error: `Ya tiene una cita por confirmar (${enPalabras(ya.filas[0].inicio)}). No apartes otra: si la quiere cambiar, toma el recado.` }); return; }
+      }
       const r = await sql(bd, `INSERT INTO citas (inicio, fin, tipo, nombre, telefono, whatsapp, motivo, notas, conversacion, prueba)
         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM citas WHERE estado IN ${ESTADOS_OCUPAN} AND prueba = ? AND inicio < ? AND fin > ?)`,
-        [inicio, fin, tipo, nombre, telefono, d.whatsapp === false ? 0 : 1, limpio(d.motivo, 200), limpio(d.notas, 300), limpio(d.conversacion, 80), prueba, prueba, fin, inicio]);
+        [inicio, fin, tipo, nombre, telefono, d.whatsapp === false ? 0 : 1, limpio(d.motivo, 200), limpio(d.notas, 300), conv, prueba, prueba, fin, inicio]);
+      if (r.cambios && conv) {
+        // En la misma llamada solo vale la última: si ya había apartado otra, esa se libera.
+        await sql(bd, `UPDATE citas SET estado = 'reemplazada', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE conversacion = ? AND estado = 'por_confirmar' AND inicio <> ?`, [conv, inicio]);
+      }
       if (!r.cambios) {
         const otros = escoger((await disponibles(bd, cfg, cliente, tipo, null, prueba)).dias);
         res.status(200).json({ ok: false, ocupado: true, error: 'Alguien acaba de tomar ese horario. Ofrece estas opciones.', opciones: otros });
