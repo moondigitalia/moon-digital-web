@@ -117,6 +117,7 @@ async function disponibles(bd, cfg, cliente, tipo, dia, prueba) {
 }
 // Dos o tres opciones repartidas: la primera libre, una de otra parte del día y la del siguiente día con lugar.
 function escoger(dias) {
+  dias = dias.filter((x) => x[1].length);
   const out = [];
   if (!dias.length) return out;
   const [, h0] = dias[0];
@@ -166,7 +167,7 @@ module.exports = async (req, res) => {
     if (d.accion === 'horarios') {
       const { dias } = await disponibles(bd, cfg, cliente, tipo, d.dia, prueba);
       const opciones = escoger(dias);
-      if (!opciones.length) { res.status(200).json({ ok: true, opciones: [], nota: d.dia ? 'Ese día no hay lugar; ofrece buscar otro día.' : 'No hay lugar en las próximas semanas: toma el recado.' }); return; }
+      if (!opciones.length) { res.status(200).json({ ok: true, opciones: [], nota: d.dia ? ((cfg.cierres || []).some(([x, y]) => d.dia >= x && d.dia <= y) ? 'Ese día el negocio está cerrado; ofrece buscar otro día.' : 'Ese día no hay lugar; ofrece buscar otro día.') : 'No hay lugar en las próximas semanas: toma el recado.' }); return; }
       res.status(200).json({ ok: true, opciones });
       return;
     }
