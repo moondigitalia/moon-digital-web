@@ -130,7 +130,8 @@ function escoger(dias) {
 }
 
 // ---------- avisos a quien atiende el negocio ----------
-async function avisar(bd, cfg, texto) {
+async function avisar(bd, cfg, texto, cliente) {
+  texto += '\nÁbrelo aquí: ' + require('./recepcion-panel.js').link(cliente);
   const { filas } = await sql(bd, 'INSERT INTO avisos (para, texto) VALUES (?, ?) RETURNING id', [cfg.avisar_a || '', texto]);
   const llave = process.env.RECEPCION_AVISOS_LLAVE;
   if (!llave || !cfg.avisar_a) return; // queda guardado; sale cuando la puerta esté conectada (el panel ya lo muestra)
@@ -209,7 +210,7 @@ module.exports = async (req, res) => {
         res.status(200).json({ ok: false, ocupado: true, error: 'Alguien acaba de tomar ese horario. Ofrece estas opciones.', opciones: otros });
         return;
       }
-      if (!prueba) await avisar(bd, cfg, `Nueva cita por confirmar: ${nombre}, ${enPalabras(inicio)}. Motivo: ${limpio(d.motivo, 120) || 'sin motivo'}. Tel. ${telBonito(telefono)}.`);
+      if (!prueba) await avisar(bd, cfg, `Nueva cita por confirmar: ${nombre}, ${enPalabras(inicio)}. Motivo: ${limpio(d.motivo, 120) || 'sin motivo'}. Tel. ${telBonito(telefono)}.`, cliente);
       res.status(200).json({ ok: true, estado: 'por_confirmar', texto: enPalabras(inicio) });
       return;
     }
@@ -222,7 +223,7 @@ module.exports = async (req, res) => {
       const urgente = d.urgente === true ? 1 : 0;
       await sql(bd, 'INSERT INTO recados (nombre, telefono, recado, urgente, conversacion, prueba) VALUES (?, ?, ?, ?, ?, ?)',
         [nombre, telefono, recado, urgente, limpio(d.conversacion, 80), prueba]);
-      if (!prueba) await avisar(bd, cfg, `${urgente ? 'URGENTE · ' : ''}Recado de ${nombre || 'alguien que no dio su nombre'} (tel. ${telBonito(telefono)}): ${recado}`);
+      if (!prueba) await avisar(bd, cfg, `${urgente ? 'URGENTE · ' : ''}Recado de ${nombre || 'alguien que no dio su nombre'} (tel. ${telBonito(telefono)}): ${recado}`, cliente);
       res.status(200).json({ ok: true });
       return;
     }

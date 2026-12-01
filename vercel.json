@@ -66,6 +66,10 @@
     {
       "source": "/presentacion/:codigo",
       "destination": "/presentacion/index.html"
+    },
+    {
+      "source": "/panel/:cliente",
+      "destination": "/panel/index.html"
     }
   ],
   "redirects": [
