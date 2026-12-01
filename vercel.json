@@ -70,6 +70,10 @@
     {
       "source": "/panel/:cliente",
       "destination": "/panel/index.html"
+    },
+    {
+      "source": "/privacidad/:c",
+      "destination": "/api/privacidad-negocio?c=:c"
     }
   ],
   "redirects": [
