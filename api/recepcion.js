@@ -1,0 +1,220 @@
+// RECEPCIONISTA DE MOON (Recepciones a Volumen, 1-dic-2026): las herramientas que usa la recepcionista en la llamada.
+//   horarios → los horarios libres del negocio (su horario, sus cierres, sus citas y, si está conectado, su Google Calendar)
+//   apartar  → aparta una cita "por confirmar" en un solo paso (si alguien ganó ese horario, regresa otros)
+//   recado   → guarda un recado (urgente o no)
+// Sirve para cualquier negocio: lo de cada uno (horario, cierres, a quién avisar) vive en SU base, nunca en este código
+// (este repositorio es público). Cada cliente tiene su propia base: RECEPCION_BASES = {"<cliente>":"<id de su base>"}.
+// Quien llama a esta dirección trae la clave X-Recepcion-Clave (vive en Vercel y en ElevenLabs, nunca aquí).
+const crypto = require('crypto');
+
+const ESTADOS_OCUPAN = "('por_confirmar','confirmada')";
+const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const NUM = ['doce', 'una', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'];
+
+function igual(a, b) {
+  if (!a || !b) return false;
+  const x = Buffer.from(String(a)), y = Buffer.from(String(b));
+  return x.length === y.length && crypto.timingSafeEqual(x, y);
+}
+function leer(req) {
+  if (req.body && typeof req.body === 'object') return Promise.resolve(req.body);
+  return new Promise((ok) => {
+    let s = '';
+    req.on('data', (c) => { s += c; if (s.length > 20000) req.destroy(); });
+    req.on('end', () => { try { ok(JSON.parse(s || '{}')); } catch (e) { ok({}); } });
+    req.on('error', () => ok({}));
+  });
+}
+const limpio = (t, max) => String(t == null ? '' : t).replace(/[<>{}]/g, '').replace(/\s+/g, ' ').trim().slice(0, max || 300);
+
+function base(cliente) {
+  let mapa = {};
+  try { mapa = JSON.parse(process.env.RECEPCION_BASES || '{}'); } catch (e) { mapa = {}; }
+  return /^[a-z0-9-]{2,40}$/.test(cliente || '') ? mapa[cliente] : null;
+}
+// Devuelve el resultado completo (filas y cuántas cambió) de una instrucción en la base del cliente.
+async function sql(bd, q, params) {
+  const { CF_ACCOUNT_ID, CF_D1_TOKEN } = process.env;
+  const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/d1/database/${bd}/query`, {
+    method: 'POST',
+    headers: { Authorization: `Bearer ${CF_D1_TOKEN}`, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ sql: q, params: params || [] }),
+    signal: AbortSignal.timeout(12000),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok || !j.success) throw new Error('base ' + r.status);
+  const x = (j.result && j.result[0]) || {};
+  return { filas: x.results || [], cambios: (x.meta && x.meta.changes) || 0 };
+}
+
+// ---------- tiempo (todo en la hora local del negocio, "AAAA-MM-DDTHH:MM") ----------
+function ahoraLocal(zona) {
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+    .formatToParts(new Date()).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+const aMin = (h) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+const aHora = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`;
+function sumarDias(fecha, n) { const d = new Date(fecha + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function sumarMin(local, n) { const [f, h] = local.split('T'); const t = aMin(h) + n; return `${sumarDias(f, Math.floor(t / 1440))}T${aHora(((t % 1440) + 1440) % 1440)}`; }
+const diaSemana = (fecha) => new Date(fecha + 'T12:00:00Z').getUTCDay();
+
+function horaEnPalabras(h) {
+  const [hh, mm] = h.split(':').map(Number);
+  const nombre = NUM[hh % 12] + (mm === 30 ? ' y media' : mm === 15 ? ' y cuarto' : mm ? ' ' + mm : '');
+  const parte = hh < 12 ? 'de la mañana' : hh < 13 ? 'del mediodía' : hh < 19 ? 'de la tarde' : 'de la noche';
+  return `${hh % 12 === 1 ? 'la' : 'las'} ${nombre} ${parte}`;
+}
+function enPalabras(local) {
+  const [f, h] = local.split('T');
+  const [, m, d] = f.split('-').map(Number);
+  return `${DIAS[diaSemana(f)]} ${d} de ${MESES[m - 1]} a ${horaEnPalabras(h)}`;
+}
+
+// ---------- disponibilidad ----------
+async function ocupados(bd, cfg, desde, hasta, cliente, prueba) {
+  const { filas } = await sql(bd, `SELECT inicio, fin FROM citas WHERE estado IN ${ESTADOS_OCUPAN} AND prueba = ? AND inicio < ? AND fin > ?`, [prueba ? 1 : 0, hasta, desde]);
+  const lista = filas.map((f) => [f.inicio, f.fin]);
+  // Su Google Calendar (cuando esté conectado): solo libre u ocupado, nunca nombres.
+  const cal = process.env['RECEPCION_CAL_' + cliente.toUpperCase().replace(/-/g, '_')];
+  if (cal) {
+    const r = await fetch(cal + (cal.includes('?') ? '&' : '?') + 'desde=' + encodeURIComponent(desde) + '&hasta=' + encodeURIComponent(hasta), { signal: AbortSignal.timeout(10000), redirect: 'follow' });
+    const j = await r.json().catch(() => null);
+    if (!r.ok || !j || !Array.isArray(j.ocupado)) throw new Error('calendario');
+    for (const o of j.ocupado) lista.push([o[0], o[1]]);
+  }
+  return lista;
+}
+function huecosDelDia(cfg, fecha, dur, lista, minimo) {
+  if ((cfg.cierres || []).some(([a, b]) => fecha >= a && fecha <= b)) return [];
+  const ventanas = (cfg.horario || {})[String(diaSemana(fecha) || 7)] || [];
+  const salida = [];
+  for (const [a, b] of ventanas) {
+    for (let t = aMin(a); t + dur <= aMin(b); t += cfg.paso || 30) {
+      const ini = `${fecha}T${aHora(t)}`, fin = `${fecha}T${aHora(t + dur)}`;
+      if (ini < minimo) continue;
+      if (lista.some(([x, y]) => ini < y && fin > x)) continue;
+      salida.push(ini);
+    }
+  }
+  return salida;
+}
+async function disponibles(bd, cfg, cliente, tipo, dia, prueba) {
+  const dur = (cfg.duracion || {})[tipo] || 60;
+  const ahora = ahoraLocal(cfg.zona);
+  const minimo = sumarMin(ahora, (cfg.anticipo_horas || 2) * 60);
+  const hoy = ahora.slice(0, 10);
+  const ultimo = sumarDias(hoy, Math.max(cfg.dias_adelante || 21, 45));
+  const lista = await ocupados(bd, cfg, `${hoy}T00:00`, `${ultimo}T23:59`, cliente, prueba);
+  if (dia && /^\d{4}-\d{2}-\d{2}$/.test(dia)) return { dur, dias: [[dia, huecosDelDia(cfg, dia, dur, lista, minimo)]] };
+  const dias = [];
+  for (let i = 0, f = hoy; f <= ultimo && dias.length < 3; i++, f = sumarDias(hoy, i)) {
+    const h = huecosDelDia(cfg, f, dur, lista, minimo);
+    if (h.length) dias.push([f, h]);
+  }
+  return { dur, dias };
+}
+// Dos o tres opciones repartidas: la primera libre, una de otra parte del día y la del siguiente día con lugar.
+function escoger(dias) {
+  const out = [];
+  if (!dias.length) return out;
+  const [, h0] = dias[0];
+  out.push(h0[0]);
+  const otra = h0.find((x) => (x.slice(11) < '14:00') !== (h0[0].slice(11) < '14:00'));
+  if (otra) out.push(otra);
+  if (dias[1]) out.push(dias[1][1][0]);
+  else if (h0.length > 2 && !out.includes(h0[h0.length - 1])) out.push(h0[h0.length - 1]);
+  return out.slice(0, 3).map((inicio) => ({ inicio, texto: enPalabras(inicio) }));
+}
+
+// ---------- avisos a quien atiende el negocio ----------
+async function avisar(bd, cfg, texto) {
+  const { filas } = await sql(bd, 'INSERT INTO avisos (para, texto) VALUES (?, ?) RETURNING id', [cfg.avisar_a || '', texto]);
+  const llave = process.env.RECEPCION_AVISOS_LLAVE;
+  if (!llave || !cfg.avisar_a) return; // queda guardado; sale cuando la puerta esté conectada (el panel ya lo muestra)
+  try {
+    const r = await fetch(process.env.JASON_PUERTA_URL || 'https://jason.moondigitalia.workers.dev/api/puerta', {
+      method: 'POST', headers: { Authorization: 'Bearer ' + llave, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accion: 'mensaje', telefono: cfg.avisar_a, texto }), signal: AbortSignal.timeout(7000),
+    });
+    const j = await r.json().catch(() => ({}));
+    await sql(bd, 'UPDATE avisos SET estado = ?, intentos = intentos + 1, error = ? WHERE id = ?', [r.ok && j.ok ? 'enviado' : 'pendiente', r.ok && j.ok ? null : limpio(j.error || r.status, 120), filas[0].id]);
+  } catch (e) {
+    await sql(bd, 'UPDATE avisos SET intentos = intentos + 1, error = ? WHERE id = ?', [limpio(e.message, 120), filas[0].id]).catch(() => {});
+  }
+}
+const tel10 = (t) => { const d = String(t || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; };
+const telBonito = (t) => (t ? `${t.slice(0, 3)} ${t.slice(3, 6)} ${t.slice(6)}` : 'sin número');
+
+module.exports = async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  if (req.method !== 'POST') { res.status(405).json({ ok: false }); return; }
+  // Sin clave en Vercel (todavía en armado) solo se aceptan pruebas: nada cuenta como cita real ni manda avisos.
+  const conClave = !!process.env.RECEPCION_CLAVE;
+  if (conClave && !igual(req.headers['x-recepcion-clave'], process.env.RECEPCION_CLAVE)) { res.status(401).json({ ok: false }); return; }
+  const d = await leer(req);
+  const cliente = String(d.cliente || '');
+  const bd = base(cliente);
+  if (!bd) { res.status(404).json({ ok: false }); return; }
+  const prueba = !conClave || /^test-/.test(String(d.conversacion || '')) || d.prueba === true ? 1 : 0;
+  try {
+    const { filas } = await sql(bd, "SELECT valor FROM config WHERE clave = 'negocio'");
+    const cfg = JSON.parse(filas[0].valor);
+    const tipo = d.tipo === 'seguimiento' ? 'seguimiento' : 'primera_vez';
+
+    if (d.accion === 'horarios') {
+      const { dias } = await disponibles(bd, cfg, cliente, tipo, d.dia, prueba);
+      const opciones = escoger(dias);
+      if (!opciones.length) { res.status(200).json({ ok: true, opciones: [], nota: d.dia ? 'Ese día no hay lugar; ofrece buscar otro día.' : 'No hay lugar en las próximas semanas: toma el recado.' }); return; }
+      res.status(200).json({ ok: true, opciones });
+      return;
+    }
+
+    if (d.accion === 'apartar') {
+      const inicio = String(d.inicio || '');
+      const nombre = limpio(d.nombre, 80);
+      if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(inicio) || !nombre) { res.status(200).json({ ok: false, error: 'Falta el horario exacto (inicio de ver_horarios) o el nombre.' }); return; }
+      const { dur, dias } = await disponibles(bd, cfg, cliente, tipo, inicio.slice(0, 10), prueba);
+      const libres = (dias[0] && dias[0][1]) || [];
+      if (!libres.includes(inicio)) {
+        const otros = escoger((await disponibles(bd, cfg, cliente, tipo, null, prueba)).dias);
+        res.status(200).json({ ok: false, ocupado: true, error: 'Ese horario ya no está libre. Ofrece estas opciones.', opciones: otros });
+        return;
+      }
+      const fin = sumarMin(inicio, dur);
+      const telefono = tel10(d.telefono) || tel10(d.telefono_llamada);
+      const r = await sql(bd, `INSERT INTO citas (inicio, fin, tipo, nombre, telefono, whatsapp, motivo, notas, conversacion, prueba)
+        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM citas WHERE estado IN ${ESTADOS_OCUPAN} AND prueba = ? AND inicio < ? AND fin > ?)`,
+        [inicio, fin, tipo, nombre, telefono, d.whatsapp === false ? 0 : 1, limpio(d.motivo, 200), limpio(d.notas, 300), limpio(d.conversacion, 80), prueba, prueba, fin, inicio]);
+      if (!r.cambios) {
+        const otros = escoger((await disponibles(bd, cfg, cliente, tipo, null, prueba)).dias);
+        res.status(200).json({ ok: false, ocupado: true, error: 'Alguien acaba de tomar ese horario. Ofrece estas opciones.', opciones: otros });
+        return;
+      }
+      if (!prueba) await avisar(bd, cfg, `Nueva cita por confirmar: ${nombre}, ${enPalabras(inicio)}. Motivo: ${limpio(d.motivo, 120) || 'sin motivo'}. Tel. ${telBonito(telefono)}.`);
+      res.status(200).json({ ok: true, estado: 'por_confirmar', texto: enPalabras(inicio) });
+      return;
+    }
+
+    if (d.accion === 'recado') {
+      const recado = limpio(d.recado, 500);
+      if (!recado) { res.status(200).json({ ok: false, error: 'Falta qué necesita.' }); return; }
+      const nombre = limpio(d.nombre, 80);
+      const telefono = tel10(d.telefono) || tel10(d.telefono_llamada);
+      const urgente = d.urgente === true ? 1 : 0;
+      await sql(bd, 'INSERT INTO recados (nombre, telefono, recado, urgente, conversacion, prueba) VALUES (?, ?, ?, ?, ?, ?)',
+        [nombre, telefono, recado, urgente, limpio(d.conversacion, 80), prueba]);
+      if (!prueba) await avisar(bd, cfg, `${urgente ? 'URGENTE · ' : ''}Recado de ${nombre || 'alguien que no dio su nombre'} (tel. ${telBonito(telefono)}): ${recado}`);
+      res.status(200).json({ ok: true });
+      return;
+    }
+    res.status(400).json({ ok: false, error: 'accion: horarios, apartar o recado' });
+  } catch (e) {
+    console.error('[recepcion]', cliente, e.message);
+    // La recepcionista, si algo falla, no ofrece horarios: toma el recado (regla R4).
+    res.status(200).json({ ok: false, error: 'La agenda no respondió: no ofrezcas horarios; toma el recado.' });
+  }
+};
+// Para las pruebas locales (sin base): las piezas puras.
+module.exports._piezas = { enPalabras, huecosDelDia, escoger, sumarMin };
