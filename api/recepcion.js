@@ -176,6 +176,14 @@ module.exports = async (req, res) => {
       const inicio = String(d.inicio || '');
       const nombre = limpio(d.nombre, 80);
       if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(inicio) || !nombre) { res.status(200).json({ ok: false, error: 'Falta el horario exacto (inicio de ver_horarios) o el nombre.' }); return; }
+      const conv = limpio(d.conversacion, 80);
+      const telefono = tel10(d.telefono) || tel10(d.telefono_llamada);
+      // La misma llamada vuelve a apartar el mismo horario (por ejemplo, para agregar su WhatsApp): se actualiza, no se duplica.
+      if (conv) {
+        const misma = await sql(bd, `UPDATE citas SET nombre = ?, telefono = COALESCE(NULLIF(?, ''), telefono), whatsapp = ?, motivo = COALESCE(NULLIF(?, ''), motivo), notas = COALESCE(NULLIF(?, ''), notas), cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now')
+          WHERE conversacion = ? AND inicio = ? AND estado = 'por_confirmar'`, [nombre, telefono, d.whatsapp === false ? 0 : 1, limpio(d.motivo, 200), limpio(d.notas, 300), conv, inicio]);
+        if (misma.cambios) { res.status(200).json({ ok: true, estado: 'por_confirmar', texto: enPalabras(inicio), nota: 'Es la misma cita; solo se actualizaron sus datos.' }); return; }
+      }
       const { dur, dias } = await disponibles(bd, cfg, cliente, tipo, inicio.slice(0, 10), prueba);
       const libres = (dias[0] && dias[0][1]) || [];
       if (!libres.includes(inicio)) {
@@ -184,8 +192,6 @@ module.exports = async (req, res) => {
         return;
       }
       const fin = sumarMin(inicio, dur);
-      const telefono = tel10(d.telefono) || tel10(d.telefono_llamada);
-      const conv = limpio(d.conversacion, 80);
       // Una sola cita por confirmar por persona: si ya tiene una de otra llamada, no se duplica (toma recado).
       if (telefono) {
         const ya = await sql(bd, `SELECT inicio FROM citas WHERE telefono = ? AND estado = 'por_confirmar' AND prueba = ? AND COALESCE(conversacion,'') <> ? AND inicio >= ?`, [telefono, prueba, conv, ahoraLocal(cfg.zona)]);
