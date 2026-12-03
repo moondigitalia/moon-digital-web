@@ -6,12 +6,12 @@
 //   <token> = firma(CF_D1_TOKEN, cliente): nadie más puede escribir aquí. Sirve también como "verify token".
 // Lo de cada cliente vive en SU base (este repositorio es público):
 //   config 'whatsapp'      → { numero_id, llave, modo: 'prueba'|'real', solo_a: [10 dígitos], no_contesta: [10 dígitos],
-//                              silencio_horas: 12, api: 'https://api.dualhook.com/v25.0' }
+//                              minutos_persona: 5, api: 'https://api.dualhook.com/v25.0' }
 //   instrucciones → se leen de la recepcionista de voz en ElevenLabs (agente_id en config 'whatsapp'), así nunca se
 //                   desfasan de la llamada; si no se pueden leer, se usa config 'instrucciones' (copia de respaldo).
 // ?ensayo=1 (con el mismo token): contesta en la respuesta y no envía nada; cuenta como prueba.
 // Reglas: en modo prueba solo contesta a los números de solo_a y todo queda como prueba (sin avisos);
-// nunca contesta a no_contesta; si alguien del negocio escribió en ese chat, se calla silencio_horas.
+// nunca contesta a no_contesta; si alguien del negocio escribió en ese chat hace menos de minutos_persona (5), se calla; después retoma.
 const crypto = require('crypto');
 const recepcion = require('./recepcion.js');
 
@@ -125,13 +125,13 @@ async function pensar(sistema, mensajes, herramienta) {
 async function contestar({ instrucciones, cfg, cliente, telefono, nombrePerfil, historial, prueba, fechaTexto }) {
   const sistema = [
     { type: 'text', text: instrucciones, cache_control: { type: 'ephemeral' } },
-    { type: 'text', text: `\n\n## ESTA PLÁTICA\nEstás en el chat escrito de WhatsApp del negocio, no en llamada. Hoy es ${fechaTexto}. El número de la persona es ${telefono} (ya lo tienes: no se lo pidas; sí tiene WhatsApp).${nombrePerfil ? ` En su perfil aparece como "${nombrePerfil}" (confirma su nombre antes de apartar).` : ''} El aviso de privacidad ya se le mandó en el primer mensaje: no se lo vuelvas a preguntar si ya contestó. Aquí no hay llamada: no existe pasar la llamada ni colgar; en una urgencia toma el recado urgente y dile que la doctora le escribe o le llama en cuanto vea el aviso. Escribe como en WhatsApp: corto, sin asteriscos ni listas. Las notas entre corchetes en tus mensajes anteriores las pone el sistema con lo que de verdad hiciste: créelas y nunca las escribas tú.` },
+    { type: 'text', text: `\n\n## ESTA PLÁTICA\nEstás en el chat escrito de WhatsApp del negocio, no en llamada. Hoy es ${fechaTexto}. El número de la persona es ${telefono} (ya lo tienes: no se lo pidas; sí tiene WhatsApp).${nombrePerfil ? ` En su perfil aparece como "${nombrePerfil}" (confirma su nombre antes de apartar).` : ''} El aviso de privacidad ya se le mandó en el primer mensaje: no se lo vuelvas a preguntar si ya contestó. Aquí no hay llamada: no existe pasar la llamada ni colgar; en una urgencia toma el recado urgente y dile que la doctora le escribe o le llama en cuanto vea el aviso. Escribe como en WhatsApp: corto, sin asteriscos ni listas. Las notas entre corchetes en tus mensajes anteriores las pone el sistema con lo que de verdad hiciste: créelas y nunca las escribas tú. Si antes contestaba una persona del negocio y ahora te toca a ti, retoma con naturalidad ("Disculpe la espera, le ayudo yo") y sigue desde lo que ya se platicó, sin contradecir a esa persona.` },
   ];
   const mensajes = historial.map((m) => {
     let hechos = [];
     try { hechos = (JSON.parse(m.detalle || '{}').acciones || []).filter((a) => a.hecho).map((a) => a.hecho); } catch (e) {}
     const nota = hechos.length ? `[Ya hecho en el sistema en este mensaje: ${hechos.join('; ')}. Si apartas otra hora, la anterior se reemplaza sola.]\n` : '';
-    return { role: m.quien === 'paciente' ? 'user' : 'assistant', content: nota + m.texto };
+    return { role: m.quien === 'paciente' ? 'user' : 'assistant', content: (m.quien === 'negocio' ? '[Esto lo escribió una persona del negocio, no tú]\n' : '') + nota + m.texto };
   });
   // Dos mensajes seguidos del mismo lado se juntan (el modelo pide turnos alternados).
   const juntos = [];
@@ -263,8 +263,10 @@ module.exports = async (req, res) => {
       if (!nuevo.length) { hechos.push('repetido'); continue; }               // WhatsApp a veces manda dos veces lo mismo
       if (!ensayo && prueba && !(cfg.solo_a || []).includes(ev.de)) { hechos.push('fuera de prueba'); continue; }
       if ((cfg.no_contesta || []).includes(ev.de)) { hechos.push('no contesta'); continue; }
-      const horas = cfg.silencio_horas || 12;
-      const silencio = await sql(bd, "SELECT 1 FROM mensajes WHERE telefono = ? AND quien = 'negocio' AND creado > strftime('%Y-%m-%dT%H:%M:%SZ','now', ?) LIMIT 1", [ev.de, `-${horas} hours`]);
+      // Coexistencia: si una persona del negocio escribió en este chat hace menos de N minutos, ella atiende.
+      // Si ya pasaron N minutos sin que escriba, Sofía retoma en cuanto el paciente vuelve a escribir.
+      const minutos = cfg.minutos_persona || 5;
+      const silencio = await sql(bd, "SELECT 1 FROM mensajes WHERE telefono = ? AND quien = 'negocio' AND creado > strftime('%Y-%m-%dT%H:%M:%SZ','now', ?) LIMIT 1", [ev.de, `-${minutos} minutes`]);
       if (silencio.length) { hechos.push('lo atiende el negocio'); continue; }
 
       let texto;
@@ -272,9 +274,9 @@ module.exports = async (req, res) => {
       if (ev.clase !== 'text' && !ev.texto) {
         texto = 'Por aquí solo puedo leer mensajes escritos. ¿Me lo escribe, por favor?';
       } else {
-        const historial = await sql(bd, "SELECT quien, texto, detalle FROM mensajes WHERE telefono = ? AND quien IN ('paciente','sofia') AND creado > strftime('%Y-%m-%dT%H:%M:%SZ','now','-24 hours') ORDER BY id DESC LIMIT 30", [ev.de]);
+        const historial = await sql(bd, "SELECT quien, texto, detalle FROM mensajes WHERE telefono = ? AND quien IN ('paciente','sofia','negocio') AND creado > strftime('%Y-%m-%dT%H:%M:%SZ','now','-24 hours') ORDER BY id DESC LIMIT 30", [ev.de]);
         historial.reverse();
-        const primero = historial.filter((m) => m.quien === 'sofia').length === 0;
+        const primero = historial.filter((m) => m.quien !== 'paciente').length === 0;
         if (primero && cfg.saludo) {
           texto = cfg.saludo;   // el saludo con el aviso de privacidad, igual que en la llamada
         } else {
