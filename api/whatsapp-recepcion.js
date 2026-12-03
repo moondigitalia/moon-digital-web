@@ -109,13 +109,13 @@ async function pensar(sistema, mensajes, herramienta) {
   for (const modelo of MODELOS) {
     const r = await fetch('https://api.anthropic.com/v1/messages', {
       method: 'POST', headers: { 'x-api-key': llave, 'anthropic-version': '2023-06-01', 'content-type': 'application/json' },
-      body: JSON.stringify({ model: modelo, max_tokens: 600, system: sistema, tools: HERRAMIENTAS, messages: mensajes }),
+      body: JSON.stringify({ model: modelo, max_tokens: 2000, system: sistema, tools: HERRAMIENTAS, messages: mensajes }),
       signal: AbortSignal.timeout(25000),
     });
     const j = await r.json().catch(() => ({}));
     if (r.status === 404 || (r.status === 400 && /model/i.test((j.error || {}).message || ''))) continue;
     if (!r.ok) throw new Error('modelo ' + r.status);
-    herramienta.gasto.push({ modelo, ...(j.usage || {}) });
+    herramienta.gasto.push({ modelo, fin: j.stop_reason, ...(j.usage || {}) });
     return j;
   }
   throw new Error('sin modelo');
