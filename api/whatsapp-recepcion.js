@@ -50,6 +50,17 @@ function leer(req) {
     req.on('error', () => ok({}));
   });
 }
+function leerForm(req) {
+  if (req.body && typeof req.body === 'object') return Promise.resolve(req.body);
+  return new Promise((ok) => {
+    let s = '';
+    req.on('data', (c) => { s += c; if (s.length > 5000) req.destroy(); });
+    req.on('end', () => ok(Object.fromEntries(new URLSearchParams(s))));
+    req.on('error', () => ok({}));
+  });
+}
+const pagina = (cuerpo) => `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Conectar WhatsApp · MOON</title>
+<style>body{font-family:system-ui,sans-serif;max-width:30rem;margin:0 auto;padding:1.5rem;font-size:17px;color:#111;background:#f6f3ee;line-height:1.45}h1{font-size:1.4rem}label{display:block;margin:1rem 0;font-weight:600}input{display:block;width:100%;box-sizing:border-box;margin-top:.35rem;padding:.8rem;font-size:16px;border:1px solid #bbb;border-radius:999px}button{margin-top:.5rem;padding:.85rem 1.6rem;font-size:16px;font-weight:700;border:0;border-radius:999px;background:#1d3fbf;color:#fff}</style></head><body>${cuerpo}</body></html>`;
 const tel10 = (t) => { const d = String(t || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; };
 const ahoraIso = () => new Date().toISOString();
 
@@ -186,6 +197,28 @@ module.exports = async (req, res) => {
   }
   if (conCandado && !igual(q.k, token(cliente)) && q.ensayo !== '1') { res.status(401).json({ ok: false }); return; }
 
+  // Página para conectar: quien conecta pega aquí lo que le dio el enchufe (nunca en un chat).
+  if (q.conectar === '1' && igual(q.k, token(cliente))) {
+    if (req.method === 'POST') {
+      const d = await leerForm(req);
+      const filas = await sql(bd, "SELECT valor FROM config WHERE clave = 'whatsapp'");
+      const cfg = JSON.parse((filas[0] || {}).valor || '{}');
+      if (d.numero_id) cfg.numero_id = String(d.numero_id).replace(/\D/g, '').slice(0, 30);
+      if (d.llave) cfg.llave = String(d.llave).trim().slice(0, 300);
+      if (d.solo_a) cfg.solo_a = String(d.solo_a).split(/[,\s]+/).map(tel10).filter(Boolean);
+      await sql(bd, "INSERT INTO config (clave, valor) VALUES ('whatsapp', ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor", [JSON.stringify(cfg)]);
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.status(200).send(pagina(`<h1>Guardado</h1><p>Número de WhatsApp: ${cfg.numero_id ? 'listo' : 'falta'}<br>Llave del enchufe: ${cfg.llave ? 'lista' : 'falta'}<br>Sofía le contesta solo a: ${(cfg.solo_a || []).join(', ') || 'nadie todavía'}</p><p>Ya puedes cerrar esta página.</p>`));
+      return;
+    }
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.status(200).send(pagina(`<h1>Conectar WhatsApp</h1><p>Pega aquí lo que te dio Dualhook. Se guarda directo; no lo mandes por ningún chat.</p>
+<form method="post"><label>Phone number ID<input name="numero_id" inputmode="numeric" autocomplete="off"></label>
+<label>Llave (empieza con dh_live_)<input name="llave" autocomplete="off"></label>
+<label>Tu número personal para la prueba (10 dígitos)<input name="solo_a" inputmode="numeric" autocomplete="off"></label>
+<button>Guardar</button></form>`));
+    return;
+  }
   // Verificación de WhatsApp al conectar la dirección.
   if (req.method === 'GET') {
     if (q['hub.mode'] === 'subscribe' && igual(q['hub.verify_token'], token(cliente))) { res.status(200).send(String(q['hub.challenge'] || '')); return; }
