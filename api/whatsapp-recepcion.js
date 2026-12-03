@@ -78,7 +78,7 @@ function eventos(cuerpo) {
       }
     }
     if (c.field === 'smb_message_echoes') {
-      for (const m of v.message_echoes || v.messages || []) fuera.push({ tipo: 'negocio', id: m.id, de: tel10(m.to), texto: (m.text && m.text.body) || '' });
+      for (const m of v.message_echoes || v.messages || []) fuera.push({ tipo: 'negocio', id: m.id, de: tel10(m.to), texto: (m.text && m.text.body) || '', clase: m.type || 'sin_tipo' });
     }
   }
   return fuera;
@@ -244,7 +244,10 @@ module.exports = async (req, res) => {
     for (const ev of lista) {
       // Lo que escribe alguien del negocio desde su app: se guarda y Sofía se calla en ese chat.
       if (ev.tipo === 'negocio') {
-        await sql(bd, 'INSERT OR IGNORE INTO mensajes (wamid, telefono, quien, texto, prueba) VALUES (?, ?, ?, ?, ?)', [ev.id, ev.de, 'negocio', ev.texto, prueba ? 1 : 0]);
+        // Solo cuenta como "lo atiende una persona" lo que de verdad escribió o mandó alguien
+        // (texto, foto, audio, documento…). Reacciones, ediciones y avisos del sistema no callan a Sofía.
+        const real = ev.texto || ['image', 'audio', 'video', 'document', 'sticker', 'location', 'contacts', 'voice'].includes(ev.clase);
+        await sql(bd, 'INSERT OR IGNORE INTO mensajes (wamid, telefono, quien, texto, prueba, detalle) VALUES (?, ?, ?, ?, ?, ?)', [ev.id, ev.de, real ? 'negocio' : 'negocio-aviso', ev.texto || `[${ev.clase}]`, prueba ? 1 : 0, JSON.stringify({ clase: ev.clase })]);
         hechos.push('negocio');
         continue;
       }
