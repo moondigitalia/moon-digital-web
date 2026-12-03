@@ -125,9 +125,14 @@ async function pensar(sistema, mensajes, herramienta) {
 async function contestar({ instrucciones, cfg, cliente, telefono, nombrePerfil, historial, prueba, fechaTexto }) {
   const sistema = [
     { type: 'text', text: instrucciones, cache_control: { type: 'ephemeral' } },
-    { type: 'text', text: `\n\n## ESTA PLÁTICA\nEstás en el chat escrito de WhatsApp del negocio, no en llamada. Hoy es ${fechaTexto}. El número de la persona es ${telefono} (ya lo tienes: no se lo pidas; sí tiene WhatsApp).${nombrePerfil ? ` En su perfil aparece como "${nombrePerfil}" (confirma su nombre antes de apartar).` : ''} El aviso de privacidad ya se le mandó en el primer mensaje: no se lo vuelvas a preguntar si ya contestó. Aquí no hay llamada: no existe pasar la llamada ni colgar; en una urgencia toma el recado urgente y dile que la doctora le escribe o le llama en cuanto vea el aviso. Escribe como en WhatsApp: corto, sin asteriscos ni listas.` },
+    { type: 'text', text: `\n\n## ESTA PLÁTICA\nEstás en el chat escrito de WhatsApp del negocio, no en llamada. Hoy es ${fechaTexto}. El número de la persona es ${telefono} (ya lo tienes: no se lo pidas; sí tiene WhatsApp).${nombrePerfil ? ` En su perfil aparece como "${nombrePerfil}" (confirma su nombre antes de apartar).` : ''} El aviso de privacidad ya se le mandó en el primer mensaje: no se lo vuelvas a preguntar si ya contestó. Aquí no hay llamada: no existe pasar la llamada ni colgar; en una urgencia toma el recado urgente y dile que la doctora le escribe o le llama en cuanto vea el aviso. Escribe como en WhatsApp: corto, sin asteriscos ni listas. Las notas entre corchetes en tus mensajes anteriores las pone el sistema con lo que de verdad hiciste: créelas y nunca las escribas tú.` },
   ];
-  const mensajes = historial.map((m) => ({ role: m.quien === 'paciente' ? 'user' : 'assistant', content: m.texto }));
+  const mensajes = historial.map((m) => {
+    let hechos = [];
+    try { hechos = (JSON.parse(m.detalle || '{}').acciones || []).filter((a) => a.hecho).map((a) => a.hecho); } catch (e) {}
+    const nota = hechos.length ? `[Ya hecho en el sistema en este mensaje: ${hechos.join('; ')}. Si apartas otra hora, la anterior se reemplaza sola.]\n` : '';
+    return { role: m.quien === 'paciente' ? 'user' : 'assistant', content: nota + m.texto };
+  });
   // Dos mensajes seguidos del mismo lado se juntan (el modelo pide turnos alternados).
   const juntos = [];
   for (const m of mensajes) { const u = juntos[juntos.length - 1]; if (u && u.role === m.role) u.content += '\n' + m.content; else juntos.push({ ...m }); }
@@ -147,7 +152,9 @@ async function contestar({ instrucciones, cfg, cliente, telefono, nombrePerfil, 
       const x = u.input || {};
       const cuerpo = { accion: ACCION[u.name], cliente, conversacion, prueba, tipo: x.tipo, dia: x.dia, inicio: x.inicio, nombre: x.nombre, motivo: x.motivo, notas: x.notas, recado: x.recado, urgente: x.urgente === true, telefono_llamada: telefono, whatsapp: true };
       const salida = ACCION[u.name] ? await usarAgenda(cuerpo) : { ok: false, error: 'herramienta desconocida' };
-      registro.acciones.push({ herramienta: u.name, ok: !!salida.ok });
+      registro.acciones.push({ herramienta: u.name, ok: !!salida.ok,
+        ...(u.name === 'apartar_cita' && salida.ok ? { hecho: `cita apartada (por confirmar) para ${x.inicio} a nombre de ${x.nombre}` } : {}),
+        ...(u.name === 'tomar_recado' && salida.ok ? { hecho: `recado guardado${x.urgente ? ' como urgente' : ''}` } : {}) });
       resultados.push({ type: 'tool_result', tool_use_id: u.id, content: JSON.stringify(salida) });
     }
     juntos.push({ role: 'user', content: resultados });
@@ -265,7 +272,7 @@ module.exports = async (req, res) => {
       if (ev.clase !== 'text' && !ev.texto) {
         texto = 'Por aquí solo puedo leer mensajes escritos. ¿Me lo escribe, por favor?';
       } else {
-        const historial = await sql(bd, "SELECT quien, texto FROM mensajes WHERE telefono = ? AND quien IN ('paciente','sofia') AND creado > strftime('%Y-%m-%dT%H:%M:%SZ','now','-24 hours') ORDER BY id DESC LIMIT 30", [ev.de]);
+        const historial = await sql(bd, "SELECT quien, texto, detalle FROM mensajes WHERE telefono = ? AND quien IN ('paciente','sofia') AND creado > strftime('%Y-%m-%dT%H:%M:%SZ','now','-24 hours') ORDER BY id DESC LIMIT 30", [ev.de]);
         historial.reverse();
         const primero = historial.filter((m) => m.quien === 'sofia').length === 0;
         if (primero && cfg.saludo) {
