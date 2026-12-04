@@ -122,7 +122,7 @@ async function pensar(sistema, mensajes, herramienta) {
 }
 
 // Una vuelta de la recepcionista: lee la plática y regresa lo que hay que contestar.
-async function contestar({ instrucciones, cfg, cliente, telefono, nombrePerfil, historial, prueba, fechaTexto }) {
+async function contestar({ instrucciones, cfg, cliente, telefono, nombrePerfil, historial, prueba, fechaTexto, avisoSistema }) {
   const sistema = [
     { type: 'text', text: instrucciones, cache_control: { type: 'ephemeral' } },
     { type: 'text', text: `\n\n## ESTA PLÁTICA\nEstás en el chat escrito de WhatsApp del negocio, no en llamada. Hoy es ${fechaTexto}. El número de la persona es ${telefono} (ya lo tienes: no se lo pidas; sí tiene WhatsApp).${nombrePerfil ? ` En su perfil aparece como "${nombrePerfil}" (confirma su nombre antes de apartar).` : ''} El aviso de privacidad ya se le mandó en el primer mensaje: no se lo vuelvas a preguntar si ya contestó. Aquí no hay llamada: no existe pasar la llamada ni colgar; en una urgencia toma el recado urgente y dile que la doctora le escribe o le llama en cuanto vea el aviso. Escribe como en WhatsApp: corto, sin asteriscos ni listas. Las notas entre corchetes en tus mensajes anteriores las pone el sistema con lo que de verdad hiciste: créelas y nunca las escribas tú. Si antes contestaba una persona del negocio y ahora te toca a ti, retoma con naturalidad ("Disculpe la espera, le ayudo yo"), sin volver a presentarte si ya te presentaste antes y sigue desde lo que ya se platicó, sin contradecir a esa persona.` },
@@ -137,6 +137,7 @@ async function contestar({ instrucciones, cfg, cliente, telefono, nombrePerfil, 
   const juntos = [];
   for (const m of mensajes) { const u = juntos[juntos.length - 1]; if (u && u.role === m.role) u.content += '\n' + m.content; else juntos.push({ ...m }); }
   while (juntos.length && juntos[0].role !== 'user') juntos.shift();
+  if (avisoSistema) { const u = juntos[juntos.length - 1]; if (u && u.role === 'user') u.content += '\n' + avisoSistema; else juntos.push({ role: 'user', content: avisoSistema }); }
   const registro = { gasto: [], acciones: [] };
   const conversacion = `wa-${telefono}-${new Date().toISOString().slice(0, 10)}`;
   for (let i = 0; i < MAX_VUELTAS; i++) {
@@ -187,6 +188,19 @@ async function enviar(cfg, telefono, texto) {
   return ((j.messages || [])[0] || {}).id || '';
 }
 
+// Seguimiento: si Sofía dejó una pregunta y el paciente no contesta en N minutos, le escribe UNA vez.
+// Un solo aviso programado por mensaje de Sofía (QStash, plan gratis sin tarjeta); nada revisa todo el tiempo.
+async function programarSeguimiento(cfg, cliente, telefono, idSofia) {
+  if (!cfg.qstash || cfg.seguimiento === false) return 'sin aviso';
+  const minutos = cfg.seguimiento_minutos || 15;
+  const destino = `https://moondigitalia.com/api/whatsapp-recepcion?c=${cliente}&k=${token(cliente)}&seguimiento=1`;
+  const r = await fetch('https://qstash-us-east-1.upstash.io/v2/publish/' + destino, {
+    method: 'POST', headers: { Authorization: 'Bearer ' + cfg.qstash, 'Content-Type': 'application/json', 'Upstash-Delay': minutos + 'm', 'Upstash-Retries': '1' },
+    body: JSON.stringify({ telefono, id: idSofia }), signal: AbortSignal.timeout(8000),
+  }).catch(() => null);
+  return r && r.ok ? 'aviso en ' + minutos + ' min' : 'aviso falló';
+}
+
 const TABLA = `CREATE TABLE IF NOT EXISTS mensajes (id INTEGER PRIMARY KEY AUTOINCREMENT, wamid TEXT UNIQUE, telefono TEXT,
   quien TEXT, texto TEXT, prueba INTEGER DEFAULT 0, creado TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')), detalle TEXT)`;
 
@@ -212,10 +226,11 @@ module.exports = async (req, res) => {
       const cfg = JSON.parse((filas[0] || {}).valor || '{}');
       if (d.numero_id) cfg.numero_id = String(d.numero_id).replace(/\D/g, '').slice(0, 30);
       if (d.llave) cfg.llave = String(d.llave).trim().slice(0, 300);
+      if (d.qstash) cfg.qstash = String(d.qstash).trim().slice(0, 400);
       if (d.solo_a) cfg.solo_a = String(d.solo_a).split(/[,\s]+/).map(tel10).filter(Boolean);
       await sql(bd, "INSERT INTO config (clave, valor) VALUES ('whatsapp', ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor", [JSON.stringify(cfg)]);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.status(200).send(pagina(`<h1>Guardado</h1><p>Número de WhatsApp: ${cfg.numero_id ? 'listo' : 'falta'}<br>Llave del enchufe: ${cfg.llave ? 'lista' : 'falta'}<br>Sofía le contesta solo a: ${(cfg.solo_a || []).join(', ') || 'nadie todavía'}</p><p>Ya puedes cerrar esta página.</p>`));
+      res.status(200).send(pagina(`<h1>Guardado</h1><p>Número de WhatsApp: ${cfg.numero_id ? 'listo' : 'falta'}<br>Llave del enchufe: ${cfg.llave ? 'lista' : 'falta'}<br>Sofía le contesta solo a: ${(cfg.solo_a || []).join(', ') || 'nadie todavía'}<br>Seguimiento a los 15 minutos: ${cfg.qstash ? 'listo' : 'falta'}</p><p>Ya puedes cerrar esta página.</p>`));
       return;
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -235,6 +250,39 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.status(405).json({ ok: false }); return; }
 
   const cuerpo = await leer(req);
+
+  // Llega el aviso programado: ¿el paciente sigue sin contestar al mensaje de Sofía?
+  if (q.seguimiento === '1') {
+    try {
+      const tel = tel10(cuerpo.telefono), id = Number(cuerpo.id) || 0;
+      const filas = await sql(bd, "SELECT clave, valor FROM config WHERE clave IN ('whatsapp','instrucciones','negocio')");
+      const conf = Object.fromEntries(filas.map((f) => [f.clave, f.valor]));
+      const cfg = JSON.parse(conf.whatsapp || '{}');
+      const negocio = JSON.parse(conf.negocio || '{}');
+      const ultimo = (await sql(bd, "SELECT id, quien, detalle FROM mensajes WHERE telefono = ? ORDER BY id DESC LIMIT 1", [tel]))[0];
+      // Solo si lo último del chat sigue siendo ESE mensaje de Sofía (nadie contestó, nadie del negocio escribió)
+      // y ese mensaje no era ya un seguimiento: máximo un recordatorio, nunca una cadena.
+      let yaEra = false; try { yaEra = !!JSON.parse((ultimo || {}).detalle || '{}').seguimiento; } catch (e) {}
+      if (!tel || !ultimo || ultimo.id !== id || ultimo.quien !== 'sofia' || yaEra || cfg.seguimiento === false) { res.status(200).json({ ok: true, hecho: 'nada que hacer' }); return; }
+      const prueba = cfg.modo !== 'real';
+      const historial = (await sql(bd, "SELECT quien, texto, detalle, creado FROM mensajes WHERE telefono = ? AND quien IN ('paciente','sofia','negocio') AND creado > strftime('%Y-%m-%dT%H:%M:%SZ','now','-23 hours') ORDER BY id DESC LIMIT 30", [tel])).reverse();
+      const viva = await instruccionesVivas(cfg, conf.instrucciones);
+      if (!viva.texto) throw new Error('sin instrucciones');
+      const r = await contestar({ instrucciones: viva.texto.replace(/\{\{system__caller_id\}\}/g, tel), cfg, cliente, telefono: tel, nombrePerfil: '', historial, prueba,
+        fechaTexto: recepcion._piezas.enPalabras(new Intl.DateTimeFormat('sv-SE', { timeZone: negocio.zona || 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T')),
+        avisoSistema: '[Aviso del sistema, no lo escribió el paciente: el paciente no ha contestado tu último mensaje. Escríbele UN solo mensaje corto y amable para retomar, por ejemplo "No tuve respuesta suya, ¿le sirve alguno de los horarios que le compartí?". Recuérdale en pocas palabras lo último que le ofreciste. No uses herramientas, no te presentes otra vez y no repitas todo.]' });
+      if (!r.texto) { res.status(200).json({ ok: true, hecho: 'sin texto' }); return; }
+      const ensayoS = q.ensayo === '1';   // ensayo: escribe el recordatorio pero no lo manda
+      const wamid = ensayoS ? 'ensayo-' + ahoraIso() + Math.random() : await enviar(cfg, tel, r.texto);
+      await sql(bd, 'INSERT INTO mensajes (wamid, telefono, quien, texto, prueba, detalle) VALUES (?, ?, ?, ?, ?, ?)', [wamid || 'sofia-' + ahoraIso() + Math.random(), tel, 'sofia', r.texto, prueba ? 1 : 0, JSON.stringify({ ...r.registro, seguimiento: true })]);
+      res.status(200).json(ensayoS ? { ok: true, hecho: 'recordatorio', texto: r.texto } : { ok: true, hecho: 'recordatorio enviado' });
+    } catch (e) {
+      console.error('[whatsapp-recepcion seguimiento]', cliente, e.message);
+      res.status(200).json({ ok: false });   // 200: que el aviso no se repita
+    }
+    return;
+  }
+
   const lista = eventos(cuerpo);
   if (!lista.length) { res.status(200).json({ ok: true }); return; }   // estados (entregado, leído) y demás: nada que hacer
   try {
@@ -289,8 +337,10 @@ module.exports = async (req, res) => {
       if (!texto) { hechos.push('sin respuesta'); continue; }
       const wamid = ensayo ? 'ensayo-' + ahoraIso() + Math.random() : await enviar(cfg, ev.de, texto);
       if (ensayo) textos.push({ texto, acciones: registro.acciones, gasto: registro.gasto });
-      await sql(bd, 'INSERT INTO mensajes (wamid, telefono, quien, texto, prueba, detalle) VALUES (?, ?, ?, ?, ?, ?)', [wamid || 'sofia-' + ahoraIso() + Math.random(), ev.de, 'sofia', texto, prueba ? 1 : 0, JSON.stringify(registro)]);
+      const guardado = await sql(bd, 'INSERT INTO mensajes (wamid, telefono, quien, texto, prueba, detalle) VALUES (?, ?, ?, ?, ?, ?) RETURNING id', [wamid || 'sofia-' + ahoraIso() + Math.random(), ev.de, 'sofia', texto, prueba ? 1 : 0, JSON.stringify(registro)]);
       hechos.push('contestó');
+      // Si Sofía dejó una pregunta, se programa UN aviso para darle seguimiento si el paciente no contesta.
+      if (!ensayo && texto.includes('?') && guardado.length) hechos.push(await programarSeguimiento(cfg, cliente, ev.de, guardado[0].id));
     }
     res.status(200).json(ensayo ? { ok: true, hechos, textos } : { ok: true, hechos });
   } catch (e) {
