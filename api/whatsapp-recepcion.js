@@ -198,8 +198,11 @@ async function programarSeguimiento(cfg, cliente, telefono, idSofia) {
   const r = await fetch('https://qstash-us-east-1.upstash.io/v2/publish/' + destino, {
     method: 'POST', headers: { Authorization: 'Bearer ' + llaveAviso, 'Content-Type': 'application/json', 'Upstash-Delay': minutos + 'm', 'Upstash-Retries': '1' },
     body: JSON.stringify({ telefono, id: idSofia }), signal: AbortSignal.timeout(8000),
-  }).catch(() => null);
-  return r && r.ok ? 'aviso en ' + minutos + ' min' : 'aviso falló';
+  }).catch((e) => ({ ok: false, status: 0, text: async () => String(e.message) }));
+  if (r.ok) return 'aviso en ' + minutos + ' min';
+  const detalle = (await r.text().catch(() => '')).slice(0, 200);
+  console.error('[whatsapp-recepcion aviso]', cliente, r.status, detalle);
+  return 'aviso falló ' + r.status + ' ' + detalle;
 }
 
 const TABLA = `CREATE TABLE IF NOT EXISTS mensajes (id INTEGER PRIMARY KEY AUTOINCREMENT, wamid TEXT UNIQUE, telefono TEXT,
