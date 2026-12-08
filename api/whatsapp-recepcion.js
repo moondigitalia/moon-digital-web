@@ -191,11 +191,12 @@ async function enviar(cfg, telefono, texto) {
 // Seguimiento: si Sofía dejó una pregunta y el paciente no contesta en N minutos, le escribe UNA vez.
 // Un solo aviso programado por mensaje de Sofía (QStash, plan gratis sin tarjeta); nada revisa todo el tiempo.
 async function programarSeguimiento(cfg, cliente, telefono, idSofia) {
-  if (!cfg.qstash || cfg.seguimiento === false) return 'sin aviso';
+  const llaveAviso = process.env.QSTASH_TOKEN || cfg.qstash;   // una sola llave de MOON para todos los clientes
+  if (!llaveAviso || cfg.seguimiento === false) return 'sin aviso';
   const minutos = cfg.seguimiento_minutos || 15;
   const destino = `https://moondigitalia.com/api/whatsapp-recepcion?c=${cliente}&k=${token(cliente)}&seguimiento=1`;
   const r = await fetch('https://qstash-us-east-1.upstash.io/v2/publish/' + destino, {
-    method: 'POST', headers: { Authorization: 'Bearer ' + cfg.qstash, 'Content-Type': 'application/json', 'Upstash-Delay': minutos + 'm', 'Upstash-Retries': '1' },
+    method: 'POST', headers: { Authorization: 'Bearer ' + llaveAviso, 'Content-Type': 'application/json', 'Upstash-Delay': minutos + 'm', 'Upstash-Retries': '1' },
     body: JSON.stringify({ telefono, id: idSofia }), signal: AbortSignal.timeout(8000),
   }).catch(() => null);
   return r && r.ok ? 'aviso en ' + minutos + ' min' : 'aviso falló';
@@ -216,6 +217,11 @@ module.exports = async (req, res) => {
     res.status(200).json({ ok: true, url: `https://moondigitalia.com/api/whatsapp-recepcion?c=${cliente}&k=${token(cliente)}` });
     return;
   }
+  if (conCandado && q.probar_aviso === '1') {
+    const hecho = await programarSeguimiento({ seguimiento_minutos: 1 }, cliente, '0000000000', 0);
+    res.status(200).json({ ok: true, hecho });
+    return;
+  }
   if (conCandado && !igual(q.k, token(cliente)) && q.ensayo !== '1') { res.status(401).json({ ok: false }); return; }
 
   // Página para conectar: quien conecta pega aquí lo que le dio el enchufe (nunca en un chat).
@@ -230,7 +236,7 @@ module.exports = async (req, res) => {
       if (d.solo_a) cfg.solo_a = String(d.solo_a).split(/[,\s]+/).map(tel10).filter(Boolean);
       await sql(bd, "INSERT INTO config (clave, valor) VALUES ('whatsapp', ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor", [JSON.stringify(cfg)]);
       res.setHeader('Content-Type', 'text/html; charset=utf-8');
-      res.status(200).send(pagina(`<h1>Guardado</h1><p>Número de WhatsApp: ${cfg.numero_id ? 'listo' : 'falta'}<br>Llave del enchufe: ${cfg.llave ? 'lista' : 'falta'}<br>Sofía le contesta solo a: ${(cfg.solo_a || []).join(', ') || 'nadie todavía'}<br>Seguimiento a los 15 minutos: ${cfg.qstash ? 'listo' : 'falta'}</p><p>Ya puedes cerrar esta página.</p>`));
+      res.status(200).send(pagina(`<h1>Guardado</h1><p>Número de WhatsApp: ${cfg.numero_id ? 'listo' : 'falta'}<br>Llave del enchufe: ${cfg.llave ? 'lista' : 'falta'}<br>Sofía le contesta solo a: ${(cfg.solo_a || []).join(', ') || 'nadie todavía'}<br>Seguimiento a los 15 minutos: ${(process.env.QSTASH_TOKEN || cfg.qstash) ? 'listo' : 'falta'}</p><p>Ya puedes cerrar esta página.</p>`));
       return;
     }
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
