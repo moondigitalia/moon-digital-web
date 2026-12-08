@@ -193,10 +193,14 @@ module.exports = async (req, res) => {
         return;
       }
       const fin = sumarMin(inicio, dur);
-      // Una sola cita por confirmar por persona: si ya tiene una de otra llamada, no se duplica (toma recado).
+      // Una sola cita por confirmar por persona. Si la misma persona (mismo teléfono y mismo nombre) ya tenía una
+      // de otra plática, esto es un CAMBIO de horario: se aparta la nueva y la anterior se libera sola.
+      // Si el nombre es otro (otra persona del mismo teléfono, por ejemplo un familiar), es otra cita aparte.
+      const base = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/)[0] || '';
+      let anterior = null;
       if (telefono) {
-        const ya = await sql(bd, `SELECT inicio FROM citas WHERE telefono = ? AND estado = 'por_confirmar' AND prueba = ? AND COALESCE(conversacion,'') <> ? AND inicio >= ?`, [telefono, prueba, conv, ahoraLocal(cfg.zona)]);
-        if (ya.filas.length) { res.status(200).json({ ok: false, ya_tiene_cita: true, error: `Ya tiene una cita por confirmar (${enPalabras(ya.filas[0].inicio)}). No apartes otra: si la quiere cambiar, toma el recado.` }); return; }
+        const ya = await sql(bd, `SELECT id, inicio, nombre FROM citas WHERE telefono = ? AND estado = 'por_confirmar' AND prueba = ? AND COALESCE(conversacion,'') <> ? AND inicio >= ?`, [telefono, prueba, conv, ahoraLocal(cfg.zona)]);
+        anterior = ya.filas.find((f) => base(f.nombre) === base(nombre)) || null;
       }
       const r = await sql(bd, `INSERT INTO citas (inicio, fin, tipo, nombre, telefono, whatsapp, motivo, notas, conversacion, prueba)
         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE NOT EXISTS (SELECT 1 FROM citas WHERE estado IN ${ESTADOS_OCUPAN} AND prueba = ? AND inicio < ? AND fin > ?)`,
@@ -208,6 +212,11 @@ module.exports = async (req, res) => {
       if (!r.cambios) {
         const otros = escoger((await disponibles(bd, cfg, cliente, tipo, null, prueba)).dias);
         res.status(200).json({ ok: false, ocupado: true, error: 'Alguien acaba de tomar ese horario. Ofrece estas opciones.', opciones: otros });
+        return;
+      }
+      if (anterior && anterior.inicio !== inicio) {
+        await sql(bd, `UPDATE citas SET estado = 'reemplazada', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ?`, [anterior.id]);
+        res.status(200).json({ ok: true, estado: 'por_confirmar', texto: enPalabras(inicio), cambio_de: enPalabras(anterior.inicio), nota: `Se cambió su cita: la de ${enPalabras(anterior.inicio)} quedó libre y ahora es ${enPalabras(inicio)}, por confirmar. Díselo así.` });
         return;
       }
       if (!prueba) await avisar(bd, cfg, `Nueva cita por confirmar: ${nombre}, ${enPalabras(inicio)}. Motivo: ${limpio(d.motivo, 120) || 'sin motivo'}. Tel. ${telBonito(telefono)}.`, cliente);
