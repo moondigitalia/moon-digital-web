@@ -132,6 +132,78 @@ async function resumenSemana(bd, cfg, prueba, lunes) {
   return { atendidas: inicios.length, fuera: inicios.filter((l) => !enHorario(cfg, l)).length, citas: nuevas };
 }
 
+// ---------- Pláticas: cada chat de WhatsApp (una por persona y día) y cada llamada ----------
+async function correccionesDe(bd, prueba) {
+  return (await sql(bd, 'SELECT ref, mensaje, texto, estado, respuesta FROM correcciones WHERE prueba = ? ORDER BY id DESC LIMIT 200', [prueba]).catch(() => ({ filas: [] }))).filas;
+}
+async function nombresPorTelefono(bd, prueba) {
+  const m = {};
+  for (const t of ['recados', 'citas']) {
+    const f = (await sql(bd, `SELECT telefono, nombre FROM ${t} WHERE prueba = ? AND nombre IS NOT NULL AND nombre <> '' ORDER BY id`, [prueba]).catch(() => ({ filas: [] }))).filas;
+    for (const x of f) if (x.telefono) m[String(x.telefono).slice(-10)] = x.nombre;
+  }
+  return m;
+}
+async function platicas(bd, cfg, prueba, d) {
+  const correcciones = await correccionesDe(bd, prueba);
+  if (d.vista === 'platica') {   // un chat completo
+    const tel = String(d.tel || '').replace(/\D/g, '').slice(-13), dia = String(d.dia || '');
+    if (!tel || !/^\d{4}-\d{2}-\d{2}$/.test(dia)) return { ok: false };
+    const f = (await sql(bd, "SELECT quien, texto, creado FROM mensajes WHERE telefono = ? AND prueba = ? AND quien IN ('paciente','sofia','negocio') ORDER BY id LIMIT 400", [tel, prueba])).filas
+      .filter((x) => localDe(new Date(x.creado), cfg.zona).slice(0, 10) === dia)
+      .map((x) => ({ quien: x.quien, texto: x.texto, hora: localDe(new Date(x.creado), cfg.zona).slice(11, 16) }));
+    const ref = tel + '|' + dia;
+    return { ok: true, mensajes: f, correcciones: correcciones.filter((x) => x.ref === ref) };
+  }
+  if (d.vista === 'llamada') {   // una llamada completa (la guarda ElevenLabs)
+    const id = String(d.id || '');
+    if (prueba || !/^[A-Za-z0-9_-]{5,80}$/.test(id) || !process.env.ELEVENLABS_LECTURA) return { ok: false };
+    const r = await fetch(`https://api.elevenlabs.io/v1/convai/conversations/${id}`, { headers: { 'xi-api-key': process.env.ELEVENLABS_LECTURA }, signal: AbortSignal.timeout(8000) });
+    const j = await r.json().catch(() => ({}));
+    const wa = JSON.parse(((await sql(bd, "SELECT valor FROM config WHERE clave = 'whatsapp'")).filas[0] || { valor: '{}' }).valor);
+    if (!r.ok || j.agent_id !== wa.agente_id) return { ok: false };   // solo llamadas de SU asistente
+    const mensajes = (j.transcript || []).filter((t) => t.message).map((t) => ({ quien: t.role === 'agent' ? 'sofia' : 'paciente', texto: t.message,
+      hora: localDe(new Date((j.metadata.start_time_unix_secs + (t.time_in_call_secs || 0)) * 1000), cfg.zona).slice(11, 16) }));
+    return { ok: true, mensajes, resumen: (j.analysis && j.analysis.transcript_summary) || '', correcciones: correcciones.filter((x) => x.ref === 'llamada|' + id) };
+  }
+  // la lista: últimos 30 días, la más nueva arriba
+  const nombres = await nombresPorTelefono(bd, prueba);
+  const desde = new Date(Date.now() - 30 * 864e5).toISOString();
+  const f = (await sql(bd, `SELECT telefono, quien, texto, creado FROM mensajes WHERE prueba = ? AND creado >= ? AND quien IN ('paciente','sofia','negocio') ORDER BY id`, [prueba, desde])).filas;
+  const grupos = {};
+  for (const m of f) {
+    const l = localDe(new Date(m.creado), cfg.zona), k = m.telefono + '|' + l.slice(0, 10);
+    const g = grupos[k] || (grupos[k] = { canal: 'whatsapp', tel: m.telefono, dia: l.slice(0, 10), inicio: l, ultimo: l, primero: '', sofia: false, paciente: false });
+    g.ultimo = l;
+    if (m.quien === 'paciente') { g.paciente = true; if (!g.primero) g.primero = m.texto || ''; }
+    if (m.quien === 'sofia') g.sofia = true;
+  }
+  const citasDia = (await sql(bd, `SELECT telefono, substr(creado, 1, 10) AS d FROM citas WHERE prueba = ? AND creado >= ?`, [prueba, desde])).filas;
+  const recadosDia = (await sql(bd, `SELECT telefono, substr(creado, 1, 10) AS d FROM recados WHERE prueba = ? AND creado >= ?`, [prueba, desde])).filas;
+  const lista = Object.values(grupos).filter((g) => g.paciente && (g.sofia || !prueba)).map((g) => {
+    const t10 = String(g.tel).slice(-10);
+    const fin = citasDia.some((c) => String(c.telefono).slice(-10) === t10 && c.d === g.dia) ? 'Cita apartada'
+      : recadosDia.some((c) => String(c.telefono).slice(-10) === t10 && c.d === g.dia) ? 'Recado' : (g.sofia ? 'Solo informó' : 'Contestó tu equipo');
+    return { canal: 'whatsapp', id: g.tel + '|' + g.dia, tel: g.tel, dia: g.dia, cuando: g.inicio, nombre: nombres[t10] || '', telefono: t10,
+      resumen: String(g.primero).slice(0, 140), fin, corregida: correcciones.some((x) => x.ref === g.tel + '|' + g.dia) };
+  });
+  if (!prueba && process.env.ELEVENLABS_LECTURA) {
+    const wa = JSON.parse(((await sql(bd, "SELECT valor FROM config WHERE clave = 'whatsapp'")).filas[0] || { valor: '{}' }).valor);
+    if (wa.agente_id) {
+      const r = await fetch(`https://api.elevenlabs.io/v1/convai/conversations?agent_id=${encodeURIComponent(wa.agente_id)}&page_size=50&call_start_after_unix=${Math.floor(Date.now() / 1000) - 30 * 86400}`,
+        { headers: { 'xi-api-key': process.env.ELEVENLABS_LECTURA }, signal: AbortSignal.timeout(6000) }).catch(() => null);
+      const j = r ? await r.json().catch(() => ({})) : {};
+      for (const c of j.conversations || []) {
+        if ((c.call_duration_secs || 0) < 5) continue;
+        lista.push({ canal: 'llamada', id: c.conversation_id, cuando: localDe(new Date(c.start_time_unix_secs * 1000), cfg.zona), nombre: '', telefono: '',
+          resumen: c.call_summary_title || 'Llamada de ' + Math.round(c.call_duration_secs / 60 || 1) + ' min', fin: '', corregida: correcciones.some((x) => x.ref === 'llamada|' + c.conversation_id) });
+      }
+    }
+  }
+  lista.sort((x, y) => (x.cuando < y.cuando ? 1 : -1));
+  return { ok: true, platicas: lista.slice(0, 60) };
+}
+
 const ACCIONES = {
   confirmar: ["UPDATE citas SET estado = 'confirmada', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ? AND prueba = ? AND estado = 'por_confirmar'", 'Cita confirmada'],
   no_puedo: ["UPDATE citas SET estado = 'no_puede', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ? AND prueba = ? AND estado = 'por_confirmar'", 'Horario liberado'],
@@ -172,6 +244,21 @@ module.exports = async (req, res) => {
   const prueba = muestra ? 1 : 0;
   try {
     const cfg = JSON.parse((await sql(bd, "SELECT valor FROM config WHERE clave = 'negocio'")).filas[0].valor);
+    if (req.method === 'POST' && d.accion === 'correccion') {
+      // "Esto no estuvo bien": lo que ella dice que debió hacer su asistente, con la plática completa, para MOON.
+      const texto = String(d.texto || '').trim().slice(0, 1500), mensaje = String(d.mensaje || '').slice(0, 800);
+      if (texto.length < 3) { res.status(200).json({ ok: false, texto: 'Escribe qué debió hacer tu asistente' }); return; }
+      await sql(bd, `CREATE TABLE IF NOT EXISTS correcciones (id INTEGER PRIMARY KEY AUTOINCREMENT, canal TEXT, ref TEXT, mensaje TEXT, texto TEXT,
+        quien TEXT, estado TEXT DEFAULT 'recibido', respuesta TEXT, prueba INTEGER DEFAULT 0, creado TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')))`);
+      await sql(bd, 'INSERT INTO correcciones (canal, ref, mensaje, texto, quien, prueba) VALUES (?, ?, ?, ?, ?, ?)',
+        [d.canal === 'llamada' ? 'llamada' : 'whatsapp', String(d.ref || '').slice(0, 120), mensaje, texto, sesion ? sesion.e : 'muestra', prueba]);
+      res.status(200).json({ ok: true, texto: 'Recibido. Te avisamos aquí cuando quede corregido.' });
+      return;
+    }
+    if (d.vista === 'platicas' || d.vista === 'platica' || d.vista === 'llamada') {
+      res.status(200).json(await platicas(bd, cfg, prueba, d));
+      return;
+    }
     if (req.method === 'POST' && (d.accion === 'cierre_agregar' || d.accion === 'cierre_quitar')) {
       // Días cerrados (vacaciones, puentes): los cambia ella; su asistente deja de ofrecer esos días al momento.
       if (muestra) { res.status(200).json({ ok: false, texto: 'En la muestra no se guardan cambios' }); return; }
