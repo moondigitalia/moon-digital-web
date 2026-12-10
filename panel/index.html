@@ -42,6 +42,8 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .t .sub{font-size:15px;color:var(--suave);line-height:1.35}
 .t .num{font-size:44px;font-weight:800;line-height:1;flex:none}
 .etq{flex:none;font-size:14px;font-weight:700;padding:5px 12px;border-radius:999px;background:var(--naranjaF);color:var(--naranja);white-space:nowrap}
+.etq.gris{background:var(--gris);color:var(--suave)}
+.sec{font-size:19px;font-weight:800;margin:8px 4px 0}
 .etq.ok{background:var(--verdeF);color:var(--verde)}.etq.urg{background:var(--rojoF);color:var(--rojo)}
 .cab{display:flex;align-items:center;gap:12px}
 .redondo{width:44px;height:44px;border-radius:50%;background:var(--tarjeta);display:grid;place-items:center;flex:none;transition:transform .25s var(--ease)}
@@ -79,6 +81,7 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .renglon .d{font-size:16px;font-weight:700;flex:none;width:96px}.renglon .h{flex:1;font-size:15px;font-weight:600;white-space:nowrap;text-align:right}.renglon .h.cerr{color:var(--suave)}
 .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 label{font-size:15px;font-weight:700;display:flex;flex-direction:column;gap:6px}
+input[type=search]{font:inherit;font-size:16px;font-weight:500;min-height:50px;padding:0 20px;border-radius:999px;border:2px solid var(--gris);background:var(--tarjeta);color:var(--tinta);width:100%;-webkit-appearance:none;appearance:none}
 input[type=date]{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:999px;border:2px solid var(--gris);background:var(--fondo);color:var(--tinta);width:100%}
 .nota{padding:14px 18px;border-radius:26px;background:var(--azulF);color:var(--azulT);font-size:15px;font-weight:600;line-height:1.4}
 .burbujas{display:flex;flex-direction:column;gap:8px}
@@ -132,7 +135,7 @@ function cargar(despues){
     (despues||mostrar)();
   }).catch(function(){solo('Sin conexión','Revisa tu internet y vuelve a abrirlo.');});
 }
-function mostrar(){vista.innerHTML='';({inicio:inicio,semana:semana,recados:recados,horario:horario,platicas:platicas,platica:platica})[pantalla]();}
+function mostrar(){vista.innerHTML='';({inicio:inicio,semana:semana,recados:recados,horario:horario,platicas:platicas,platica:platica,pacientes:pacientesV,paciente:paciente})[pantalla]();}
 function ir(p){pantalla=p;cambiar(mostrar);}
 function porConfirmar(){return datos.citas.filter(function(x){return x.estado==='por_confirmar'&&x.inicio.slice(0,10)>=datos.hoy;});}
 function saludo(){var h=new Date().getHours();return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';}
@@ -158,6 +161,8 @@ function inicio(){
   var pl=el('button','t'),p1=el('div','fila');p1.appendChild(el('span','nom','Pláticas'));pl.appendChild(p1);
   var p2=el('div','fila');p2.style.alignItems='flex-end';p2.appendChild(el('span','sub','Cada llamada y chat de tu asistente, con su resumen.'));if(datos.semana)p2.appendChild(el('span','num',String(datos.semana.atendidas)));pl.appendChild(p2);
   pl.onclick=function(){ir('platicas');};vista.appendChild(pl);
+  var pa=el('button','t');pa.appendChild(el('span','nom','Pacientes'));pa.appendChild(el('span','sub','Busca a cualquier persona y ve sus citas, recados y pláticas. Déjale notas.'));
+  pa.onclick=function(){ir('pacientes');};vista.appendChild(pa);
   var h=el('button','t'),h1=el('div','fila');h1.appendChild(el('span','nom','Horario'));
   if(datos.cierres.length)h1.appendChild(el('span','etq',datos.cierres.length===1?'1 cierre próximo':datos.cierres.length+' cierres próximos'));h.appendChild(h1);
   var h2=el('div','fila');h2.appendChild(el('span','sub','Tus días de atención y tus días cerrados.'));h2.appendChild(el('span','grande',resumenHorario()));h.appendChild(h2);
@@ -187,7 +192,61 @@ function horario(){
   vista.appendChild(c2);
   vista.appendChild(el('div','nota','¿Quieres cambiar tus horas de la semana? Pídenoslo en Ayuda: así tu asistente también las dice bien cuando se las preguntan.'));
 }
-var plSel=null;
+var plSel=null,plVolver='platicas',paSel=null,paLista=null,paBusca='';
+function sinAcentos(t){return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function fechaCorta(l){var f=l.slice(0,10),d=new Date(f+'T12:00:00Z');return CORTO[((d.getUTCDay()+6)%7)+1]+' '+d.getUTCDate()+' '+MESES[d.getUTCMonth()].slice(0,3)+' · '+hora(l);}
+var ESTADO={por_confirmar:['Por confirmar',''],confirmada:['Confirmada','ok'],cancelada:['Cancelada','gris'],no_puede:['Liberada','gris'],no_vino:['No vino','urg']};
+function pacientesV(){
+  vista.appendChild(cabecera('Pacientes'));vista.appendChild(el('p','intro','Escribe un nombre o un teléfono. Toca a la persona para ver todo lo suyo.'));
+  var bq=el('input');bq.type='search';bq.placeholder='Buscar';bq.setAttribute('aria-label','Buscar paciente');bq.value=paBusca;bq.autocomplete='off';vista.appendChild(bq);
+  var l=el('div','lista');vista.appendChild(l);
+  function pinta(){l.innerHTML='';if(!paLista){l.appendChild(el('div','vacio','Cargando…'));return;}
+    var q=sinAcentos(paBusca).trim(),qd=q.replace(/\D/g,'');
+    var r=paLista.filter(function(x){return !q||sinAcentos(x.nombre).indexOf(q)>=0||(qd.length>=3&&x.telefono.indexOf(qd)>=0);});
+    if(!r.length){l.appendChild(el('div','vacio',paLista.length?'Nadie con ese nombre o teléfono.':'Todavía no hay pacientes.'));return;}
+    r.slice(0,80).forEach(function(x){var b=el('button','card'),f=el('div','fila');f.style.flexWrap='nowrap';
+      var n=el('span','quien',x.nombre||tel(x.telefono));n.style.whiteSpace='nowrap';n.style.overflow='hidden';n.style.textOverflow='ellipsis';f.appendChild(n);
+      if(x.ultimo){var w=el('span','que',cuandoCorto(x.ultimo));w.style.whiteSpace='nowrap';w.style.flex='none';f.appendChild(w);}b.appendChild(f);
+      if(x.nombre)b.appendChild(el('div','que','Tel. '+tel(x.telefono)));b.style.textAlign='start';
+      b.onclick=function(){paSel=x.telefono;ir('paciente');};l.appendChild(b);});}
+  bq.oninput=function(){paBusca=bq.value;pinta();};pinta();
+  pedir({vista:'pacientes'}).then(function(j){paLista=j.ok?j.pacientes:[];pinta();}).catch(function(){l.innerHTML='';l.appendChild(el('div','vacio','No cargó. Intenta de nuevo.'));});
+}
+function paciente(){
+  var t=paSel;if(!t){ir('pacientes');return;}
+  var cab=cabecera(tel(t),'','pacientes');vista.appendChild(cab);var cuerpo=el('div','lista');cuerpo.appendChild(el('div','vacio','Cargando…'));vista.appendChild(cuerpo);
+  pedir({vista:'paciente',tel:t}).then(function(j){cuerpo.innerHTML='';if(!j.ok){cuerpo.appendChild(el('div','vacio','No se pudo abrir esta ficha.'));return;}
+    if(j.nombre){cab.querySelector('h1').textContent=j.nombre;var sb=el('div','sub','Tel. '+tel(t));cab.lastChild.appendChild(sb);}
+    var bs=el('div','btns'),a=el('a','btn si','Llamar'),w=el('a','btn az','WhatsApp');a.href='tel:'+t;w.href='https://wa.me/52'+t;w.target='_blank';w.rel='noopener';bs.appendChild(a);bs.appendChild(w);cuerpo.appendChild(bs);
+    // Notas
+    var nk=el('div','card');nk.appendChild(el('span','quien','Notas'));
+    var l1=el('label','','Solo para ti'),t1=el('textarea');t1.value=j.privada;t1.placeholder='Ej. alérgica a la penicilina';l1.appendChild(t1);nk.appendChild(l1);
+    nk.appendChild(el('div','que','Nadie más la ve; tu asistente tampoco.'));
+    var l2=el('label','','Para tu asistente'),t2=el('textarea');t2.value=j.asistente;t2.placeholder='Ej. prefiere citas en la tarde';t2.maxLength=500;l2.appendChild(t2);nk.appendChild(l2);
+    nk.appendChild(el('div','que','Tu asistente la toma en cuenta cuando esta persona llame o escriba.'));
+    var g=el('button','btn si','Guardar notas');g.onclick=function(){g.disabled=true;
+      fetch('/api/recepcion-panel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({accion:'notas',tel:t,privada:t1.value,asistente:t2.value},cred))})
+      .then(function(r){return r.json();}).then(function(r){g.disabled=false;avisa(r.texto||'Listo');}).catch(function(){g.disabled=false;avisa('No se guardó. Intenta de nuevo.');});};
+    nk.appendChild(g);cuerpo.appendChild(nk);
+    // Citas
+    if(j.citas.length){cuerpo.appendChild(el('h2','sec','Citas'));j.citas.forEach(function(x){var k=el('div','card'),f=el('div','fila');f.style.flexWrap='nowrap';
+      var q2=el('span','quien',fechaCorta(x.inicio));q2.style.whiteSpace='nowrap';f.appendChild(q2);var e=ESTADO[x.estado]||[x.estado,''];f.appendChild(el('span','etq '+e[1],e[0]));k.appendChild(f);
+      k.appendChild(el('div','que',[x.motivo||(x.tipo==='seguimiento'?'Seguimiento':'Primera vez'),x.nombre&&x.nombre!==j.nombre?'A nombre de '+x.nombre:''].filter(Boolean).join(' · ')));
+      if((x.estado==='por_confirmar'||x.estado==='confirmada')&&x.inicio<=j.ahora){var nb=el('div','btns'),nv=el('button','btn rojo','No vino');
+        nv.onclick=function(){nv.disabled=true;fetch('/api/recepcion-panel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({accion:'no_vino',id:x.id},cred))})
+          .then(function(r){return r.json();}).then(function(r){avisa(r.texto||'Listo');cambiar(mostrar);}).catch(function(){nv.disabled=false;avisa('No se guardó. Intenta de nuevo.');});};
+        nb.appendChild(nv);k.appendChild(nb);}
+      cuerpo.appendChild(k);});}
+    // Recados
+    if(j.recados.length){cuerpo.appendChild(el('h2','sec','Recados'));j.recados.forEach(function(x){var k=el('div','card'),f=el('div','fila');f.style.flexWrap='nowrap';
+      var q3=el('span','quien',cuandoCorto(x.cuando));q3.style.whiteSpace='nowrap';f.appendChild(q3);f.appendChild(el('span','etq '+(x.estado==='nuevo'?(x.urgente?'urg':''):'ok'),x.estado==='nuevo'?(x.urgente?'Urgente':'Nuevo'):'Atendido'));k.appendChild(f);
+      k.appendChild(el('div','que',x.recado));cuerpo.appendChild(k);});}
+    // Pláticas
+    if(j.platicas.length){cuerpo.appendChild(el('h2','sec','Pláticas'));j.platicas.forEach(function(x){var b=el('button','card'),f=el('div','fila');f.style.flexWrap='nowrap';
+      var q4=el('span','quien',(x.canal==='llamada'?'Llamada':'WhatsApp')+' · '+cuandoCorto(x.cuando));q4.style.whiteSpace='nowrap';f.appendChild(q4);if(x.fin)f.appendChild(el('span','etq ok',x.fin));b.appendChild(f);
+      if(x.resumen)b.appendChild(el('div','que',x.resumen));b.style.textAlign='start';b.onclick=function(){plSel=x;plVolver='paciente';ir('platica');};cuerpo.appendChild(b);});}
+  }).catch(function(){cuerpo.innerHTML='';cuerpo.appendChild(el('div','vacio','No cargó. Intenta de nuevo.'));});
+}
 function pedir(extra){return fetch('/api/recepcion-panel?'+new URLSearchParams(Object.assign({},cred,extra))).then(function(r){return r.json();});}
 function cuandoCorto(l){var f=l.slice(0,10),h=hora(l);if(f===datos.hoy)return 'Hoy '+h;if(f===sumar(datos.hoy,-1))return 'Ayer '+h;var d=new Date(f+'T12:00:00Z');return d.getUTCDate()+' '+MESES[d.getUTCMonth()].slice(0,3);}
 function platicas(){
@@ -199,12 +258,13 @@ function platicas(){
       var w=el('span','que',(x.canal==='llamada'?'Llamada':'WhatsApp')+' · '+cuandoCorto(x.cuando));w.style.whiteSpace='nowrap';w.style.flex='none';f.appendChild(w);b.appendChild(f);
       if(x.resumen)b.appendChild(el('div','que',x.resumen));
       var ch=el('div','fila');ch.style.justifyContent='flex-start';if(x.fin)ch.appendChild(el('span','etq ok',x.fin));if(x.corregida)ch.appendChild(el('span','etq','Corrección enviada'));if(ch.childNodes.length)b.appendChild(ch);
-      b.style.textAlign='start';b.onclick=function(){plSel=x;ir('platica');};l.appendChild(b);});
+      b.style.textAlign='start';b.onclick=function(){plSel=x;plVolver='platicas';ir('platica');};l.appendChild(b);});
   }).catch(function(){l.innerHTML='';l.appendChild(el('div','vacio','No cargó. Intenta de nuevo.'));});
 }
 function platica(){
   var x=plSel;if(!x){ir('platicas');return;}
-  vista.appendChild(cabecera(x.nombre||(x.telefono?tel(x.telefono):(x.canal==='llamada'?'Llamada':'Sin nombre')),(x.canal==='llamada'?'Llamada':'WhatsApp')+' · '+cuandoCorto(x.cuando),'platicas'));
+  vista.appendChild(cabecera(x.nombre||(x.telefono?tel(x.telefono):(x.canal==='llamada'?'Llamada':'Sin nombre')),(x.canal==='llamada'?'Llamada':'WhatsApp')+' · '+cuandoCorto(x.cuando),plVolver||'platicas'));
+  if(x.telefono&&plVolver!=='paciente'){var vf=el('button','btn az','Ver la ficha de esta persona');vf.onclick=function(){paSel=x.telefono;ir('paciente');};vista.appendChild(vf);}
   vista.appendChild(el('p','intro','Toca un mensaje de tu asistente si algo no te gustó.'));
   var bz=el('div','burbujas');bz.appendChild(el('div','vacio','Cargando…'));vista.appendChild(bz);var pie=el('div','lista');vista.appendChild(pie);
   var ref=x.canal==='llamada'?'llamada|'+x.id:x.id;

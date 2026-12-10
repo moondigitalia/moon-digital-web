@@ -204,6 +204,38 @@ async function platicas(bd, cfg, prueba, d) {
   return { ok: true, platicas: lista.slice(0, 60) };
 }
 
+const TABLA_PACIENTES = `CREATE TABLE IF NOT EXISTS pacientes (telefono TEXT, prueba INTEGER DEFAULT 0, privada TEXT, asistente TEXT,
+  cambiado TEXT, PRIMARY KEY (telefono, prueba))`;
+const t10 = (t) => String(t || '').replace(/\D/g, '').slice(-10);
+// Pacientes: todo lo que su asistente sabe de cada persona, junto. La llave es el teléfono (10 dígitos).
+async function pacientes(bd, cfg, prueba, d) {
+  await sql(bd, TABLA_PACIENTES);
+  if (d.vista === 'paciente') {
+    const tel = t10(d.tel);
+    if (tel.length !== 10) return { ok: false };
+    const citas = (await sql(bd, `SELECT id, inicio, tipo, nombre, motivo, notas, estado FROM citas WHERE prueba = ? AND substr(telefono, -10) = ? AND estado <> 'reemplazada' ORDER BY inicio DESC LIMIT 60`, [prueba, tel])).filas;
+    const recados = (await sql(bd, `SELECT id, nombre, recado, urgente, estado, creado FROM recados WHERE prueba = ? AND substr(telefono, -10) = ? ORDER BY id DESC LIMIT 60`, [prueba, tel])).filas
+      .map((x) => Object.assign(x, { cuando: localDe(new Date(x.creado), cfg.zona) }));
+    const todas = (await platicas(bd, cfg, prueba, {})).platicas || [];
+    const notas = (await sql(bd, 'SELECT privada, asistente FROM pacientes WHERE telefono = ? AND prueba = ?', [tel, prueba])).filas[0] || {};
+    const nombre = (citas.find((x) => x.nombre) || recados.find((x) => x.nombre) || {}).nombre || '';
+    return { ok: true, telefono: tel, nombre, ahora: localDe(new Date(), cfg.zona), citas, recados, platicas: todas.filter((x) => x.telefono === tel),
+      privada: notas.privada || '', asistente: notas.asistente || '' };
+  }
+  // La lista: cada teléfono una vez, el contacto más reciente arriba.
+  const m = {};
+  const pon = (tel, nombre, cuando) => { tel = t10(tel); if (tel.length !== 10) return; const x = m[tel] || (m[tel] = { telefono: tel, nombre: '', ultimo: '' });
+    if (nombre && !x.nombre) x.nombre = nombre; if (cuando > x.ultimo) x.ultimo = cuando; };
+  for (const x of (await sql(bd, 'SELECT telefono, nombre, creado FROM citas WHERE prueba = ? ORDER BY id DESC LIMIT 2000', [prueba])).filas) pon(x.telefono, x.nombre, x.creado);
+  for (const x of (await sql(bd, 'SELECT telefono, nombre, creado FROM recados WHERE prueba = ? ORDER BY id DESC LIMIT 2000', [prueba])).filas) pon(x.telefono, x.nombre, x.creado);
+  const wa = (await sql(bd, "SELECT telefono, MAX(creado) AS creado FROM mensajes WHERE prueba = ? AND quien = 'paciente' GROUP BY telefono", [prueba]).catch(() => ({ filas: [] }))).filas;
+  for (const x of wa) pon(x.telefono, '', x.creado);
+  const lista = Object.values(m).filter((x) => prueba ? x.nombre : true)   // en la muestra, solo los de prueba con nombre (nunca chats privados)
+    .sort((a, b) => (a.ultimo < b.ultimo ? 1 : -1)).slice(0, 500)
+    .map((x) => ({ telefono: x.telefono, nombre: x.nombre, ultimo: x.ultimo ? localDe(new Date(x.ultimo), cfg.zona) : '' }));
+  return { ok: true, pacientes: lista };
+}
+
 const ACCIONES = {
   confirmar: ["UPDATE citas SET estado = 'confirmada', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ? AND prueba = ? AND estado = 'por_confirmar'", 'Cita confirmada'],
   no_puedo: ["UPDATE citas SET estado = 'no_puede', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ? AND prueba = ? AND estado = 'por_confirmar'", 'Horario liberado'],
@@ -253,6 +285,29 @@ module.exports = async (req, res) => {
       await sql(bd, 'INSERT INTO correcciones (canal, ref, mensaje, texto, quien, prueba) VALUES (?, ?, ?, ?, ?, ?)',
         [d.canal === 'llamada' ? 'llamada' : 'whatsapp', String(d.ref || '').slice(0, 120), mensaje, texto, sesion ? sesion.e : 'muestra', prueba]);
       res.status(200).json({ ok: true, texto: 'Recibido. Te avisamos aquí cuando quede corregido.' });
+      return;
+    }
+    if (req.method === 'POST' && d.accion === 'notas') {
+      // Notas de un paciente: "solo para ti" (nadie más la lee) y "para tu asistente" (la toma en cuenta al atenderlo).
+      const tel = t10(d.tel);
+      if (tel.length !== 10) { res.status(200).json({ ok: false, texto: 'Falta el teléfono' }); return; }
+      await sql(bd, TABLA_PACIENTES);
+      await sql(bd, `INSERT INTO pacientes (telefono, prueba, privada, asistente, cambiado) VALUES (?, ?, ?, ?, strftime('%Y-%m-%dT%H:%M:%SZ','now'))
+        ON CONFLICT (telefono, prueba) DO UPDATE SET privada = excluded.privada, asistente = excluded.asistente, cambiado = excluded.cambiado`,
+        [tel, prueba, String(d.privada || '').trim().slice(0, 1500), String(d.asistente || '').trim().slice(0, 500)]);
+      res.status(200).json({ ok: true, texto: 'Notas guardadas' });
+      return;
+    }
+    if (req.method === 'POST' && d.accion === 'no_vino') {
+      // Solo citas que ya pasaron; su calendario se queda como estaba (la cita sí estuvo apartada).
+      if (!/^\d{1,9}$/.test(String(d.id || ''))) { res.status(400).json({ ok: false }); return; }
+      const r = await sql(bd, "UPDATE citas SET estado = 'no_vino', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ? AND prueba = ? AND estado IN ('por_confirmar','confirmada') AND inicio <= ?",
+        [Number(d.id), prueba, localDe(new Date(), cfg.zona)]);
+      res.status(200).json({ ok: !!r.cambios, texto: r.cambios ? 'Anotado: no vino' : 'Esa cita todavía no pasa' });
+      return;
+    }
+    if (d.vista === 'pacientes' || d.vista === 'paciente') {
+      res.status(200).json(await pacientes(bd, cfg, prueba, d));
       return;
     }
     if (d.vista === 'platicas' || d.vista === 'platica' || d.vista === 'llamada') {

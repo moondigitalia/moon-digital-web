@@ -165,6 +165,12 @@ async function avisar(bd, cfg, texto, cliente) {
     await sql(bd, 'UPDATE avisos SET intentos = intentos + 1, error = ? WHERE id = ?', [limpio(e.message, 120), filas[0].id]).catch(() => {});
   }
 }
+async function notaParaAsistente(bd, telefono, prueba) {
+  const t = String(telefono || '').replace(/\D/g, '').slice(-10);
+  if (t.length !== 10) return '';
+  const f = await sql(bd, 'SELECT asistente FROM pacientes WHERE telefono = ? AND prueba = ?', [t, prueba]).catch(() => ({ filas: [] }));
+  return ((f.filas || [])[0] || {}).asistente || '';
+}
 const tel10 = (t) => { const d = String(t || '').replace(/\D/g, ''); return d.length >= 10 ? d.slice(-10) : ''; };
 const telBonito = (t) => (t ? `${t.slice(0, 3)} ${t.slice(3, 6)} ${t.slice(6)}` : 'sin número');
 
@@ -191,7 +197,9 @@ module.exports = async (req, res) => {
       const { dias } = await disponibles(bd, cfg, cliente, tipo, d.dia, prueba);
       const opciones = escoger(dias);
       if (!opciones.length) { res.status(200).json({ ok: true, opciones: [], nota: d.dia ? ((cfg.cierres || []).some(([x, y]) => d.dia >= x && d.dia <= y) ? 'Ese día el negocio está cerrado; ofrece buscar otro día.' : 'Ese día no hay lugar; ofrece buscar otro día.') : 'No hay lugar en las próximas semanas: toma el recado.' }); return; }
-      res.status(200).json({ ok: true, opciones });
+      // Lo que el negocio le dejó anotado a su asistente sobre esta persona ("prefiere tardes").
+      const nota = await notaParaAsistente(bd, d.telefono_llamada, prueba);
+      res.status(200).json(nota ? { ok: true, opciones, nota_del_negocio: nota } : { ok: true, opciones });
       return;
     }
 
@@ -274,4 +282,5 @@ module.exports = async (req, res) => {
 };
 // Para las pruebas locales (sin base): las piezas puras.
 module.exports._piezas = { enPalabras, huecosDelDia, escoger, sumarMin };
+module.exports.notaParaAsistente = notaParaAsistente;
 module.exports.alCalendario = alCalendario;
