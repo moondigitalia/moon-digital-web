@@ -38,7 +38,7 @@ module.exports = async (req, res) => {
   const urgencias = bonito(neg.avisar_a);
   const calLink = `https://moondigitalia.com/api/calendario-conectar?c=${cliente}&k=${require('./calendario-conectar.js').firma(cliente)}`;
   const nombre = esc(neg.nombre || 'su consultorio');
-  res.status(200).send(require('./_pagina-moon.js')(`Conexión de ${nombre}`, 'Cinco pasos, en este orden. Al terminar cada uno se hace una prueba rápida antes de pasar al siguiente.', `
+  res.status(200).send(require('./_pagina-moon.js')(`Conexión de ${nombre}`, 'Seis pasos, en este orden. Al terminar cada uno se hace una prueba rápida antes de pasar al siguiente.', `
 <h2><span class="n">1</span>Que las llamadas lleguen a su asistente</h2>
 <p>Pregúntale primero: ¿el número del consultorio es <b>celular</b> o <b>teléfono fijo</b>?</p>
 ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular personal (<b>${urgencias}</b>), avísanos antes de seguir. A ese número su asistente le pasa las urgencias.</p>` : ''}
@@ -51,7 +51,7 @@ ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular
 <h2><span class="n">2</span>Que su WhatsApp lo conteste su asistente</h2>
 <ol>
 <li>Hazlo <b>en el aparato donde ella ya tiene abierto su Facebook</b>. Así no hace falta ninguna contraseña.</li>
-<li>Abre ahí el link que te mandamos y elige su negocio y su número de WhatsApp.</li>
+<li>${con.whatsapp_link ? `Toca este botón en ese aparato y elige su negocio y su número de WhatsApp:</li></ol><p><a class="boton" href="${esc(con.whatsapp_link)}">Conectar su WhatsApp</a></p><ol start="3">` : 'Aquí aparecerá el botón para conectarlo. Si no lo ves, avísanos antes de empezar este paso.</li>'}
 <li>Cuando su WhatsApp le pida confirmar, ella acepta.</li>
 <li>Avísanos al terminar.</li>
 </ol>
@@ -64,7 +64,12 @@ ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular
 <h2><span class="n">4</span>El nombre de su asistente</h2>
 <p>Pregúntale cómo quiere que se llame y mándanoslo. Lo cambiamos en ese momento.</p>
 
-<h2><span class="n">5</span>Prueba final</h2>
-<ol><li>Llama al consultorio y pide una cita.</li><li>Escribe por WhatsApp y pide otra.</li><li>Avísanos: revisamos que las dos aparezcan en su panel y en su calendario.</li></ol>`));
+<h2><span class="n">5</span>Su panel</h2>
+<p>Aquí ella ve todo lo que hace su asistente: las citas por confirmar (las confirma o libera el horario con un toque), sus próximas citas y los recados, con las urgencias primero.</p>
+<p>Ábrelo en <b>su celular</b> y ayúdale a guardarlo en su pantalla de inicio, como una app.</p>
+<p><a class="boton" href="${esc(require('./recepcion-panel.js').link(cliente))}">Abrir su panel</a></p>
+
+<h2><span class="n">6</span>Prueba final</h2>
+<ol><li>Llama al consultorio y pide una cita.</li><li>Escribe por WhatsApp y pide otra.</li><li>Abre su panel: ahí deben aparecer las dos. Avísanos y revisamos que también estén en su calendario.</li></ol>`));
 };
 module.exports.firma = firma;
