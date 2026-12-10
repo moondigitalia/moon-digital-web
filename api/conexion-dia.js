@@ -37,42 +37,34 @@ module.exports = async (req, res) => {
   const destino = String(con.desvio_a || '').replace(/\D/g, '').slice(-10);
   const urgencias = bonito(neg.avisar_a);
   const calLink = `https://moondigitalia.com/api/calendario-conectar?c=${cliente}&k=${require('./calendario-conectar.js').firma(cliente)}`;
-  res.status(200).send(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Conexión de ${esc(neg.nombre || 'su asistente')} · MOON</title>
-<style>body{font-family:system-ui,sans-serif;max-width:34rem;margin:0 auto;padding:1.25rem;font-size:17px;color:#111;background:#f6f3ee;line-height:1.45}
-h1{font-size:1.45rem;margin:.2rem 0 .6rem}h2{font-size:1.15rem;margin:1.6rem 0 .4rem}ol{padding-left:1.2rem;margin:.3rem 0}li{margin:.45rem 0}
-.cod{font-family:ui-monospace,monospace;font-weight:800;font-size:19px;letter-spacing:.04em;user-select:all;white-space:nowrap}
-.ojo{background:#fff4d6;border-radius:1.2rem;padding:.8rem 1rem;margin:.6rem 0}.n{font-weight:800;color:#1d3fbf}
-a.boton{display:inline-block;margin-top:.4rem;padding:.8rem 1.5rem;font-weight:700;border-radius:999px;background:#1d3fbf;color:#fff;text-decoration:none}</style></head><body>
-<h1>Conexión de ${esc(neg.nombre || 'su asistente')}</h1>
-<p>En este orden. Cada paso trae su prueba: si la prueba sale bien, se pasa al siguiente.</p>
-
-<h2><span class="n">1.</span> Teléfono (2 minutos)</h2>
-<p>Primero pregunta: ¿el número del consultorio es un <b>celular</b> o un <b>teléfono fijo</b>?</p>
-${urgencias ? `<div class="ojo">Si el número del consultorio es el mismo celular de la doctora (<b>${urgencias}</b>), avísanos antes de desviar: ahí es a donde su asistente pasa las urgencias.</div>` : ''}
-<p><b>Si es celular</b> (Telcel, AT&amp;T, Movistar): desde ese celular marca este código y oprime llamar. Todas las llamadas pasan a su asistente al instante.</p>
+  const nombre = esc(neg.nombre || 'su consultorio');
+  res.status(200).send(require('./_pagina-moon.js')(`Conexión de ${nombre}`, 'Cinco pasos, en este orden. Al terminar cada uno se hace una prueba rápida antes de pasar al siguiente.', `
+<h2><span class="n">1</span>Que las llamadas lleguen a su asistente</h2>
+<p>Pregúntale primero: ¿el número del consultorio es <b>celular</b> o <b>teléfono fijo</b>?</p>
+${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular personal (<b>${urgencias}</b>), avísanos antes de seguir. A ese número su asistente le pasa las urgencias.</p>` : ''}
+<p><b>Si es celular:</b> desde ese celular, marca esto como si fuera una llamada:</p>
 <p><span class="cod">**21*${esc(destino)}#</span></p>
-<p><b>Si es fijo de Telmex</b>: descuelga, espera el tono y marca <span class="cod">*21*${esc(destino)}</span>. Si no lo acepta, avísanos y lo vemos en el momento.</p>
-<p><b>Prueba:</b> desde tu celular llama al número del consultorio. Debe contestar su asistente.</p>
-<p class="ojo">Para quitarlo cuando lo pidan: en celular <span class="cod">##21#</span>; en fijo <span class="cod">#21#</span>.</p>
+<p><b>Si es fijo:</b> descuelga, espera el tono y marca <span class="cod">*21*${esc(destino)}</span></p>
+<p><b>Prueba:</b> llama desde tu celular al número del consultorio. Debe contestar su asistente.</p>
+<p class="nota">Si algún día quiere que vuelvan a sonarle a ella: en celular marca <span class="cod">##21#</span> y en fijo <span class="cod">#21#</span>.</p>
 
-<h2><span class="n">2.</span> WhatsApp Business</h2>
+<h2><span class="n">2</span>Que su WhatsApp lo conteste su asistente</h2>
 <ol>
-<li>Todo se hace <b>desde el aparato donde ella ya tiene abierto su Facebook</b>. Nada de otras computadoras.</li>
-<li>Abre ahí el link de conexión que te mandamos y sigue los pasos: elige su negocio y su número de WhatsApp Business.</li>
-<li>Cuando su app de WhatsApp Business le pida confirmar, ella acepta.</li>
-<li>Avísanos al terminar: nosotros dejamos su asistente enlazado de nuestro lado.</li>
+<li>Hazlo <b>en el aparato donde ella ya tiene abierto su Facebook</b>. Así no hace falta ninguna contraseña.</li>
+<li>Abre ahí el link que te mandamos y elige su negocio y su número de WhatsApp.</li>
+<li>Cuando su WhatsApp le pida confirmar, ella acepta.</li>
+<li>Avísanos al terminar.</li>
 </ol>
-<p><b>Prueba:</b> desde tu celular personal escríbele "Hola, quiero una cita" al WhatsApp del consultorio. Debe contestar su asistente.</p>
+<p><b>Prueba:</b> escríbele "Hola, quiero una cita" desde tu celular. Debe contestar su asistente.</p>
 
-<h2><span class="n">3.</span> Su Google Calendar (1 minuto, en computadora)</h2>
-<p>${cfg.calendario ? '<b>Ya está conectado.</b> Si quiere cambiarlo, se vuelve a hacer con este botón.' : 'En una computadora donde ella tenga abierto su Google, abre este link y sigue los 3 pasos. Al final pon su correo y toca "Revisar que quedó".'}</p>
+<h2><span class="n">3</span>Que sus citas caigan en su Google Calendar</h2>
+<p>${cfg.calendario ? '<b>Su calendario ya está conectado.</b> Si quiere usar otro, se hace otra vez con este botón.' : 'Hazlo en una computadora donde ella tenga abierto su correo de Google. El botón te lleva a 3 pasos cortos.'}</p>
 <p><a class="boton" href="${esc(calLink)}">Conectar su calendario</a></p>
 
-<h2><span class="n">4.</span> El nombre de su asistente</h2>
-<p>Pregúntale cómo quiere que se llame y mándanoslo. Lo cambiamos ahí mismo, en minutos.</p>
+<h2><span class="n">4</span>El nombre de su asistente</h2>
+<p>Pregúntale cómo quiere que se llame y mándanoslo. Lo cambiamos en ese momento.</p>
 
-<h2><span class="n">5.</span> Prueba final</h2>
-<ol><li>Llama al consultorio y pide una cita.</li><li>Escribe por WhatsApp y pide otra.</li><li>Avísanos: revisamos por dentro que las dos citas llegaron a su panel y a su calendario.</li></ol>
-</body></html>`);
+<h2><span class="n">5</span>Prueba final</h2>
+<ol><li>Llama al consultorio y pide una cita.</li><li>Escribe por WhatsApp y pide otra.</li><li>Avísanos: revisamos que las dos aparezcan en su panel y en su calendario.</li></ol>`));
 };
 module.exports.firma = firma;
