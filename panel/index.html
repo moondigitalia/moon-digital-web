@@ -62,7 +62,7 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .card .que{font-size:15px;color:var(--suave);line-height:1.4}
 .btns{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px}
 .btn{min-height:46px;border-radius:999px;background:var(--gris);font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 10px;transition:transform .25s var(--ease);text-align:center}
-.btn.si{background:var(--azul);color:#fff}.btn.az{color:var(--azulT)}.btn.rojo{color:var(--rojo)}.btn.verde{background:transparent;color:var(--verde)}
+.btn.si{background:var(--azul);color:#fff}.btn.az{color:var(--azulT)}.btn.rojo{color:var(--rojo)}.btn.verde{background:var(--verdeF);color:var(--verde);gap:8px}
 .btn:disabled{opacity:.5}
 .vacio{padding:26px 20px;border-radius:26px;background:var(--tarjeta);text-align:center;font-size:17px;font-weight:600;color:var(--suave);line-height:1.4}
 .intro{font-size:15px;color:var(--suave);line-height:1.4}
@@ -273,7 +273,7 @@ function recados(){
     k.appendChild(el('div','que',x.recado));
     if(x.telefono){var bs=el('div','btns'),a=el('a','btn si','Llamar'),w=el('a','btn az','WhatsApp');a.href='tel:'+x.telefono;w.href='https://wa.me/52'+x.telefono;w.target='_blank';w.rel='noopener';bs.appendChild(a);bs.appendChild(w);k.appendChild(bs);
       k.appendChild(el('div','que','Tel. '+tel(x.telefono)));}
-    var ya=el('div','btns');ya.appendChild(boton('Ya lo atendí','verde','recado_listo',x.id));k.appendChild(ya);l.appendChild(k);});
+    var ya=el('div','btns'),bya=boton('Ya lo atendí','verde','recado_listo',x.id);bya.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>');ya.appendChild(bya);k.appendChild(ya);l.appendChild(k);});
   vista.appendChild(l);
 }
 
