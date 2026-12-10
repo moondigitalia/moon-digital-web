@@ -300,7 +300,7 @@ module.exports = async (req, res) => {
   if (q.seguimiento === '1') {
     try {
       const tel = tel10(cuerpo.telefono), id = Number(cuerpo.id) || 0;
-      const filas = await sql(bd, "SELECT clave, valor FROM config WHERE clave IN ('whatsapp','instrucciones','negocio')");
+      const filas = await sql(bd, "SELECT clave, valor FROM config WHERE clave IN ('whatsapp','instrucciones','negocio','pausa')");
       const conf = Object.fromEntries(filas.map((f) => [f.clave, f.valor]));
       const cfg = JSON.parse(conf.whatsapp || '{}');
       const negocio = JSON.parse(conf.negocio || '{}');
@@ -308,12 +308,12 @@ module.exports = async (req, res) => {
       // Solo si lo último del chat sigue siendo ESE mensaje de Sofía (nadie contestó, nadie del negocio escribió)
       // y ese mensaje no era ya un seguimiento: máximo un recordatorio, nunca una cadena.
       let yaEra = false; try { yaEra = !!JSON.parse((ultimo || {}).detalle || '{}').seguimiento; } catch (e) {}
-      if (!tel || !ultimo || ultimo.id !== id || ultimo.quien !== 'sofia' || yaEra || cfg.seguimiento === false) { res.status(200).json({ ok: true, hecho: 'nada que hacer' }); return; }
+      if (!tel || !ultimo || ultimo.id !== id || ultimo.quien !== 'sofia' || yaEra || cfg.seguimiento === false || recepcion.enPausa(conf.pausa, 'whatsapp', negocio.zona)) { res.status(200).json({ ok: true, hecho: 'nada que hacer' }); return; }
       const prueba = cfg.modo !== 'real';
       const historial = (await sql(bd, "SELECT quien, texto, detalle, creado FROM mensajes WHERE telefono = ? AND quien IN ('paciente','sofia','negocio') AND creado > strftime('%Y-%m-%dT%H:%M:%SZ','now','-23 hours') ORDER BY id DESC LIMIT 30", [tel])).reverse();
       const viva = await instruccionesVivas(cfg, conf.instrucciones);
       if (!viva.texto) throw new Error('sin instrucciones');
-      const r = await contestar({ instrucciones: viva.texto.replace(/\{\{system__caller_id\}\}/g, tel), cfg, cliente, telefono: tel, nombrePerfil: '', historial, prueba, notaPaciente: await recepcion.notaParaAsistente(bd, tel, prueba ? 1 : 0),
+      const r = await contestar({ instrucciones: viva.texto.replace(/\{\{pausa\}\}/g, 'no').replace(/\{\{system__caller_id\}\}/g, tel), cfg, cliente, telefono: tel, nombrePerfil: '', historial, prueba, notaPaciente: await recepcion.notaParaAsistente(bd, tel, prueba ? 1 : 0),
         fechaTexto: recepcion._piezas.enPalabras(new Intl.DateTimeFormat('sv-SE', { timeZone: negocio.zona || 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T')),
         avisoSistema: '[Aviso del sistema, no lo escribió el paciente: el paciente no ha contestado tu último mensaje. Escríbele UN solo mensaje corto y amable para retomar, por ejemplo "No tuve respuesta suya, ¿le sirve alguno de los horarios que le compartí?". Recuérdale en pocas palabras lo último que le ofreciste. No uses herramientas, no te presentes otra vez y no repitas todo. PERO si la plática ya quedó cerrada (ya se apartó la cita, el paciente se despidió o dio las gracias, o tu último mensaje solo era un "¿algo más?" de cortesía), no escribas nada: contesta solamente la palabra NADA.]' });
       if (!r.texto || /^\W*nada\W*$/i.test(r.texto.trim())) { res.status(200).json({ ok: true, hecho: 'plática cerrada: sin recordatorio' }); return; }
@@ -332,7 +332,7 @@ module.exports = async (req, res) => {
   if (!lista.length) { res.status(200).json({ ok: true }); return; }   // estados (entregado, leído) y demás: nada que hacer
   try {
     await sql(bd, TABLA);
-    const filas = await sql(bd, "SELECT clave, valor FROM config WHERE clave IN ('whatsapp','instrucciones','negocio')");
+    const filas = await sql(bd, "SELECT clave, valor FROM config WHERE clave IN ('whatsapp','instrucciones','negocio','pausa')");
     const conf = Object.fromEntries(filas.map((f) => [f.clave, f.valor]));
     const cfg = JSON.parse(conf.whatsapp || '{}');
     const negocio = JSON.parse(conf.negocio || '{}');
@@ -368,6 +368,8 @@ module.exports = async (req, res) => {
       const minutos = cfg.minutos_persona || 5;
       const silencio = await sql(bd, "SELECT 1 FROM mensajes WHERE telefono = ? AND quien = 'negocio' AND creado > strftime('%Y-%m-%dT%H:%M:%SZ','now', ?) LIMIT 1", [ev.de, `-${minutos} minutes`]);
       if (silencio.length) { hechos.push('lo atiende el negocio'); continue; }
+      // Pausa desde su panel: el mensaje se guarda y ella lo ve en su WhatsApp; su asistente no contesta.
+      if (recepcion.enPausa(conf.pausa, 'whatsapp', negocio.zona)) { hechos.push('en pausa'); continue; }
 
       let texto;
       let registro = { gasto: [], acciones: [] };
@@ -382,7 +384,7 @@ module.exports = async (req, res) => {
         } else {
           const viva = await instruccionesVivas(cfg, conf.instrucciones);
           if (!viva.texto) throw new Error('sin instrucciones');
-          const r = await contestar({ instrucciones: viva.texto.replace(/\{\{system__caller_id\}\}/g, ev.de), cfg, cliente, telefono: ev.de, nombrePerfil: ev.nombre, historial, prueba, notaPaciente: await recepcion.notaParaAsistente(bd, ev.de, prueba ? 1 : 0), fechaTexto: recepcion._piezas.enPalabras(new Intl.DateTimeFormat('sv-SE', { timeZone: negocio.zona || 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T')) });
+          const r = await contestar({ instrucciones: viva.texto.replace(/\{\{pausa\}\}/g, 'no').replace(/\{\{system__caller_id\}\}/g, ev.de), cfg, cliente, telefono: ev.de, nombrePerfil: ev.nombre, historial, prueba, notaPaciente: await recepcion.notaParaAsistente(bd, ev.de, prueba ? 1 : 0), fechaTexto: recepcion._piezas.enPalabras(new Intl.DateTimeFormat('sv-SE', { timeZone: negocio.zona || 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T')) });
           texto = r.texto; registro = r.registro;
         }
       }

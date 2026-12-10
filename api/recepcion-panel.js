@@ -236,6 +236,14 @@ async function pacientes(bd, cfg, prueba, d) {
   return { ok: true, pacientes: lista };
 }
 
+// Pausa vigente (lo vencido se ve como activo).
+async function pausaDe(bd, cfg) {
+  const f = (await sql(bd, "SELECT valor FROM config WHERE clave = 'pausa'")).filas[0];
+  const R = require('./recepcion.js'), p = {};
+  let v = {}; try { v = JSON.parse((f || {}).valor || '{}'); } catch (e) {}
+  for (const c of ['llamadas', 'whatsapp']) p[c] = R.enPausa(v, c, cfg.zona) ? v[c] : '';
+  return p;
+}
 // Ella misma: agregar una cita, apartar un rato (comida, cirugía) o cambiar una cita de hora.
 // Todo queda en su agenda (su asistente ya no ofrece esa hora) y en su Google Calendar.
 async function agenda(bd, cfg, prueba, d) {
@@ -355,6 +363,21 @@ module.exports = async (req, res) => {
       res.status(200).json({ ok: !!r.cambios, texto: r.cambios ? 'Anotado: no vino' : 'Esa cita todavía no pasa' });
       return;
     }
+    if (req.method === 'POST' && (d.accion === 'pausar' || d.accion === 'reanudar')) {
+      // Pausa de su asistente: llamadas (pasan directo a su celular), WhatsApp (contesta ella) o las dos.
+      if (muestra) { res.status(200).json({ ok: false, texto: 'En la muestra no se pausa a la asistente real' }); return; }
+      const actual = await pausaDe(bd, cfg);
+      const canales = d.que === 'llamadas' ? ['llamadas'] : d.que === 'whatsapp' ? ['whatsapp'] : ['llamadas', 'whatsapp'];
+      let hasta = '';
+      if (d.accion === 'pausar') {
+        const ahora = localDe(new Date(), cfg.zona);
+        hasta = d.por === '1h' ? require('./recepcion.js')._piezas.sumarMin(ahora, 60) : d.por === 'manana' ? sumarDias(ahora.slice(0, 10), 1) + 'T07:00' : 'siempre';
+      }
+      for (const c of canales) actual[c] = hasta;
+      await sql(bd, "INSERT INTO config (clave, valor) VALUES ('pausa', ?) ON CONFLICT (clave) DO UPDATE SET valor = excluded.valor", [JSON.stringify(actual)]);
+      res.status(200).json({ ok: true, texto: d.accion === 'pausar' ? 'Tu asistente está en pausa' : 'Tu asistente ya atiende de nuevo', pausa: actual });
+      return;
+    }
     if (req.method === 'POST' && (d.accion === 'agregar_cita' || d.accion === 'apartar_rato' || d.accion === 'mover_cita')) {
       res.status(200).json(await agenda(bd, cfg, prueba, d));
       return;
@@ -409,7 +432,7 @@ module.exports = async (req, res) => {
       WHERE prueba = ? AND estado IN ('por_confirmar','confirmada') AND inicio >= ? ORDER BY inicio LIMIT 200`, [prueba, sumarDias(lunes, -7)])).filas;
     const semana = await resumenSemana(bd, cfg, prueba, lunes).catch((e) => { console.error('[panel] resumen', e.message); return null; });
     const recados = (await sql(bd, `SELECT id, nombre, telefono, recado, urgente, creado FROM recados WHERE prueba = ? AND estado = 'nuevo' ORDER BY urgente DESC, id DESC LIMIT 40`, [prueba])).filas;
-    res.status(200).json({ ok: true, negocio: cfg.nombre, muestra, correo: sesion ? sesion.e : '', hoy, lunes, horario: cfg.horario || {}, cierres: (cfg.cierres || []).filter((x) => x[1] >= hoy), ayuda: process.env.MOON_AYUDA_WHATSAPP || '', semana, citas, recados });
+    res.status(200).json({ ok: true, negocio: cfg.nombre, muestra, correo: sesion ? sesion.e : '', hoy, lunes, horario: cfg.horario || {}, cierres: (cfg.cierres || []).filter((x) => x[1] >= hoy), ayuda: process.env.MOON_AYUDA_WHATSAPP || '', semana, citas, recados, pausa: muestra ? { llamadas: '', whatsapp: '' } : await pausaDe(bd, cfg) });
   } catch (e) {
     console.error('[panel]', cliente, e.message);
     res.status(200).json({ ok: false, error: 'No pudimos cargar tu panel. Intenta de nuevo en un momento.' });

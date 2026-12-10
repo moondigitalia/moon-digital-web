@@ -186,9 +186,24 @@ module.exports = async (req, res) => {
   const traida = req.headers['x-recepcion-clave'];
   if (conClave && !(igual(traida, process.env.RECEPCION_CLAVE) || igual(traida, process.env.RECEPCION_CLAVE_ANTERIOR))) { res.status(401).json({ ok: false }); return; }
   const d = await leer(req);
-  const cliente = String(d.cliente || '');
+  const q = req.query || {};
+  const cliente = String(d.cliente || q.c || '');
   const bd = base(cliente);
   if (!bd) { res.status(404).json({ ok: false }); return; }
+  if (q.inicio === '1') {
+    // Al empezar cada llamada (ElevenLabs pregunta aquí): ¿su asistente está en pausa? Si algo falla, la llamada sigue normal.
+    let pausa = false, nombre = '';
+    try {
+      const f = await Promise.race([sql(bd, "SELECT clave, valor FROM config WHERE clave IN ('negocio','pausa')"), new Promise((_, no) => setTimeout(() => no(new Error('lento')), 2500))]);
+      const c = Object.fromEntries(f.filas.map((x) => [x.clave, x.valor]));
+      const neg = JSON.parse(c.negocio || '{}');
+      nombre = neg.nombre || '';
+      pausa = enPausa(c.pausa, 'llamadas', neg.zona);
+    } catch (e) { console.error('[recepcion] inicio', cliente, e.message); }
+    res.status(200).json(Object.assign({ type: 'conversation_initiation_client_data', dynamic_variables: { pausa: pausa ? 'si' : 'no' } },
+      pausa ? { conversation_config_override: { agent: { first_message: `Gracias por llamar${nombre ? ' a ' + nombre : ''}. ¿Con quién tengo el gusto? En seguida le comunico.` } } } : {}));
+    return;
+  }
   const prueba = !conClave || /^test-/.test(String(d.conversacion || '')) || d.prueba === true ? 1 : 0;
   try {
     const { filas } = await sql(bd, "SELECT valor FROM config WHERE clave = 'negocio'");
@@ -285,6 +300,15 @@ module.exports = async (req, res) => {
 // Para las pruebas locales (sin base): las piezas puras.
 module.exports._piezas = { enPalabras, huecosDelDia, escoger, sumarMin };
 module.exports.notaParaAsistente = notaParaAsistente;
+// Pausa que ella pone desde su panel: config 'pausa' = { llamadas, whatsapp }, cada uno '' (activo), 'siempre' o la hora local en que termina.
+function enPausa(valor, canal, zona) {
+  let p = {}; try { p = typeof valor === 'string' ? JSON.parse(valor || '{}') : (valor || {}); } catch (e) { p = {}; }
+  const v = p[canal] || '';
+  if (!v) return false;
+  if (v === 'siempre') return true;
+  return v > new Intl.DateTimeFormat('sv-SE', { timeZone: zona || 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T');
+}
+module.exports.enPausa = enPausa;
 module.exports.alCalendario = alCalendario;
 module.exports.ocupados = ocupados;
 module.exports.ESTADOS_OCUPAN = ESTADOS_OCUPAN;

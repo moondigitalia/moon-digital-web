@@ -152,6 +152,10 @@ function inicio(){
   if(datos.semana){var r=el('div','resumen');r.appendChild(el('div','rt','Esta semana tu asistente'));var tres=el('div','tres');
     [[datos.semana.atendidas,'llamadas y mensajes'],[datos.semana.fuera,'fuera de horario'],[datos.semana.citas,datos.semana.citas===1?'cita sola':'citas solas']].forEach(function(x){var d=el('div');d.appendChild(el('b','',String(x[0])));d.appendChild(el('span','',x[1]));tres.appendChild(d);});
     r.appendChild(tres);vista.appendChild(r);}
+  var pz=datos.pausa||{},pl2=pz.llamadas,pw=pz.whatsapp,ia=el('button','t'),i1=el('div','fila');i1.appendChild(el('span','nom','Tu asistente'));
+  i1.appendChild(el('span','etq '+(pl2||pw?'urg':'ok'),pl2&&pw?'En pausa':pl2?'Llamadas en pausa':pw?'WhatsApp en pausa':'Atendiendo'));ia.appendChild(i1);
+  ia.appendChild(el('span','sub',pl2||pw?'Hasta '+hastaTexto(pl2||pw)+'. Tócala para reactivarla.':'Contesta llamadas y WhatsApp. Tócala si quieres atender tú un rato.'));
+  ia.onclick=hojaPausa;vista.appendChild(ia);
   var pc=porConfirmar().length,prox=datos.citas.filter(function(x){return x.inicio.slice(0,10)>=datos.hoy&&x.tipo!=='bloqueo';}).length;
   var t=el('button','t'),f1=el('div','fila');f1.appendChild(el('span','nom','Tu semana'));if(pc)f1.appendChild(el('span','etq',pc+' por confirmar'));t.appendChild(f1);
   var f2=el('div','fila');f2.style.alignItems='flex-end';f2.appendChild(el('span','sub',pc?'Confirma o libera las citas que apartó tu asistente.':'Tus citas día por día.'));f2.appendChild(el('span','num',String(prox)));t.appendChild(f2);
@@ -294,6 +298,24 @@ function hoja(ref,canal,mensaje,burbuja){
     .then(function(r){return r.json();}).then(function(j){avisa(j.texto||'Listo');if(j.ok){cerrar();cambiar(mostrar);}else si.disabled=false;})
     .catch(function(){si.disabled=false;avisa('No se envió. Intenta de nuevo.');});};
   document.body.appendChild(f);document.body.appendChild(h);setTimeout(function(){t.focus();},50);
+}
+function hastaTexto(v){if(v==='siempre')return 'que la reactives';var f=v.slice(0,10);return (f===datos.hoy?'hoy a las ':f===sumar(datos.hoy,1)?'mañana a las ':fechaCorta(v).split(' · ')[0]+' a las ')+hora(v);}
+function hojaPausa(){
+  var pz=datos.pausa||{},f=el('div','fondo'),h=el('div','hoja');h.setAttribute('role','dialog');h.setAttribute('aria-label','Tu asistente');
+  function cerrar(){f.remove();h.remove();}
+  function manda(cuerpo,b){b.disabled=true;fetch('/api/recepcion-panel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign(cuerpo,cred))})
+    .then(function(r){return r.json();}).then(function(j){avisa(j.texto||'Listo');if(j.ok){cerrar();cargar(function(){cambiar(mostrar);});}else b.disabled=false;}).catch(function(){b.disabled=false;avisa('No se guardó. Intenta de nuevo.');});}
+  h.appendChild(el('h2','','Tu asistente'));
+  if(pz.llamadas||pz.whatsapp){var t=[];if(pz.llamadas)t.push('Llamadas en pausa hasta '+hastaTexto(pz.llamadas)+'.');if(pz.whatsapp)t.push('WhatsApp en pausa hasta '+hastaTexto(pz.whatsapp)+'.');
+    h.appendChild(el('div','nota',t.join(' ')));var re=el('button','btn si','Reactivar ahora');re.onclick=function(){manda({accion:'reanudar',que:'todo'},re);};h.appendChild(re);}
+  h.appendChild(el('p','intro','¿Quieres atender tú un rato? En pausa, las llamadas te llegan directo a tu celular y los WhatsApp los contestas tú. Nada se pierde.'));
+  var que='todo',e=el('div','elige');e.style.gridTemplateColumns='repeat(3,minmax(0,1fr))';e.setAttribute('role','group');e.setAttribute('aria-label','Qué pausar');
+  [['todo','Todo'],['whatsapp','WhatsApp'],['llamadas','Llamadas']].forEach(function(o){var b=el('button',o[0]===que?'sel':'',o[1]);b.type='button';b.setAttribute('aria-pressed',o[0]===que);
+    b.onclick=function(){que=o[0];[].forEach.call(e.children,function(c){c.className='';c.setAttribute('aria-pressed','false');});b.className='sel';b.setAttribute('aria-pressed','true');};e.appendChild(b);});
+  h.appendChild(e);h.appendChild(el('p','intro','¿Por cuánto tiempo? Tócalo y queda en pausa.'));
+  var l=el('div','lista');[['1h','1 hora'],['manana','Hasta mañana'],['siempre','Hasta que la reactive']].forEach(function(o){var b=el('button','btn az',o[1]);b.onclick=function(){manda({accion:'pausar',que:que,por:o[0]},b);};l.appendChild(b);});
+  h.appendChild(l);var c2=el('button','btn','Cerrar');c2.onclick=cerrar;h.appendChild(c2);
+  f.onclick=cerrar;document.body.appendChild(f);document.body.appendChild(h);
 }
 function campo(txt,tipo,valor,extra){var lb=el('label','',txt),i=el('input');i.type=tipo;if(valor)i.value=valor;for(var k in (extra||{}))i.setAttribute(k,extra[k]);lb.appendChild(i);lb.input=i;return lb;}
 function lunesDe(f){var w=new Date(f+'T12:00:00Z').getUTCDay();return sumar(f,-((w+6)%7));}
