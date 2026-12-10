@@ -238,7 +238,7 @@ module.exports = async (req, res) => {
   const conCandado = !!process.env.RECEPCION_CLAVE && igual(req.headers['x-recepcion-clave'], process.env.RECEPCION_CLAVE);
   if (!bd || !(igual(q.k, token(cliente)) || conCandado)) { res.status(401).json({ ok: false }); return; }
   if (conCandado && q.preparar === '1') {   // la dirección completa que se le da al enchufe
-    res.status(200).json({ ok: true, url: `https://moondigitalia.com/api/whatsapp-recepcion?c=${cliente}&k=${token(cliente)}`, calendario: `https://moondigitalia.com/api/calendario-conectar?c=${cliente}&k=${require('./calendario-conectar.js').firma(cliente)}` });
+    res.status(200).json({ ok: true, url: `https://moondigitalia.com/api/whatsapp-recepcion?c=${cliente}&k=${token(cliente)}`, calendario: `https://moondigitalia.com/api/calendario-conectar?c=${cliente}&k=${require('./calendario-conectar.js').firma(cliente)}`, guia: `https://moondigitalia.com/api/conexion-dia?c=${cliente}&k=${require('./conexion-dia.js').firma(cliente)}` });
     return;
   }
   if (conCandado && q.probar_calendario === '1') {   // ¿Google le presta la dirección agenda@ al servidor? (sin tocar ningún calendario)
