@@ -41,3 +41,11 @@ botón de editar, documentos) y se perdieron horas en lo que ya funcionaba.
   lo que entendió con `UPDATE documentos SET fuente = json_set(fuente, '$.resumen', ?) WHERE id = ?`. Ese resumen sale
   en el Archivero y en la ficha. Si el archivo parece de otro cliente, se avisa antes de moverlo.
 - Tope por archivo: 25 MB (la base). Lo más grande se avisa en pantalla; no se sube a medias.
+
+## Correcciones de clientes de Recepciones (Kid, 10-dic-2026)
+- En su panel, el cliente toca un mensaje de su asistente → "Esto no estuvo bien" → escribe qué debió hacer. Se guarda en
+  la tabla `correcciones` de SU base (D1 de ese cliente) y la Oficina lo avisa como alerta.
+- Para resolver: leer `SELECT id, canal, ref, mensaje, texto FROM correcciones WHERE estado = 'recibido' AND prueba = 0`;
+  ref es `telefono|dia` (WhatsApp) o `llamada|<id>`. Arreglar en la plantilla (si sirve a todos) o en las instrucciones
+  del cliente, probar, y cerrar con `UPDATE correcciones SET estado = 'corregido', respuesta = '<qué cambió, en una línea>' WHERE id = ?`.
+  Si no se puede, `respuesta` dice por qué y qué otra opción hay. El cliente lo ve en su panel.

@@ -1,6 +1,8 @@
 // Prueba la API real (api/oficina.js) con una base falsa: sesión, estado, vidas, tope y Librería.
 const path='' + require('path').resolve(__dirname, '../..') + '/api/_base.js'; const real=require(path);
 const crudo=require('./crudo.json'); let preguntas=0, guardadas=[];
+// Las fechas de cobro se mueven con el día de hoy: si no, la prueba se echa a perder sola cuando pasa la fecha fija.
+{const en=d=>new Date(Date.now()+d*864e5).toISOString().slice(0,10);crudo.suscripciones.lista.forEach(x=>{if(x.id==='wispr'||x.id==='claude')x.proxima=en(20);});}
 require.cache[require.resolve(path)].exports=Object.assign({},real,{sql:async(q,p)=>{
   if(q.includes('FROM sesiones'))return p[0]===real.crypto.createHash('sha256').update('T'.repeat(43)).digest('hex')?[{usuario:'kid',nombre:'Kid',tipo:'socio',activo:1}]:[];
   if(q.includes('FROM oficina'))return Object.entries(crudo).map(([clave,v])=>({clave,valor:JSON.stringify(v)})).concat([{clave:'a_mano',valor:JSON.stringify({asistentes:{a0:{telefono:'+520000000000',para:'Contesta el teléfono de MOON.',tipo:'cliente'}}})}]);

@@ -43,6 +43,22 @@ function vida(s, hoy) {
   return Object.assign({}, s, { faltan, nivel, color, aviso });
 }
 
+async function correccionesPendientes() {
+  let bases = {}; try { bases = JSON.parse(process.env.RECEPCION_BASES || '{}'); } catch (e) {}
+  const salida = [];
+  for (const [cliente, bd] of Object.entries(bases)) {
+    try {
+      const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${process.env.CF_ACCOUNT_ID}/d1/database/${bd}/query`, {
+        method: 'POST', headers: { Authorization: `Bearer ${process.env.CF_D1_TOKEN}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sql: "SELECT COUNT(*) AS n FROM correcciones WHERE estado = 'recibido' AND prueba = 0" }), signal: AbortSignal.timeout(5000) });
+      const j = await r.json().catch(() => ({}));
+      const n = (((j.result || [])[0] || {}).results || [])[0];
+      if (n && n.n) salida.push({ cliente, n: n.n });
+    } catch (e) { /* sin tabla todavía o la base no respondió: no hay alerta */ }
+  }
+  return salida;
+}
+
 async function estado() {
   const filas = await sql(`SELECT clave, valor, actualizado FROM oficina WHERE clave IN (${CLAVES.map(() => '?').join(',')})`, CLAVES);
   const o = {};
@@ -61,6 +77,8 @@ async function estado() {
   const lib = (await sql('SELECT COUNT(*) n, COALESCE(SUM(micro_usd),0) u FROM libreria_preguntas WHERE fecha >= ?', [c.fecha + 'T05:00:00Z']))[0] || {};
   o.libreria = { hoy: lib.n || 0, tope: PREGUNTAS_DIA, usdHoy: Math.round((lib.u || 0) / 1e4) / 100 };
   o.ahora = { hora: c.hora, dia: c.dia, fecha: c.fecha };
+  // "Esto no estuvo bien" de cada cliente de Recepciones: cuántas correcciones esperan que MOON las resuelva.
+  o.correcciones = await correccionesPendientes();
   return { ok: true, oficina: o };
 }
 

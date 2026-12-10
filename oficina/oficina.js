@@ -190,6 +190,7 @@ function alertas() {
     if (t.resultado !== 'bien' || tarde) l.push(A('Robot con falla: ' + t.nombre, (tarde ? 'Le tocaba trabajar y no ha corrido.' : 'La última vez que trabajó algo le salió mal.') + ' Mientras no se arregle, lo que hace ese robot no se está haciendo. Pídele a Claude que lo revise.')); });
   ((O.suscripciones && O.suscripciones.lista) || []).forEach(s => { if (s.color === 'rojo') l.push(A(s.nombre + (s.faltan < 0 ? ': se pasó la fecha de pago' : ': se cobra ' + (s.faltan === 0 ? 'hoy' : s.faltan === 1 ? 'mañana' : 'en ' + s.faltan + ' días')), 'Es un servicio que pagamos cada mes. Revisa que haya saldo en la tarjeta o decide si todavía lo necesitamos.')); });
   if (O.publicaciones && O.publicaciones.fallidas) l.push(A(O.publicaciones.fallidas + ' publicaciones fallaron hoy', 'Un cambio a una página no se subió a internet: la página sigue con la versión anterior.'));
+  (O.correcciones || []).forEach(c => l.push(A(c.cliente + ': ' + c.n + (c.n === 1 ? ' corrección' : ' correcciones') + ' por resolver', 'El cliente marcó en su panel un mensaje de su asistente que no le gustó y escribió qué debió hacer. Pídele a Claude que lo corrija; al terminar, el cliente ve "Ya lo corregimos" en su panel.')));
   if (O.medicionAtrasada) l.push(A('La medición de cada hora no ha corrido', 'El robot que llena esta oficina no ha trabajado: los números que ves pueden ser viejos.'));
   return l;
 }
