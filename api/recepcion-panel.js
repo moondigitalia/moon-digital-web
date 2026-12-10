@@ -70,6 +70,10 @@ module.exports = async (req, res) => {
       const a = ACCIONES[d.accion];
       if (!a || !/^\d{1,9}$/.test(String(d.id || ''))) { res.status(400).json({ ok: false }); return; }
       const r = await sql(bd, a[0], [Number(d.id), prueba]);
+      if (r.cambios && d.accion !== 'recado_listo') {   // su Google Calendar queda igual que su panel
+        const c = (await sql(bd, 'SELECT id, estado, gcal, nombre, motivo FROM citas WHERE id = ?', [Number(d.id)])).filas[0];
+        if (c) await require('./recepcion.js').alCalendario(bd, cfg, c, c.estado, prueba);
+      }
       // El aviso al paciente (confirmación, cancelación u "otro horario") sale cuando su canal esté conectado; queda anotado.
       res.status(200).json({ ok: !!r.cambios, texto: r.cambios ? a[1] : 'Ya estaba hecho' });
       return;

@@ -6,6 +6,7 @@
 // (este repositorio es público). Cada cliente tiene su propia base: RECEPCION_BASES = {"<cliente>":"<id de su base>"}.
 // Quien llama a esta dirección trae la clave X-Recepcion-Clave (vive en Vercel y en ElevenLabs, nunca aquí).
 const crypto = require('crypto');
+const G = require('./_google-cal.js');
 
 const ESTADOS_OCUPAN = "('por_confirmar','confirmada')";
 const DIAS = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
@@ -84,7 +85,25 @@ async function ocupados(bd, cfg, desde, hasta, cliente, prueba) {
     if (!r.ok || !j || !Array.isArray(j.ocupado)) throw new Error('calendario');
     for (const o of j.ocupado) lista.push([o[0], o[1]]);
   }
+  // Su Google Calendar (config 'calendario' en su base): libre u ocupado. Si no responde, falla todo a propósito:
+  // la recepcionista no ofrece horarios que quizá ya estén ocupados y toma el recado.
+  const gcal = await G.delNegocio(sql, bd);
+  if (gcal) for (const o of await G.ocupado(gcal, cfg.zona, desde, hasta)) lista.push(o);
   return lista;
+}
+// Anota, confirma o quita la cita en su Google Calendar. Si Google falla, la cita sigue bien en su agenda y panel.
+async function alCalendario(bd, cfg, cita, estado, prueba) {
+  try {
+    const gcal = await G.delNegocio(sql, bd);
+    if (!gcal || (prueba && !gcal.tambien_pruebas)) return;
+    if (estado === 'por_confirmar' && !cita.gcal) {
+      const id = await G.anotar(gcal, cfg.zona, cita);
+      await sql(bd, 'UPDATE citas SET gcal = ? WHERE id = ?', [id, cita.id]);
+    } else if (cita.gcal) {
+      await G.cambiar(gcal, cita.gcal, estado, cita);
+      if (estado !== 'confirmada') await sql(bd, 'UPDATE citas SET gcal = NULL WHERE id = ?', [cita.id]);
+    }
+  } catch (e) { console.error('[recepcion] calendario', e.message); }
 }
 function huecosDelDia(cfg, fecha, dur, lista, minimo) {
   if ((cfg.cierres || []).some(([a, b]) => fecha >= a && fecha <= b)) return [];
@@ -201,7 +220,7 @@ module.exports = async (req, res) => {
       const base = (t) => String(t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim().split(/\s+/)[0] || '';
       let anterior = null;
       if (telefono) {
-        const ya = await sql(bd, `SELECT id, inicio, nombre FROM citas WHERE telefono = ? AND estado = 'por_confirmar' AND prueba = ? AND COALESCE(conversacion,'') <> ? AND inicio >= ?`, [telefono, prueba, conv, ahoraLocal(cfg.zona)]);
+        const ya = await sql(bd, `SELECT id, inicio, nombre, gcal FROM citas WHERE telefono = ? AND estado = 'por_confirmar' AND prueba = ? AND COALESCE(conversacion,'') <> ? AND inicio >= ?`, [telefono, prueba, conv, ahoraLocal(cfg.zona)]);
         anterior = ya.filas.find((f) => base(f.nombre) === base(nombre)) || null;
       }
       const r = await sql(bd, `INSERT INTO citas (inicio, fin, tipo, nombre, telefono, whatsapp, motivo, notas, conversacion, prueba)
@@ -209,7 +228,13 @@ module.exports = async (req, res) => {
         [inicio, fin, tipo, nombre, telefono, d.whatsapp === false ? 0 : 1, limpio(d.motivo, 200), limpio(d.notas, 300), conv, prueba, prueba, fin, inicio]);
       if (r.cambios && conv) {
         // En la misma llamada solo vale la última: si ya había apartado otra, esa se libera.
+        const viejas = (await sql(bd, `SELECT id, gcal, nombre, motivo FROM citas WHERE conversacion = ? AND estado = 'por_confirmar' AND inicio <> ?`, [conv, inicio])).filas;
         await sql(bd, `UPDATE citas SET estado = 'reemplazada', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE conversacion = ? AND estado = 'por_confirmar' AND inicio <> ?`, [conv, inicio]);
+        for (const v of viejas) await alCalendario(bd, cfg, v, 'reemplazada', prueba);
+      }
+      if (r.cambios) {
+        const nueva = (await sql(bd, `SELECT id FROM citas WHERE inicio = ? AND prueba = ? AND estado = 'por_confirmar' ORDER BY id DESC LIMIT 1`, [inicio, prueba])).filas[0];
+        if (nueva) await alCalendario(bd, cfg, { id: nueva.id, inicio, fin, nombre, motivo: limpio(d.motivo, 120), notas: limpio(d.notas, 300), telefono: telBonito(telefono) }, 'por_confirmar', prueba);
       }
       if (!r.cambios) {
         const otros = escoger((await disponibles(bd, cfg, cliente, tipo, null, prueba)).dias);
@@ -218,6 +243,7 @@ module.exports = async (req, res) => {
       }
       if (anterior && anterior.inicio !== inicio) {
         await sql(bd, `UPDATE citas SET estado = 'reemplazada', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ?`, [anterior.id]);
+        await alCalendario(bd, cfg, anterior, 'reemplazada', prueba);
         res.status(200).json({ ok: true, estado: 'por_confirmar', texto: enPalabras(inicio), cambio_de: enPalabras(anterior.inicio), nota: `Se cambió su cita: la de ${enPalabras(anterior.inicio)} quedó libre y ahora es ${enPalabras(inicio)}, por confirmar. Díselo así.` });
         return;
       }
@@ -247,3 +273,4 @@ module.exports = async (req, res) => {
 };
 // Para las pruebas locales (sin base): las piezas puras.
 module.exports._piezas = { enPalabras, huecosDelDia, escoger, sumarMin };
+module.exports.alCalendario = alCalendario;
