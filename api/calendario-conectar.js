@@ -62,6 +62,7 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
+  G.usar(req);
   const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
 
   // Regreso de Google después de "Permitir".
@@ -118,7 +119,7 @@ module.exports = async (req, res) => {
       }
     }
   }
-  const cuenta = (() => { try { return JSON.parse(process.env.GOOGLE_CAL_CUENTA || '{}').client_email || ''; } catch (e) { return ''; } })();
+  const cuenta = G.DIRECCION;
   const ya = await sql(bd, "SELECT valor FROM config WHERE clave = 'calendario'").then((r) => r.filas[0]).catch(() => null);
   res.status(200).send(pagina(`<h1>Conectar su Google Calendar</h1>
 ${ya ? '<p class="bien">Ya hay un calendario conectado. Si lo vuelve a hacer, se cambia por el nuevo.</p>' : ''}

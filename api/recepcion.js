@@ -170,6 +170,7 @@ const telBonito = (t) => (t ? `${t.slice(0, 3)} ${t.slice(3, 6)} ${t.slice(6)}` 
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  G.usar(req);
   if (req.method !== 'POST') { res.status(405).json({ ok: false }); return; }
   // Sin clave en Vercel (todavía en armado) solo se aceptan pruebas: nada cuenta como cita real ni manda avisos.
   const conClave = !!process.env.RECEPCION_CLAVE;

@@ -230,6 +230,7 @@ const TABLA = `CREATE TABLE IF NOT EXISTS mensajes (id INTEGER PRIMARY KEY AUTOI
 
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
+  require('./_google-cal.js').usar(req);
   const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
   const cliente = String(q.c || '');
   const bd = base(cliente);
@@ -238,6 +239,12 @@ module.exports = async (req, res) => {
   if (!bd || !(igual(q.k, token(cliente)) || conCandado)) { res.status(401).json({ ok: false }); return; }
   if (conCandado && q.preparar === '1') {   // la dirección completa que se le da al enchufe
     res.status(200).json({ ok: true, url: `https://moondigitalia.com/api/whatsapp-recepcion?c=${cliente}&k=${token(cliente)}`, calendario: `https://moondigitalia.com/api/calendario-conectar?c=${cliente}&k=${require('./calendario-conectar.js').firma(cliente)}` });
+    return;
+  }
+  if (conCandado && q.probar_calendario === '1') {   // ¿Google le presta la dirección agenda@ al servidor? (sin tocar ningún calendario)
+    const G = require('./_google-cal.js');
+    try { await G.ficha({ modo: 'compartido' }); res.status(200).json({ ok: true, detalle: 'Google sí le presta la dirección ' + G.DIRECCION }); }
+    catch (e) { res.status(200).json({ ok: false, detalle: e.message, con_credencial: !!req.headers['x-vercel-oidc-token'] }); }
     return;
   }
   if (conCandado && q.probar_voz === '1') {

@@ -58,6 +58,7 @@ const ACCIONES = {
 module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex');
+  require('./_google-cal.js').usar(req);
   const d = req.method === 'POST' ? await leer(req) : (req.query || {});
   const cliente = String(d.c || '');
   const bd = base(cliente);
