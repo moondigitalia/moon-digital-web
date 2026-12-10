@@ -74,7 +74,7 @@ function eventos(cuerpo) {
         const texto = m.type === 'text' ? m.text && m.text.body
           : m.type === 'button' ? m.button && m.button.text
           : m.type === 'interactive' ? (m.interactive && ((m.interactive.button_reply || {}).title || (m.interactive.list_reply || {}).title)) : '';
-        fuera.push({ tipo: 'paciente', id: m.id, de: tel10(m.from), texto: texto || '', clase: m.type, nombre: ((v.contacts || [])[0] || {}).profile ? v.contacts[0].profile.name : '' });
+        fuera.push({ tipo: 'paciente', id: m.id, de: tel10(m.from), texto: texto || '', clase: m.type, media: (m.type === 'audio' && m.audio && m.audio.id) || '', nombre: ((v.contacts || [])[0] || {}).profile ? v.contacts[0].profile.name : '' });
       }
     }
     if (c.field === 'smb_message_echoes') {
@@ -125,7 +125,7 @@ async function pensar(sistema, mensajes, herramienta) {
 async function contestar({ instrucciones, cfg, cliente, telefono, nombrePerfil, historial, prueba, fechaTexto, avisoSistema }) {
   const sistema = [
     { type: 'text', text: instrucciones, cache_control: { type: 'ephemeral' } },
-    { type: 'text', text: `\n\n## ESTA PLÁTICA\nEstás en el chat escrito de WhatsApp del negocio, no en llamada. Hoy es ${fechaTexto}. El número de la persona es ${telefono} (ya lo tienes y sí tiene WhatsApp: no se lo pidas ni preguntes "¿le escribo a este mismo número?").${nombrePerfil ? ` En su perfil aparece como "${nombrePerfil}" (confirma su nombre antes de apartar).` : ''} El aviso de privacidad ya se le mandó en el primer mensaje: no se lo vuelvas a preguntar si ya contestó. Aquí no hay llamada: no existe pasar la llamada ni colgar; en una urgencia toma el recado urgente y dile que la doctora le escribe o le llama en cuanto vea el aviso. Escribe como en WhatsApp: corto, sin asteriscos ni listas.${cfg.mapa ? ` Si pide la ubicación o cómo llegar, da la dirección y este link de Google Maps tal cual: ${cfg.mapa}` : ''} Las notas entre corchetes en tus mensajes anteriores las pone el sistema con lo que de verdad hiciste: créelas y nunca las escribas tú. Si antes contestaba una persona del negocio y ahora te toca a ti, retoma con naturalidad ("Disculpe la espera, le ayudo yo"), sin volver a presentarte si ya te presentaste antes y sigue desde lo que ya se platicó, sin contradecir a esa persona.` },
+    { type: 'text', text: `\n\n## ESTA PLÁTICA\nEstás en el chat escrito de WhatsApp del negocio, no en llamada. Hoy es ${fechaTexto}. El número de la persona es ${telefono} (ya lo tienes y sí tiene WhatsApp: no se lo pidas ni preguntes "¿le escribo a este mismo número?").${nombrePerfil ? ` En su perfil aparece como "${nombrePerfil}" (confirma su nombre antes de apartar).` : ''} El aviso de privacidad ya se le mandó en el primer mensaje: no se lo vuelvas a preguntar si ya contestó. Aquí no hay llamada: no existe pasar la llamada ni colgar; en una urgencia toma el recado urgente y dile que la doctora le escribe o le llama en cuanto vea el aviso. Escribe como en WhatsApp: corto, sin asteriscos ni listas.${cfg.mapa ? ` Si pide la ubicación o cómo llegar, da la dirección y este link de Google Maps tal cual: ${cfg.mapa}` : ''} Si un mensaje empieza con [Nota de voz], la persona habló y aquí va lo que dijo: contéstalo normal; si algo no se entiende, pregunta solo eso. Las notas entre corchetes en tus mensajes anteriores las pone el sistema con lo que de verdad hiciste: créelas y nunca las escribas tú. Si antes contestaba una persona del negocio y ahora te toca a ti, retoma con naturalidad ("Disculpe la espera, le ayudo yo"), sin volver a presentarte si ya te presentaste antes y sigue desde lo que ya se platicó, sin contradecir a esa persona.` },
   ];
   const mensajes = historial.map((m) => {
     let hechos = [];
@@ -205,6 +205,26 @@ async function programarSeguimiento(cfg, cliente, telefono, idSofia) {
   return 'aviso falló ' + r.status + ' ' + detalle;
 }
 
+// Notas de voz: se baja el audio por Dualhook y ElevenLabs lo pasa a texto (Scribe, ~0.20 USD por hora de audio).
+// Si algo falla, regresa '' y Sofía pide que lo escriba, como antes.
+async function escucharAudio(cfg, mediaId) {
+  const llave = process.env.ELEVENLABS_STT || process.env.ELEVENLABS_LECTURA;
+  if (!mediaId || !llave || !cfg.llave) return { texto: '', motivo: 'sin llave o sin audio' };
+  try {
+    const a = await fetch(`${cfg.api || 'https://api.dualhook.com/v25.0'}/${mediaId}/content`, { headers: { Authorization: 'Bearer ' + cfg.llave }, signal: AbortSignal.timeout(15000) });
+    if (!a.ok) return { texto: '', motivo: 'bajar ' + a.status };
+    const datos = await a.arrayBuffer();
+    if (datos.byteLength > 20 * 1024 * 1024) return { texto: '', motivo: 'muy grande' };
+    const forma = new FormData();
+    forma.append('model_id', 'scribe_v2');
+    forma.append('file', new Blob([datos], { type: a.headers.get('content-type') || 'audio/ogg' }), 'nota.ogg');
+    const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': llave }, body: forma, signal: AbortSignal.timeout(25000) });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) return { texto: '', motivo: 'escuchar ' + r.status + ' ' + JSON.stringify(j.detail || j).slice(0, 120) };
+    return { texto: String(j.text || '').trim().slice(0, 2000), segundos: Math.round((j.words || []).slice(-1).map((w) => w.end)[0] || 0) };
+  } catch (e) { return { texto: '', motivo: e.message }; }
+}
+
 const TABLA = `CREATE TABLE IF NOT EXISTS mensajes (id INTEGER PRIMARY KEY AUTOINCREMENT, wamid TEXT UNIQUE, telefono TEXT,
   quien TEXT, texto TEXT, prueba INTEGER DEFAULT 0, creado TEXT DEFAULT (strftime('%Y-%m-%dT%H:%M:%SZ','now')), detalle TEXT)`;
 
@@ -218,6 +238,15 @@ module.exports = async (req, res) => {
   if (!bd || !(igual(q.k, token(cliente)) || conCandado)) { res.status(401).json({ ok: false }); return; }
   if (conCandado && q.preparar === '1') {   // la dirección completa que se le da al enchufe
     res.status(200).json({ ok: true, url: `https://moondigitalia.com/api/whatsapp-recepcion?c=${cliente}&k=${token(cliente)}` });
+    return;
+  }
+  if (conCandado && q.probar_voz === '1') {
+    const llave = process.env.ELEVENLABS_STT || process.env.ELEVENLABS_LECTURA;
+    const wav = Buffer.alloc(44 + 16000 * 2); wav.write('RIFF', 0); wav.writeUInt32LE(36 + 32000, 4); wav.write('WAVEfmt ', 8); wav.writeUInt32LE(16, 16); wav.writeUInt16LE(1, 20); wav.writeUInt16LE(1, 22); wav.writeUInt32LE(16000, 24); wav.writeUInt32LE(32000, 28); wav.writeUInt16LE(2, 32); wav.writeUInt16LE(16, 34); wav.write('data', 36); wav.writeUInt32LE(32000, 40);
+    const forma = new FormData(); forma.append('model_id', 'scribe_v2'); forma.append('file', new Blob([wav], { type: 'audio/wav' }), 'silencio.wav');
+    const r = await fetch('https://api.elevenlabs.io/v1/speech-to-text', { method: 'POST', headers: { 'xi-api-key': llave || '' }, body: forma }).catch((e) => ({ status: 0, json: async () => ({ e: e.message }) }));
+    const j = await r.json().catch(() => ({}));
+    res.status(200).json({ ok: r.status === 200, status: r.status, detalle: r.status === 200 ? 'la llave sirve' : JSON.stringify(j.detail || j).slice(0, 200) });
     return;
   }
   if (conCandado && q.probar_aviso === '1') {
@@ -318,6 +347,13 @@ module.exports = async (req, res) => {
       if (!ev.de) continue;
       const nuevo = await sql(bd, 'INSERT OR IGNORE INTO mensajes (wamid, telefono, quien, texto, prueba) VALUES (?, ?, ?, ?, ?) RETURNING id', [ev.id, ev.de, 'paciente', ev.texto || `[${ev.clase}]`, prueba ? 1 : 0]);
       if (!nuevo.length) { hechos.push('repetido'); continue; }               // WhatsApp a veces manda dos veces lo mismo
+      if (ev.clase === 'audio' && ev.media && (ensayo || !prueba || (cfg.solo_a || []).includes(ev.de))) {
+        const oido = await escucharAudio(cfg, ev.media);
+        if (oido.texto) {
+          ev.texto = '[Nota de voz] ' + oido.texto; ev.deVoz = true;
+          await sql(bd, 'UPDATE mensajes SET texto = ?, detalle = ? WHERE id = ?', [ev.texto, JSON.stringify({ audio_segundos: oido.segundos }), nuevo[0].id]);
+        } else hechos.push('audio no entendido: ' + oido.motivo);
+      }
       if (!ensayo && prueba && !(cfg.solo_a || []).includes(ev.de)) { hechos.push('fuera de prueba'); continue; }
       if ((cfg.no_contesta || []).includes(ev.de)) { hechos.push('no contesta'); continue; }
       // Coexistencia: si una persona del negocio escribió en este chat hace menos de N minutos, ella atiende.
@@ -349,7 +385,7 @@ module.exports = async (req, res) => {
       const guardado = await sql(bd, 'INSERT INTO mensajes (wamid, telefono, quien, texto, prueba, detalle) VALUES (?, ?, ?, ?, ?, ?) RETURNING id', [wamid || 'sofia-' + ahoraIso() + Math.random(), ev.de, 'sofia', texto, prueba ? 1 : 0, JSON.stringify(registro)]);
       hechos.push('contestó');
       // Si Sofía dejó una pregunta, se programa UN aviso para darle seguimiento si el paciente no contesta.
-      if (!ensayo && ev.clase === 'text' && texto.includes('?') && guardado.length) hechos.push(await programarSeguimiento(cfg, cliente, ev.de, guardado[0].id));
+      if (!ensayo && (ev.clase === 'text' || ev.deVoz) && texto.includes('?') && guardado.length) hechos.push(await programarSeguimiento(cfg, cliente, ev.de, guardado[0].id));
     }
     res.status(200).json(ensayo ? { ok: true, hechos, textos } : { ok: true, hechos });
   } catch (e) {
