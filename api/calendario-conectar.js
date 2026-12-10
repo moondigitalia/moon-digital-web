@@ -127,7 +127,7 @@ ${ya ? '<p class="bien">Ya hay un calendario conectado. Si lo vuelve a hacer, se
 <ol>
 <li>Abra <b>calendar.google.com</b>. A la izquierda, en "Mis calendarios", pase el cursor sobre su calendario, toque los tres puntos y elija <b>Configuración y uso compartido</b>.</li>
 <li>En <b>Compartir con personas o grupos específicos</b>, toque <b>Agregar personas y grupos</b> y pegue esta dirección:<span class="dir">${esc(cuenta || 'falta prepararla')}</span></li>
-<li>Toque la dirección que aparece abajo, y en permisos elija <b>Realizar cambios (ver eventos privados como disponible/ocupado)</b>. Toque <b>Enviar</b>.</li>
+<li>Toque la sugerencia con esa dirección que aparece debajo. En permisos elija <b>Realizar cambios (ver eventos privados como disponible/ocupado)</b>. Toque <b>Enviar</b>.</li>
 </ol>
 <form method="post"><label for="correo">Su correo de Google</label><input id="correo" name="correo" type="email" autocomplete="email" required placeholder="nombre@gmail.com"><button>Revisar que quedó</button></form>
 ${aviso}
