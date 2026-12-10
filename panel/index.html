@@ -82,7 +82,7 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 label{font-size:15px;font-weight:700;display:flex;flex-direction:column;gap:6px}
 input[type=search]{font:inherit;font-size:16px;font-weight:500;min-height:50px;padding:0 20px;border-radius:999px;border:2px solid var(--gris);background:var(--tarjeta);color:var(--tinta);width:100%;-webkit-appearance:none;appearance:none}
-input[type=date]{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:999px;border:2px solid var(--gris);background:var(--fondo);color:var(--tinta);width:100%}
+input[type=text],input[type=tel],input[type=time],input[type=date]{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:999px;border:2px solid var(--gris);background:var(--fondo);color:var(--tinta);width:100%}
 .nota{padding:14px 18px;border-radius:26px;background:var(--azulF);color:var(--azulT);font-size:15px;font-weight:600;line-height:1.4}
 .burbujas{display:flex;flex-direction:column;gap:8px}
 .bur{max-width:82%;padding:11px 15px;border-radius:22px;font-size:15px;line-height:1.4;background:var(--tarjeta);align-self:flex-start;text-align:start}
@@ -91,6 +91,8 @@ input[type=date]{font:inherit;font-size:16px;min-height:48px;padding:0 14px;bord
 button.bur{cursor:pointer;border:2px solid transparent}button.bur.marcada{border-color:#ffb36b}
 .fondo{position:fixed;inset:0;background:rgba(16,20,28,.45);z-index:5}
 .hoja{position:fixed;left:0;right:0;bottom:0;z-index:6;max-width:560px;margin:0 auto;background:var(--tarjeta);border-radius:32px 32px 0 0;padding:22px 20px max(24px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.hoja{max-height:92vh;overflow-y:auto}.dos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.elige{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:5px;border-radius:999px;background:var(--fondo)}.elige button{min-height:42px;border-radius:999px;font-size:15px;font-weight:700;color:var(--suave)}.elige button.sel{background:var(--azul);color:#fff}
 .hoja h2{font-size:22px;font-weight:800}
 textarea{font:inherit;font-size:16px;font-weight:500;width:100%;min-height:110px;padding:14px 16px;border-radius:22px;border:2px solid var(--gris);background:var(--fondo);color:var(--tinta);resize:none}
 .vista{display:flex;flex-direction:column;gap:12px;transition:opacity .18s ease}.vista.sale{opacity:0}
@@ -150,7 +152,7 @@ function inicio(){
   if(datos.semana){var r=el('div','resumen');r.appendChild(el('div','rt','Esta semana tu asistente'));var tres=el('div','tres');
     [[datos.semana.atendidas,'llamadas y mensajes'],[datos.semana.fuera,'fuera de horario'],[datos.semana.citas,datos.semana.citas===1?'cita sola':'citas solas']].forEach(function(x){var d=el('div');d.appendChild(el('b','',String(x[0])));d.appendChild(el('span','',x[1]));tres.appendChild(d);});
     r.appendChild(tres);vista.appendChild(r);}
-  var pc=porConfirmar().length,prox=datos.citas.filter(function(x){return x.inicio.slice(0,10)>=datos.hoy;}).length;
+  var pc=porConfirmar().length,prox=datos.citas.filter(function(x){return x.inicio.slice(0,10)>=datos.hoy&&x.tipo!=='bloqueo';}).length;
   var t=el('button','t'),f1=el('div','fila');f1.appendChild(el('span','nom','Tu semana'));if(pc)f1.appendChild(el('span','etq',pc+' por confirmar'));t.appendChild(f1);
   var f2=el('div','fila');f2.style.alignItems='flex-end';f2.appendChild(el('span','sub',pc?'Confirma o libera las citas que apartó tu asistente.':'Tus citas día por día.'));f2.appendChild(el('span','num',String(prox)));t.appendChild(f2);
   t.onclick=function(){ir('semana');};vista.appendChild(t);
@@ -217,7 +219,8 @@ function paciente(){
   var cab=cabecera(tel(t),'','pacientes');vista.appendChild(cab);var cuerpo=el('div','lista');cuerpo.appendChild(el('div','vacio','Cargando…'));vista.appendChild(cuerpo);
   pedir({vista:'paciente',tel:t}).then(function(j){cuerpo.innerHTML='';if(!j.ok){cuerpo.appendChild(el('div','vacio','No se pudo abrir esta ficha.'));return;}
     if(j.nombre){cab.querySelector('h1').textContent=j.nombre;var sb=el('div','sub','Tel. '+tel(t));cab.lastChild.appendChild(sb);}
-    var bs=el('div','btns'),a=el('a','btn si','Llamar'),w=el('a','btn az','WhatsApp');a.href='tel:'+t;w.href='https://wa.me/52'+t;w.target='_blank';w.rel='noopener';bs.appendChild(a);bs.appendChild(w);cuerpo.appendChild(bs);
+    var dc=el('button','btn si','Darle cita');dc.onclick=function(){hojaAgenda('cita',{nombre:j.nombre,telefono:t,tipo:j.citas.some(function(c){return c.estado==='confirmada'&&c.inicio<=j.ahora;})?'seguimiento':'primera_vez',volver:'paciente'});};cuerpo.appendChild(dc);
+    var bs=el('div','btns'),a=el('a','btn az','Llamar'),w=el('a','btn az','WhatsApp');a.href='tel:'+t;w.href='https://wa.me/52'+t;w.target='_blank';w.rel='noopener';bs.appendChild(a);bs.appendChild(w);cuerpo.appendChild(bs);
     // Notas
     var nk=el('div','card');nk.appendChild(el('span','quien','Notas'));
     var l1=el('label','','Solo para ti'),t1=el('textarea');t1.value=j.privada;t1.placeholder='Ej. alérgica a la penicilina';l1.appendChild(t1);nk.appendChild(l1);
@@ -292,6 +295,43 @@ function hoja(ref,canal,mensaje,burbuja){
     .catch(function(){si.disabled=false;avisa('No se envió. Intenta de nuevo.');});};
   document.body.appendChild(f);document.body.appendChild(h);setTimeout(function(){t.focus();},50);
 }
+function campo(txt,tipo,valor,extra){var lb=el('label','',txt),i=el('input');i.type=tipo;if(valor)i.value=valor;for(var k in (extra||{}))i.setAttribute(k,extra[k]);lb.appendChild(i);lb.input=i;return lb;}
+function lunesDe(f){var w=new Date(f+'T12:00:00Z').getUTCDay();return sumar(f,-((w+6)%7));}
+function hojaAgenda(modo,pre){
+  pre=pre||{};var f=el('div','fondo'),h=el('div','hoja');h.setAttribute('role','dialog');
+  function cerrar(){f.remove();h.remove();}
+  function arma(){h.innerHTML='';
+    var tit={cita:'Agregar cita',rato:'Apartar un rato',mover:'Cambiar de hora'}[modo];h.setAttribute('aria-label',tit);h.appendChild(el('h2','',tit));
+    h.appendChild(el('p','intro',{cita:'Queda confirmada en tu agenda y en tu calendario. Tu asistente ya no ofrece esa hora.',rato:'Para comida, una cirugía o lo que sea: tu asistente no ofrece esa hora a nadie.',mover:'Misma cita, otra hora. Tu calendario se actualiza solo.'}[modo]));
+    var dia=pre.dia&&pre.dia>=datos.hoy?pre.dia:datos.hoy,cs={};
+    if(modo==='cita'){cs.nombre=campo('Nombre','text',pre.nombre,{autocomplete:'off'});h.appendChild(cs.nombre);
+      cs.tel=campo('Teléfono (opcional)','tel',pre.telefono,{inputmode:'numeric',maxlength:'14',autocomplete:'off'});h.appendChild(cs.tel);
+      var tipo=pre.tipo||'primera_vez',el2=el('div','elige');el2.setAttribute('role','group');el2.setAttribute('aria-label','Tipo de cita');
+      [['primera_vez','Primera vez'],['seguimiento','Seguimiento']].forEach(function(o){var b=el('button',o[0]===tipo?'sel':'',o[1]);b.type='button';b.setAttribute('aria-pressed',o[0]===tipo);b.onclick=function(){tipo=o[0];[].forEach.call(el2.children,function(c){c.className='';c.setAttribute('aria-pressed','false');});b.className='sel';b.setAttribute('aria-pressed','true');};el2.appendChild(b);});
+      h.appendChild(el2);cs.tipo=function(){return tipo;};
+      cs.motivo=campo('Motivo (opcional)','text',pre.motivo,{autocomplete:'off'});h.appendChild(cs.motivo);}
+    var dos=el('div','dos');cs.dia=campo('Día','date',dia,{min:datos.hoy});dos.appendChild(cs.dia);
+    cs.hora=campo(modo==='rato'?'Desde':'Hora','time',pre.hora||'',{step:'900'});dos.appendChild(cs.hora);h.appendChild(dos);
+    if(modo==='rato'){var d2=el('div','dos');cs.hasta=campo('Hasta','time','',{step:'900'});d2.appendChild(el('div'));d2.insertBefore(cs.hasta,d2.firstChild);h.appendChild(d2);
+      cs.motivo=campo('¿Para qué? (opcional)','text','',{placeholder:'Comida, cirugía…',autocomplete:'off'});h.appendChild(cs.motivo);}
+    var bs=el('div','btns'),no=el('button','btn','Cancelar'),si=el('button','btn si','Guardar');bs.appendChild(no);bs.appendChild(si);h.appendChild(bs);no.onclick=cerrar;
+    si.onclick=function(){var cuerpo={accion:{cita:'agregar_cita',rato:'apartar_rato',mover:'mover_cita'}[modo],dia:cs.dia.input.value,hora:cs.hora.input.value};
+      if(modo==='cita'){cuerpo.nombre=cs.nombre.input.value;cuerpo.telefono=cs.tel.input.value;cuerpo.tipo=cs.tipo();cuerpo.motivo=cs.motivo.input.value;if(pre.recado_id)cuerpo.recado_id=pre.recado_id;}
+      if(modo==='rato'){cuerpo.hasta=cs.hasta.input.value;cuerpo.motivo=cs.motivo.input.value;}
+      if(modo==='mover')cuerpo.id=pre.id;
+      si.disabled=true;fetch('/api/recepcion-panel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign(cuerpo,cred))})
+      .then(function(r){return r.json();}).then(function(j){si.disabled=false;if(!j.ok){avisa(j.texto||'No se guardó');return;}
+        if(cuerpo.dia){semanaVista=lunesDe(cuerpo.dia);diaVista=cuerpo.dia;}
+        if(j.avisar)listo(j);else{avisa(j.aviso||j.texto);cerrar();cargar(function(){cambiar(mostrar);});}})
+      .catch(function(){si.disabled=false;avisa('No se guardó. Intenta de nuevo.');});};
+  }
+  function listo(j){h.innerHTML='';h.appendChild(el('h2','',j.texto));
+    h.appendChild(el('p','intro','¿Le avisas? Se abre WhatsApp con el mensaje ya escrito; solo lo envías.'));
+    h.appendChild(el('div','nota',j.avisar.texto));
+    var bs=el('div','btns'),c2=el('button','btn','Cerrar'),w=el('a','btn si','Avisarle por WhatsApp');w.href='https://wa.me/52'+j.avisar.telefono+'?text='+encodeURIComponent(j.avisar.texto);w.target='_blank';w.rel='noopener';
+    function fin(){cerrar();cargar(function(){cambiar(mostrar);});}c2.onclick=fin;w.addEventListener('click',function(){setTimeout(fin,300);});bs.appendChild(c2);bs.appendChild(w);h.appendChild(bs);}
+  f.onclick=cerrar;arma();document.body.appendChild(f);document.body.appendChild(h);
+}
 function guardarCierre(cuerpo,b){b.disabled=true;fetch('/api/recepcion-panel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign(cuerpo,cred))})
   .then(function(r){return r.json();}).then(function(j){avisa(j.texto||'Listo');if(j.aviso)setTimeout(function(){avisa(j.aviso);},1900);if(!j.ok){b.disabled=false;return;}cargar(function(){cambiar(mostrar);});})
   .catch(function(){b.disabled=false;avisa('No se guardó. Intenta de nuevo.');});}
@@ -313,15 +353,22 @@ function semana(){
     x.setAttribute('aria-label',DIAS[wd(f)]+' '+Number(f.slice(8)));x.appendChild(el('span','l',LET[wd(f)]));x.appendChild(el('span','n',String(Number(f.slice(8)))));x.appendChild(el('span','p'));
     x.onclick=function(){diaVista=f;cambiar(mostrar);};d.appendChild(x);});
   s.appendChild(ant);s.appendChild(d);s.appendChild(sig);vista.appendChild(s);
+  if(diaVista>=datos.hoy){var ag=el('div','btns'),b1=el('button','btn si','Agregar cita'),b2=el('button','btn az','Apartar un rato');
+    b1.onclick=function(){hojaAgenda('cita',{dia:diaVista});};b2.onclick=function(){hojaAgenda('rato',{dia:diaVista});};ag.appendChild(b1);ag.appendChild(b2);vista.appendChild(ag);}
   var citas=datos.citas.filter(function(c){return c.inicio.slice(0,10)===diaVista;}),l=el('div','lista');
   if(!citas.length)l.appendChild(el('div','vacio',diaVista<datos.hoy?'Ese día no hubo citas.':'Día libre. Tu asistente puede ofrecer cualquier hora de tu horario.'));
-  citas.forEach(function(x){var k=el('div','card'),f=el('div','fila');f.appendChild(el('span','hora',hora(x.inicio)));
+  citas.forEach(function(x){var k=el('div','card'),f=el('div','fila');
+    if(x.tipo==='bloqueo'){f.appendChild(el('span','hora',hora(x.inicio)+' – '+hora(x.fin)));f.appendChild(el('span','etq gris','Apartado'));k.appendChild(f);k.appendChild(el('div','quien',x.nombre));
+      if(x.fin.slice(0,16)>=datos.hoy){var bb=el('div','btns'),mv=el('button','btn az','Cambiar hora');mv.onclick=function(){hojaAgenda('mover',{id:x.id,dia:x.inicio.slice(0,10),hora:x.inicio.slice(11,16)});};bb.appendChild(mv);bb.appendChild(boton('Quitar','rojo','quitar_rato',x.id));k.appendChild(bb);}
+      l.appendChild(k);return;}
+    f.appendChild(el('span','hora',hora(x.inicio)));
     f.appendChild(el('span','etq'+(x.estado==='confirmada'?' ok':''),x.estado==='confirmada'?'Confirmada':'Por confirmar'));k.appendChild(f);
     var w=el('div');w.appendChild(el('div','quien',x.nombre||'Sin nombre'));w.appendChild(el('div','que',[x.motivo||(x.tipo==='seguimiento'?'Seguimiento':'Primera vez'),x.notas].filter(Boolean).join(' · ')));
     if(x.telefono)w.appendChild(el('div','que','Tel. '+tel(x.telefono)));k.appendChild(w);
     if(x.inicio.slice(0,10)>=datos.hoy){var bs=el('div','btns');
-      if(x.estado==='por_confirmar'){bs.appendChild(boton('Confirmar','si','confirmar',x.id));bs.appendChild(boton('No puedo','','no_puedo',x.id));}
-      else bs.appendChild(boton('Cancelar cita','rojo','cancelar',x.id));k.appendChild(bs);}
+      var mc=el('button','btn az','Cambiar hora');mc.onclick=function(){hojaAgenda('mover',{id:x.id,dia:x.inicio.slice(0,10),hora:x.inicio.slice(11,16),nombre:x.nombre});};
+      if(x.estado==='por_confirmar'){bs.appendChild(boton('Confirmar','si','confirmar',x.id));bs.appendChild(boton('No puedo','','no_puedo',x.id));k.appendChild(bs);bs=el('div','btns');bs.appendChild(mc);}
+      else{bs.appendChild(mc);bs.appendChild(boton('Cancelar cita','rojo','cancelar',x.id));}k.appendChild(bs);}
     l.appendChild(k);});
   vista.appendChild(l);
 }
@@ -333,6 +380,8 @@ function recados(){
     k.appendChild(el('div','que',x.recado));
     if(x.telefono){var bs=el('div','btns'),a=el('a','btn si','Llamar'),w=el('a','btn az','WhatsApp');a.href='tel:'+x.telefono;w.href='https://wa.me/52'+x.telefono;w.target='_blank';w.rel='noopener';bs.appendChild(a);bs.appendChild(w);k.appendChild(bs);
       k.appendChild(el('div','que','Tel. '+tel(x.telefono)));}
+    var dc=el('button','btn si','Darle cita');dc.onclick=function(){hojaAgenda('cita',{nombre:x.nombre&&!/por confirmar/i.test(x.nombre)?x.nombre:'',telefono:x.telefono||'',motivo:(x.recado||'').slice(0,120),recado_id:x.id});};
+    var db=el('div','btns');db.appendChild(dc);k.appendChild(db);
     var ya=el('div','btns'),bya=boton('Ya lo atendí','verde','recado_listo',x.id);bya.insertAdjacentHTML('afterbegin','<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>');ya.appendChild(bya);k.appendChild(ya);l.appendChild(k);});
   vista.appendChild(l);
 }

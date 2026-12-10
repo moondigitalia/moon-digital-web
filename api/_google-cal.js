@@ -86,15 +86,20 @@ async function ocupado(cal, zona, desde, hasta) {
   return (c.busy || []).map((b) => [aLocal(b.start, zona), aLocal(b.end, zona)]);
 }
 const titulo = (estado, cita) => `${estado === 'confirmada' ? '' : 'Por confirmar · '}${cita.nombre}${cita.motivo ? ' (' + cita.motivo + ')' : ''}`;
-async function anotar(cal, zona, cita) {
+async function anotar(cal, zona, cita, estado) {
   const j = await google(cal, 'POST', `/calendars/${encodeURIComponent(cal.id)}/events`, {
-    summary: titulo('por_confirmar', cita),
-    description: [`Teléfono: ${cita.telefono || 'no lo dio'}`, cita.notas ? `Notas: ${cita.notas}` : '', 'La apartó su asistente. Confírmela o cámbiela desde su panel.'].filter(Boolean).join('\n'),
+    summary: titulo(estado || 'por_confirmar', cita),
+    description: [cita.bloqueo ? '' : `Teléfono: ${cita.telefono || 'no lo dio'}`, cita.notas ? `Notas: ${cita.notas}` : '', cita.desdePanel ? 'La anotaste desde tu panel.' : 'La apartó su asistente. Confírmela o cámbiela desde su panel.'].filter(Boolean).join('\n'),
     start: { dateTime: cita.inicio + ':00', timeZone: zona },
     end: { dateTime: cita.fin + ':00', timeZone: zona },
     reminders: { useDefault: true },
   });
   return j.id;
+}
+async function mover(cal, zona, id, cita) {   // la misma cita, a otra hora
+  if (!id) return;
+  await google(cal, 'PATCH', `/calendars/${encodeURIComponent(cal.id)}/events/${encodeURIComponent(id)}`,
+    { start: { dateTime: cita.inicio + ':00', timeZone: zona }, end: { dateTime: cita.fin + ':00', timeZone: zona } });
 }
 async function cambiar(cal, id, estado, cita) {
   if (!id) return;
@@ -110,4 +115,4 @@ async function delNegocio(sql, bd) {
   return cal && cal.id && (cal.modo === 'compartido' || (cal.modo === 'permitir' && cal.renovar)) ? cal : null;
 }
 
-module.exports = { ocupado, anotar, cambiar, delNegocio, ficha, usar, DIRECCION, _horas: { aUTC, aLocal } };
+module.exports = { ocupado, anotar, cambiar, mover, delNegocio, ficha, usar, DIRECCION, _horas: { aUTC, aLocal } };

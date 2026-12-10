@@ -128,7 +128,7 @@ async function resumenSemana(bd, cfg, prueba, lunes) {
       }
     }
   }
-  const nuevas = (await sql(bd, `SELECT COUNT(*) AS n FROM citas WHERE prueba = ? AND creado >= ? AND estado <> 'reemplazada'`, [prueba, desdeUTC])).filas[0].n;
+  const nuevas = (await sql(bd, `SELECT COUNT(*) AS n FROM citas WHERE prueba = ? AND creado >= ? AND estado <> 'reemplazada' AND COALESCE(conversacion, '') <> 'panel'`, [prueba, desdeUTC])).filas[0].n;
   return { atendidas: inicios.length, fuera: inicios.filter((l) => !enHorario(cfg, l)).length, citas: nuevas };
 }
 
@@ -178,7 +178,7 @@ async function platicas(bd, cfg, prueba, d) {
     if (m.quien === 'paciente') { g.paciente = true; if (!g.primero) g.primero = m.texto || ''; }
     if (m.quien === 'sofia') g.sofia = true;
   }
-  const citasDia = (await sql(bd, `SELECT telefono, substr(creado, 1, 10) AS d FROM citas WHERE prueba = ? AND creado >= ?`, [prueba, desde])).filas;
+  const citasDia = (await sql(bd, `SELECT telefono, substr(creado, 1, 10) AS d FROM citas WHERE prueba = ? AND creado >= ? AND COALESCE(conversacion, '') <> 'panel'`, [prueba, desde])).filas;
   const recadosDia = (await sql(bd, `SELECT telefono, substr(creado, 1, 10) AS d FROM recados WHERE prueba = ? AND creado >= ?`, [prueba, desde])).filas;
   const lista = Object.values(grupos).filter((g) => g.paciente && (g.sofia || !prueba)).map((g) => {
     const t10 = String(g.tel).slice(-10);
@@ -236,10 +236,59 @@ async function pacientes(bd, cfg, prueba, d) {
   return { ok: true, pacientes: lista };
 }
 
+// Ella misma: agregar una cita, apartar un rato (comida, cirugía) o cambiar una cita de hora.
+// Todo queda en su agenda (su asistente ya no ofrece esa hora) y en su Google Calendar.
+async function agenda(bd, cfg, prueba, d) {
+  const R = require('./recepcion.js');
+  const dia = String(d.dia || ''), hora = String(d.hora || ''), ahora = localDe(new Date(), cfg.zona);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || !/^\d{2}:\d{2}$/.test(hora)) return { ok: false, texto: 'Elige el día y la hora' };
+  const inicio = dia + 'T' + hora;
+  if (inicio < ahora.slice(0, 16)) return { ok: false, texto: 'Esa hora ya pasó' };
+  const choca = async (ini, fin, sinId) => (await sql(bd, `SELECT nombre, tipo FROM citas WHERE estado IN ${R.ESTADOS_OCUPAN} AND prueba = ? AND inicio < ? AND fin > ? AND id <> ? LIMIT 1`,
+    [prueba, fin, ini, sinId || 0])).filas[0];
+  const avisoDe = (nombre, tel, ini, texto) => tel ? { telefono: tel, texto: `Hola${nombre ? ' ' + nombre.split(' ')[0] : ''}, ${texto} ${R._piezas.enPalabras(ini)}. ¡Le esperamos!` } : null;
+  if (d.accion === 'mover_cita') {
+    const c = (await sql(bd, `SELECT id, inicio, fin, nombre, motivo, telefono, notas, gcal, estado, tipo FROM citas WHERE id = ? AND prueba = ? AND estado IN ${R.ESTADOS_OCUPAN}`, [Number(d.id) || 0, prueba])).filas[0];
+    if (!c) return { ok: false, texto: 'Esa cita ya no está activa' };
+    const fin = R._piezas.sumarMin(inicio, (new Date(c.fin + ':00Z') - new Date(c.inicio + ':00Z')) / 60000);
+    const x = await choca(inicio, fin, c.id);
+    if (x) return { ok: false, texto: x.tipo === 'bloqueo' ? 'A esa hora tienes un rato apartado' : `A esa hora ya tienes a ${x.nombre}` };
+    await sql(bd, "UPDATE citas SET inicio = ?, fin = ?, cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ?", [inicio, fin, c.id]);
+    await R.alCalendario(bd, cfg, Object.assign(c, { inicio, fin }), 'mover', prueba);
+    return { ok: true, texto: 'Cita cambiada', avisar: c.tipo === 'bloqueo' ? null : avisoDe(c.nombre, t10(c.telefono), inicio, 'le escribimos del consultorio: su cita quedó para el') };
+  }
+  if (d.accion === 'apartar_rato') {
+    const hasta = String(d.hasta || '');
+    if (!/^\d{2}:\d{2}$/.test(hasta) || hasta <= hora) return { ok: false, texto: 'La hora de fin va después de la de inicio' };
+    const fin = dia + 'T' + hasta, nombre = String(d.motivo || '').trim().slice(0, 60) || 'Rato apartado';
+    const r = await sql(bd, `INSERT INTO citas (inicio, fin, tipo, nombre, telefono, whatsapp, motivo, notas, conversacion, prueba, estado) VALUES (?, ?, 'bloqueo', ?, '', 0, '', '', 'panel', ?, 'confirmada') RETURNING id`,
+      [inicio, fin, nombre, prueba]);
+    const id = r.filas[0].id;
+    await R.alCalendario(bd, cfg, { id, inicio, fin, nombre, motivo: '', bloqueo: true, desdePanel: true }, 'confirmada', prueba);
+    const x = await choca(inicio, fin, id);
+    return { ok: true, texto: 'Rato apartado: tu asistente ya no lo ofrece', aviso: x && x.tipo !== 'bloqueo' ? `Ojo: a esa hora ya tenías a ${x.nombre}. Revísalo en Tu semana.` : '' };
+  }
+  // agregar_cita
+  const nombre = String(d.nombre || '').trim().slice(0, 80), tel = t10(d.telefono), tipo = d.tipo === 'primera_vez' ? 'primera_vez' : 'seguimiento';
+  if (!nombre) return { ok: false, texto: 'Escribe el nombre' };
+  if (d.telefono && tel.length !== 10) return { ok: false, texto: 'El teléfono va a 10 dígitos' };
+  const fin = R._piezas.sumarMin(inicio, (cfg.duracion || {})[tipo] || 60);
+  const x = await choca(inicio, fin, 0);
+  if (x) return { ok: false, texto: x.tipo === 'bloqueo' ? 'A esa hora tienes un rato apartado' : `A esa hora ya tienes a ${x.nombre}` };
+  const motivo = String(d.motivo || '').trim().slice(0, 200);
+  const r = await sql(bd, `INSERT INTO citas (inicio, fin, tipo, nombre, telefono, whatsapp, motivo, notas, conversacion, prueba, estado) VALUES (?, ?, ?, ?, ?, 1, ?, '', 'panel', ?, 'confirmada') RETURNING id`,
+    [inicio, fin, tipo, nombre, tel, motivo, prueba]);
+  const id = r.filas[0].id;
+  if (/^\d{1,9}$/.test(String(d.recado_id || ''))) await sql(bd, "UPDATE recados SET estado = 'atendido' WHERE id = ? AND prueba = ?", [Number(d.recado_id), prueba]);
+  await R.alCalendario(bd, cfg, { id, inicio, fin, nombre, motivo, telefono: tel, desdePanel: true }, 'confirmada', prueba);
+  return { ok: true, texto: 'Cita agregada', avisar: avisoDe(nombre, tel, inicio, 'le escribimos del consultorio para confirmarle su cita el') };
+}
+
 const ACCIONES = {
   confirmar: ["UPDATE citas SET estado = 'confirmada', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ? AND prueba = ? AND estado = 'por_confirmar'", 'Cita confirmada'],
   no_puedo: ["UPDATE citas SET estado = 'no_puede', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ? AND prueba = ? AND estado = 'por_confirmar'", 'Horario liberado'],
   cancelar: ["UPDATE citas SET estado = 'cancelada', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ? AND prueba = ? AND estado IN ('por_confirmar','confirmada')", 'Cita cancelada'],
+  quitar_rato: ["UPDATE citas SET estado = 'cancelada', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ? AND prueba = ? AND tipo = 'bloqueo' AND estado = 'confirmada'", 'Rato liberado'],
   recado_listo: ["UPDATE recados SET estado = 'atendido' WHERE id = ? AND prueba = ? AND estado = 'nuevo'", 'Recado atendido'],
 };
 
@@ -306,6 +355,10 @@ module.exports = async (req, res) => {
       res.status(200).json({ ok: !!r.cambios, texto: r.cambios ? 'Anotado: no vino' : 'Esa cita todavía no pasa' });
       return;
     }
+    if (req.method === 'POST' && (d.accion === 'agregar_cita' || d.accion === 'apartar_rato' || d.accion === 'mover_cita')) {
+      res.status(200).json(await agenda(bd, cfg, prueba, d));
+      return;
+    }
     if (d.vista === 'pacientes' || d.vista === 'paciente') {
       res.status(200).json(await pacientes(bd, cfg, prueba, d));
       return;
@@ -343,7 +396,7 @@ module.exports = async (req, res) => {
       if (!a || !/^\d{1,9}$/.test(String(d.id || ''))) { res.status(400).json({ ok: false }); return; }
       const r = await sql(bd, a[0], [Number(d.id), prueba]);
       if (r.cambios && d.accion !== 'recado_listo') {   // su Google Calendar queda igual que su panel
-        const c = (await sql(bd, 'SELECT id, estado, gcal, nombre, motivo FROM citas WHERE id = ?', [Number(d.id)])).filas[0];
+        const c = (await sql(bd, 'SELECT id, estado, gcal, nombre, motivo, inicio, fin, telefono, notas FROM citas WHERE id = ?', [Number(d.id)])).filas[0];
         if (c) await require('./recepcion.js').alCalendario(bd, cfg, c, c.estado, prueba);
       }
       // El aviso al paciente (confirmación, cancelación u "otro horario") sale cuando su canal esté conectado; queda anotado.

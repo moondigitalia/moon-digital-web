@@ -96,9 +96,11 @@ async function alCalendario(bd, cfg, cita, estado, prueba) {
   try {
     const gcal = await G.delNegocio(sql, bd);
     if (!gcal || (prueba && !gcal.tambien_pruebas)) return;
-    if (estado === 'por_confirmar' && !cita.gcal) {
-      const id = await G.anotar(gcal, cfg.zona, cita);
+    if ((estado === 'por_confirmar' || estado === 'confirmada') && !cita.gcal) {
+      const id = await G.anotar(gcal, cfg.zona, cita, estado);
       await sql(bd, 'UPDATE citas SET gcal = ? WHERE id = ?', [id, cita.id]);
+    } else if (estado === 'mover' && cita.gcal) {
+      await G.mover(gcal, cfg.zona, cita.gcal, cita);
     } else if (cita.gcal) {
       await G.cambiar(gcal, cita.gcal, estado, cita);
       if (estado !== 'confirmada') await sql(bd, 'UPDATE citas SET gcal = NULL WHERE id = ?', [cita.id]);
@@ -284,3 +286,5 @@ module.exports = async (req, res) => {
 module.exports._piezas = { enPalabras, huecosDelDia, escoger, sumarMin };
 module.exports.notaParaAsistente = notaParaAsistente;
 module.exports.alCalendario = alCalendario;
+module.exports.ocupados = ocupados;
+module.exports.ESTADOS_OCUPAN = ESTADOS_OCUPAN;
