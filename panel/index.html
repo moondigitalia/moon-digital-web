@@ -87,7 +87,7 @@ function solo(t,x){document.getElementById('app').hidden=true;var s=document.get
 // Entrar con Google: Google la regresa a esta misma página ya adentro; su aparato la recuerda.
 function entrar(id,t,x){solo(t||'Entra a tu panel',x||'Con tu cuenta de Google, la misma de tu calendario. Solo la primera vez: después tu celular te recuerda.');
   if(!id)return;var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
-  document.cookie='moon_panel_entrando='+c+'; Path=/; Max-Age=900; Secure; SameSite=Lax';
+  document.cookie='moon_panel_entrando='+c+'; Path=/; Max-Age=900; Secure; SameSite=None';
   sc.onload=function(){google.accounts.id.initialize({client_id:id,ux_mode:'redirect',login_uri:location.origin+'/api/recepcion-panel'});
     google.accounts.id.renderButton(document.getElementById('s-g'),{theme:'filled_blue',size:'large',shape:'pill',text:'signin_with',locale:'es'});};
   document.head.appendChild(sc);}
