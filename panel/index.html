@@ -31,7 +31,7 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
 @media (prefers-color-scheme:dark){.logo.cla{display:none}.logo.osc{display:block}}
 .muestra{color:var(--naranja);font-weight:700}
 .resumen{background:var(--azul);color:#fff;border-radius:28px;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
-.resumen .t{font-size:16px;font-weight:600}
+.resumen .rt{font-size:16px;font-weight:600}
 .tres{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .tres b{display:block;font-size:34px;font-weight:800;line-height:1}
 .tres span{display:block;font-size:14px;font-weight:600;line-height:1.25;margin-top:4px}
@@ -126,7 +126,7 @@ function cabecera(titulo,sub,volver){var c2=el('div','cab'),b=el('button','redon
 function inicio(){
   var top=el('div','top'),izq=el('div');var n=el('div','negocio',datos.negocio);if(datos.muestra){var m=el('span','muestra',' · muestra');n.appendChild(m);}
   izq.appendChild(n);izq.appendChild(el('h1','',saludo()));top.appendChild(izq);top.appendChild(logos());vista.appendChild(top);
-  if(datos.semana){var r=el('div','resumen');r.appendChild(el('div','t','Esta semana tu asistente'));var tres=el('div','tres');
+  if(datos.semana){var r=el('div','resumen');r.appendChild(el('div','rt','Esta semana tu asistente'));var tres=el('div','tres');
     [[datos.semana.atendidas,'llamadas y mensajes'],[datos.semana.fuera,'fuera de horario'],[datos.semana.citas,datos.semana.citas===1?'cita sola':'citas solas']].forEach(function(x){var d=el('div');d.appendChild(el('b','',String(x[0])));d.appendChild(el('span','',x[1]));tres.appendChild(d);});
     r.appendChild(tres);vista.appendChild(r);}
   var pc=porConfirmar().length,prox=datos.citas.filter(function(x){return x.inicio.slice(0,10)>=datos.hoy;}).length;
