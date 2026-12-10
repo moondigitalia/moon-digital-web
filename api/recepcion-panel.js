@@ -92,6 +92,46 @@ function link(cliente) {
   return `https://moondigitalia.com/panel/${cliente}?k=${firma(cliente, v)}&v=${v}`;
 }
 
+
+// ---------- "Lo que te ahorró tu asistente" esta semana (desde el lunes, hora del negocio) ----------
+function sumarDias(f, n) { const d = new Date(f + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function lunesDe(f) { const w = new Date(f + 'T12:00:00Z').getUTCDay(); return sumarDias(f, -((w + 6) % 7)); }
+function localDe(fecha, zona) {   // "AAAA-MM-DDTHH:MM" en la zona del negocio
+  const p = Object.fromEntries(new Intl.DateTimeFormat('en-CA', { timeZone: zona, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(fecha).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
+}
+function enHorario(cfg, local) {
+  const f = local.slice(0, 10), h = local.slice(11, 16);
+  if ((cfg.cierres || []).some(([a, b]) => f >= a && f <= b)) return false;
+  const w = new Date(f + 'T12:00:00Z').getUTCDay() || 7;
+  return ((cfg.horario || {})[String(w)] || []).some(([a, b]) => h >= a && h < b);
+}
+async function resumenSemana(bd, cfg, prueba, lunes) {
+  const inicios = [];   // cuándo empezó cada plática (una por persona y día en WhatsApp; cada llamada cuenta)
+  const ref = new Date(lunes + 'T12:00:00Z'), refLocal = localDe(ref, cfg.zona);
+  const desfase = new Date(refLocal + ':00Z').getTime() - ref.getTime();   // cuánto va la zona adelante de UTC
+  const desdeUTC = new Date(new Date(lunes + 'T00:00:00Z').getTime() - desfase).toISOString();
+  const msgs = (await sql(bd, `SELECT telefono, MIN(creado) AS primero FROM mensajes WHERE quien = 'paciente' AND prueba = ? AND creado >= ?
+    GROUP BY telefono, substr(creado, 1, 10)`, [prueba, desdeUTC]).catch(() => ({ filas: [] }))).filas;
+  for (const m of msgs) { const l = localDe(new Date(m.primero), cfg.zona); if (l.slice(0, 10) >= lunes) inicios.push(l); }
+  if (!prueba) {   // llamadas: las guarda ElevenLabs
+    const wa = (await sql(bd, "SELECT valor FROM config WHERE clave = 'whatsapp'").catch(() => ({ filas: [] }))).filas[0];
+    const agente = wa ? (JSON.parse(wa.valor).agente_id || '') : '';
+    const llave = process.env.ELEVENLABS_LECTURA;
+    if (agente && llave) {
+      const desde = Math.floor(new Date(desdeUTC).getTime() / 1000);
+      const r = await fetch(`https://api.elevenlabs.io/v1/convai/conversations?agent_id=${encodeURIComponent(agente)}&page_size=100&call_start_after_unix=${desde}`, { headers: { 'xi-api-key': llave }, signal: AbortSignal.timeout(6000) });
+      const j = await r.json().catch(() => ({}));
+      for (const c of j.conversations || []) {
+        const l = localDe(new Date(c.start_time_unix_secs * 1000), cfg.zona);
+        if (l.slice(0, 10) >= lunes && (c.call_duration_secs || 0) >= 5) inicios.push(l);
+      }
+    }
+  }
+  const nuevas = (await sql(bd, `SELECT COUNT(*) AS n FROM citas WHERE prueba = ? AND creado >= ? AND estado <> 'reemplazada'`, [prueba, desdeUTC])).filas[0].n;
+  return { atendidas: inicios.length, fuera: inicios.filter((l) => !enHorario(cfg, l)).length, citas: nuevas };
+}
+
 const ACCIONES = {
   confirmar: ["UPDATE citas SET estado = 'confirmada', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ? AND prueba = ? AND estado = 'por_confirmar'", 'Cita confirmada'],
   no_puedo: ["UPDATE citas SET estado = 'no_puede', cambiado = strftime('%Y-%m-%dT%H:%M:%SZ','now') WHERE id = ? AND prueba = ? AND estado = 'por_confirmar'", 'Horario liberado'],
@@ -145,10 +185,12 @@ module.exports = async (req, res) => {
       return;
     }
     const hoy = hoyLocal(cfg.zona);
+    const lunes = lunesDe(hoy);
     const citas = (await sql(bd, `SELECT id, inicio, fin, tipo, nombre, telefono, whatsapp, motivo, notas, estado FROM citas
-      WHERE prueba = ? AND estado IN ('por_confirmar','confirmada') AND inicio >= ? ORDER BY inicio LIMIT 60`, [prueba, hoy])).filas;
+      WHERE prueba = ? AND estado IN ('por_confirmar','confirmada') AND inicio >= ? ORDER BY inicio LIMIT 200`, [prueba, sumarDias(lunes, -7)])).filas;
+    const semana = await resumenSemana(bd, cfg, prueba, lunes).catch((e) => { console.error('[panel] resumen', e.message); return null; });
     const recados = (await sql(bd, `SELECT id, nombre, telefono, recado, urgente, creado FROM recados WHERE prueba = ? AND estado = 'nuevo' ORDER BY urgente DESC, id DESC LIMIT 40`, [prueba])).filas;
-    res.status(200).json({ ok: true, negocio: cfg.nombre, muestra, correo: sesion ? sesion.e : '', citas, recados });
+    res.status(200).json({ ok: true, negocio: cfg.nombre, muestra, correo: sesion ? sesion.e : '', hoy, lunes, horario: cfg.horario || {}, semana, citas, recados });
   } catch (e) {
     console.error('[panel]', cliente, e.message);
     res.status(200).json({ ok: false, error: 'No pudimos cargar tu panel. Intenta de nuevo en un momento.' });
