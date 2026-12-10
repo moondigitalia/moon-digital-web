@@ -115,7 +115,7 @@ module.exports = async (req, res) => {
         return;
       } catch (e) {
         console.error('[calendario-conectar] compartido', cliente, e.message);
-        aviso = `<p class="mal">Todavía no vemos su calendario.</p><p class="nota">Revise que lo haya compartido con la dirección de arriba y que en permisos diga "Realizar cambios". Si su correo es de empresa y no lo deja compartir, use el otro camino de abajo.</p>`;
+        aviso = `<p class="mal">Todavía no vemos su calendario.</p><p class="nota">Revise que lo haya compartido con la dirección de arriba y que en permisos diga "Realizar cambios". ${process.env.GOOGLE_OAUTH_ID ? 'Si su correo es de empresa y no lo deja compartir, use el otro camino de abajo.' : 'Si sigue sin quedar, avísenos y lo vemos en ese momento.'}</p>`;
       }
     }
   }
@@ -131,6 +131,6 @@ ${ya ? '<p class="bien">Ya hay un calendario conectado. Si lo vuelve a hacer, se
 </ol>
 <form method="post"><label for="correo">Su correo de Google</label><input id="correo" name="correo" type="email" autocomplete="email" required placeholder="nombre@gmail.com"><button>Revisar que quedó</button></form>
 ${aviso}
-<p class="nota" style="margin-top:2rem">¿Su correo es de empresa y no lo deja compartir? <a href="${VUELTA}?c=${cliente}&k=${k}&permitir=1">Conéctelo con el botón de Google</a>. Google puede mostrar un aviso de "app no verificada": toque <b>Avanzado</b> y luego <b>Ir a MOON</b>.</p>`));
+${process.env.GOOGLE_OAUTH_ID ? `<p class="nota" style="margin-top:2rem">¿Su correo es de empresa y no lo deja compartir? <a href="${VUELTA}?c=${cliente}&k=${k}&permitir=1">Conéctelo con el botón de Google</a>. Google puede mostrar un aviso de "app no verificada": toque <b>Avanzado</b> y luego <b>Ir a MOON</b>.</p>` : ''}`));
 };
 module.exports.firma = firma;
