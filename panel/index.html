@@ -57,6 +57,7 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 .aviso{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,0);background:var(--tinta);color:var(--fondo);padding:12px 18px;border-radius:999px;font-size:16px;font-weight:800;opacity:0;transition:opacity .2s ease;pointer-events:none}
 .aviso.ve{opacity:1}
 .muestra{font-size:14px;font-weight:800;color:var(--naranja)}
+.google{display:flex;justify-content:center;margin-top:22px;min-height:44px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -65,13 +66,15 @@ button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
   <header class="top"><div class="q"><div class="marca"><span id="negocio"></span> <small>by</small> MOON DIGITAL <span class="muestra" id="muestra" hidden>· muestra</span></div><div class="hola" id="hola">Tu panel</div></div></header>
   <main class="vista" id="vista"></main>
 </div>
-<div class="solo" id="solo" hidden><div><div class="hola" id="s-t"></div><p id="s-x"></p></div></div>
+<div class="solo" id="solo" hidden><div><div class="hola" id="s-t"></div><p id="s-x"></p><div id="s-g" class="google"></div></div></div>
 <div class="aviso" id="aviso"></div>
 <script>
 (function(){
 'use strict';
 var q=new URLSearchParams(location.search),c=(location.pathname.split('/')[2]||'').toLowerCase();
-var cred={c:c,k:q.get('k')||'',v:q.get('v')||'',muestra:q.get('muestra')||''};
+var cred={c:c,muestra:q.get('muestra')||''};
+var aviso={sin:q.get('sin_acceso')||'',no:q.get('no_entro')||''};
+if(aviso.sin||aviso.no||q.get('k'))history.replaceState(null,'',location.pathname+(cred.muestra?'?muestra=1':''));
 var datos=null,vista=document.getElementById('vista'),pagina={};
 var DIAS=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 function cuando(s){var f=s.slice(0,10),h=s.slice(11,16).split(':').map(Number),d=new Date(f+'T12:00:00Z');
@@ -80,14 +83,21 @@ function cuando(s){var f=s.slice(0,10),h=s.slice(11,16).split(':').map(Number),d
 function tel(t){return t?t.slice(0,3)+' '+t.slice(3,6)+' '+t.slice(6):'sin número';}
 function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
 function avisa(t){var a=document.getElementById('aviso');a.textContent=t;a.classList.add('ve');clearTimeout(avisa.t);avisa.t=setTimeout(function(){a.classList.remove('ve');},1800);}
-function solo(t,x){document.getElementById('app').hidden=true;var s=document.getElementById('solo');s.hidden=false;document.getElementById('s-t').textContent=t;document.getElementById('s-x').textContent=x;}
+function solo(t,x){document.getElementById('app').hidden=true;var s=document.getElementById('solo');s.hidden=false;document.getElementById('s-t').textContent=t;document.getElementById('s-x').textContent=x;document.getElementById('s-g').innerHTML='';}
+// Entrar con Google: Google la regresa a esta misma página ya adentro; su aparato la recuerda.
+function entrar(id,t,x){solo(t||'Entra a tu panel',x||'Con tu cuenta de Google, la misma de tu calendario. Solo la primera vez: después tu celular te recuerda.');
+  if(!id)return;var sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;
+  document.cookie='moon_panel_entrando='+c+'; Path=/; Max-Age=900; Secure; SameSite=Lax';
+  sc.onload=function(){google.accounts.id.initialize({client_id:id,ux_mode:'redirect',login_uri:location.origin+'/api/recepcion-panel'});
+    google.accounts.id.renderButton(document.getElementById('s-g'),{theme:'filled_blue',size:'large',shape:'pill',text:'signin_with',locale:'es'});};
+  document.head.appendChild(sc);}
 function cambiar(fn){vista.classList.add('sale');setTimeout(function(){vista.innerHTML='';fn();vista.classList.remove('sale');},180);}
 function cargar(despues){
   fetch('/api/recepcion-panel?'+new URLSearchParams(cred)).then(function(r){return r.json();}).then(function(j){
-    if(!j.ok){if(j.vencido)solo('Tu link ya venció','Cada aviso de WhatsApp trae un link nuevo: ábrelo desde el último mensaje que te llegó.');else solo('Algo no cargó',j.error||'Intenta de nuevo en un momento.');return;}
+    if(!j.ok){if(j.entrar){if(aviso.sin)entrar(j.google,'Ese correo no tiene acceso','Entraste con '+aviso.sin+'. Entra con el correo de tu consultorio, o pídenos que agreguemos este.');else if(aviso.no)entrar(j.google,'No pudimos entrar','Inténtalo otra vez.');else entrar(j.google);}else solo('Algo no cargó',j.error||'Intenta de nuevo en un momento.');return;}
     datos=j;document.getElementById('app').hidden=false;document.getElementById('negocio').textContent=j.negocio;document.getElementById('muestra').hidden=!j.muestra;
     (despues||inicio)();
-  }).catch(function(){solo('Sin conexión','Revisa tu internet y vuelve a abrir el link.');});
+  }).catch(function(){solo('Sin conexión','Revisa tu internet y vuelve a abrirlo.');});
 }
 function porConfirmar(){return datos.citas.filter(function(x){return x.estado==='por_confirmar';});}
 function confirmadas(){return datos.citas.filter(function(x){return x.estado==='confirmada';});}
@@ -95,7 +105,7 @@ function tarjeta(cls,nom,num,sub,fn){var b=el('button','t '+cls);var a=el('div')
 function inicio(){
   document.getElementById('hola').textContent='Tu panel';
   var m=el('div','mosaico'),pc=porConfirmar().length,re=datos.recados.length,co=confirmadas().length;
-  m.appendChild(tarjeta('azul','Por confirmar',pc,pc?'Citas que apartó Sofía. Confírmalas o libera el horario.':'No hay citas esperando tu confirmación.',function(){lista('pc');}));
+  m.appendChild(tarjeta('azul','Por confirmar',pc,pc?'Citas que apartó tu asistente. Confírmalas o libera el horario.':'No hay citas esperando tu confirmación.',function(){lista('pc');}));
   m.appendChild(tarjeta('','Recados',re,re?'Lo que te dejaron dicho: cancelaciones, dudas y urgencias.':'No tienes recados nuevos.',function(){lista('re');}));
   m.appendChild(tarjeta('','Próximas citas',co,co?'Citas ya confirmadas. Desde aquí puedes cancelar una.':'Aún no hay citas confirmadas.',function(){lista('co');}));
   vista.appendChild(m);
@@ -137,7 +147,7 @@ function boton(txt,cls,accion,id,tipo){var b=el('button','boton '+cls,txt);b.onc
   b.disabled=true;fetch('/api/recepcion-panel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({accion:accion,id:id},cred))})
   .then(function(r){return r.json();}).then(function(j){avisa(j.texto||'Listo');cargar(function(){cambiar(function(){lista(tipo);});});})
   .catch(function(){b.disabled=false;avisa('No se guardó. Intenta de nuevo.');});};return b;}
-if(!/^[a-z0-9-]{2,40}$/.test(c))solo('Link incompleto','Ábrelo desde el último aviso de WhatsApp.');else cargar();
+if(!/^[a-z0-9-]{2,40}$/.test(c))solo('Link incompleto','Pídenos tu link de nuevo.');else cargar();
 })();
 </script>
 </body>

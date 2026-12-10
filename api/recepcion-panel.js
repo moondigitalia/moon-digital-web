@@ -19,6 +19,50 @@ function valida(cliente, k, v) {
   const a = Buffer.from(String(k || '')), b = Buffer.from(firma(cliente, v));
   return a.length === b.length && crypto.timingSafeEqual(a, b);
 }
+// ---------- Entrar con Google (10-dic-2026) ----------
+// Solo entran los correos de la lista del negocio (config 'panel' en SU base). Google confirma quién es; su aparato
+// la recuerda 180 días con una galleta firmada. Quitar un correo de la lista le cierra la puerta en ese momento.
+const DIAS_SESION = 180;
+const nombreGalleta = (cliente) => 'moon_panel_' + cliente.replace(/-/g, '_');
+const firmaSesion = (t) => crypto.createHmac('sha256', String(process.env.CF_D1_TOKEN || '') + ':sesion-panel').update(t).digest('base64url');
+function crearSesion(cliente, correo) {
+  const t = Buffer.from(JSON.stringify({ c: cliente, e: correo, x: Date.now() + DIAS_SESION * 864e5 })).toString('base64url');
+  return t + '.' + firmaSesion(t);
+}
+function leerSesion(req, cliente) {
+  const galletas = Object.fromEntries(String(req.headers.cookie || '').split(/;\s*/).filter(Boolean).map((x) => { const i = x.indexOf('='); return [x.slice(0, i), x.slice(i + 1)]; }));
+  const v = galletas[nombreGalleta(cliente)] || '';
+  const [t, f] = v.split('.');
+  if (!t || !f) return null;
+  const a = Buffer.from(f), b = Buffer.from(firmaSesion(t));
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return null;
+  try { const s = JSON.parse(Buffer.from(t, 'base64url').toString()); return s.c === cliente && s.x > Date.now() ? s : null; } catch (e) { return null; }
+}
+let llavesGoogle = { hasta: 0, llaves: [] };
+async function tokenDeGoogle(credencial) {   // revisa la firma de Google y regresa el correo verificado
+  const [cab, dat, fir] = String(credencial || '').split('.');
+  if (!cab || !dat || !fir) throw new Error('sin credencial');
+  const h = JSON.parse(Buffer.from(cab, 'base64url').toString()), d = JSON.parse(Buffer.from(dat, 'base64url').toString());
+  if (Date.now() > llavesGoogle.hasta) {
+    const r = await fetch('https://www.googleapis.com/oauth2/v3/certs', { signal: AbortSignal.timeout(6000) });
+    llavesGoogle = { hasta: Date.now() + 3600e3, llaves: (await r.json()).keys || [] };
+  }
+  const jwk = llavesGoogle.llaves.find((k) => k.kid === h.kid);
+  if (!jwk || h.alg !== 'RS256') throw new Error('llave desconocida');
+  const ok = crypto.createVerify('RSA-SHA256').update(cab + '.' + dat).verify(crypto.createPublicKey({ key: jwk, format: 'jwk' }), Buffer.from(fir, 'base64url'));
+  if (!ok) throw new Error('firma');
+  if (d.aud !== process.env.GOOGLE_PANEL_ID || !['accounts.google.com', 'https://accounts.google.com'].includes(d.iss) || d.exp * 1000 < Date.now() || !d.email_verified) throw new Error('token no válido');
+  return String(d.email).toLowerCase();
+}
+async function correosDelPanel(bd) {
+  const f = (await sql(bd, "SELECT valor FROM config WHERE clave = 'panel'")).filas[0];
+  try { return ((f && JSON.parse(f.valor).correos) || []).map((x) => String(x).toLowerCase()); } catch (e) { return []; }
+}
+async function sesionValida(req, bd, cliente) {
+  const s = leerSesion(req, cliente);
+  return s && (await correosDelPanel(bd)).includes(s.e) ? s : null;
+}
+
 async function sql(bd, q, params) {
   const { CF_ACCOUNT_ID, CF_D1_TOKEN } = process.env;
   const r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/d1/database/${bd}/query`, {
@@ -59,11 +103,32 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   res.setHeader('X-Robots-Tag', 'noindex');
   require('./_google-cal.js').usar(req);
-  const d = req.method === 'POST' ? await leer(req) : (req.query || {});
+  const d = req.method === 'POST' ? Object.assign({}, req.query || {}, await leer(req)) : (req.query || {});
+  // De regreso de Google no viene ?c=: la página dejó anotado de qué negocio es el panel (galleta moon_panel_entrando).
+  if (!d.c && d.credential) d.c = (String(req.headers.cookie || '').match(/(?:^|;\s*)moon_panel_entrando=([a-z0-9-]{2,40})/) || [])[1] || '';
   const cliente = String(d.c || '');
   const bd = base(cliente);
   const muestra = String(d.muestra || '') === '1';
-  if (!bd || (!muestra && !valida(cliente, d.k, d.v))) { res.status(401).json({ ok: false, vencido: !!bd }); return; }
+  if (!bd) { res.status(404).json({ ok: false }); return; }
+  // Regreso de Google ("Entrar con Google"): Google manda su credencial aquí; si su correo está en la lista, se queda adentro.
+  if (req.method === 'POST' && d.credential) {
+    const galletas = String(req.headers.cookie || '');
+    const csrf = (galletas.match(/(?:^|;\s*)g_csrf_token=([^;]+)/) || [])[1];
+    let destino = `/panel/${cliente}`;
+    try {
+      if (!csrf || csrf !== d.g_csrf_token) throw new Error('csrf');
+      const correo = await tokenDeGoogle(d.credential);
+      if (!(await correosDelPanel(bd)).includes(correo)) destino += '?sin_acceso=' + encodeURIComponent(correo);
+      else res.setHeader('Set-Cookie', `${nombreGalleta(cliente)}=${crearSesion(cliente, correo)}; Path=/; Max-Age=${DIAS_SESION * 86400}; HttpOnly; Secure; SameSite=Lax`);
+    } catch (e) { console.error('[panel] entrar', cliente, e.message); destino += '?no_entro=1'; }
+    res.statusCode = 303; res.setHeader('Location', destino); res.end(); return;
+  }
+  if (d.accion === 'salir') {
+    res.setHeader('Set-Cookie', `${nombreGalleta(cliente)}=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax`);
+    res.status(200).json({ ok: true }); return;
+  }
+  const sesion = muestra ? null : await sesionValida(req, bd, cliente).catch(() => null);
+  if (!muestra && !sesion) { res.status(200).json({ ok: false, entrar: true, google: process.env.GOOGLE_PANEL_ID || '' }); return; }
   const prueba = muestra ? 1 : 0;
   try {
     const cfg = JSON.parse((await sql(bd, "SELECT valor FROM config WHERE clave = 'negocio'")).filas[0].valor);
@@ -83,7 +148,7 @@ module.exports = async (req, res) => {
     const citas = (await sql(bd, `SELECT id, inicio, fin, tipo, nombre, telefono, whatsapp, motivo, notas, estado FROM citas
       WHERE prueba = ? AND estado IN ('por_confirmar','confirmada') AND inicio >= ? ORDER BY inicio LIMIT 60`, [prueba, hoy])).filas;
     const recados = (await sql(bd, `SELECT id, nombre, telefono, recado, urgente, creado FROM recados WHERE prueba = ? AND estado = 'nuevo' ORDER BY urgente DESC, id DESC LIMIT 40`, [prueba])).filas;
-    res.status(200).json({ ok: true, negocio: cfg.nombre, muestra, citas, recados });
+    res.status(200).json({ ok: true, negocio: cfg.nombre, muestra, correo: sesion ? sesion.e : '', citas, recados });
   } catch (e) {
     console.error('[panel]', cliente, e.message);
     res.status(200).json({ ok: false, error: 'No pudimos cargar tu panel. Intenta de nuevo en un momento.' });

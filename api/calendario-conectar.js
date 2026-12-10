@@ -106,6 +106,10 @@ module.exports = async (req, res) => {
         const cal = { modo: 'compartido', id: correo };
         await probar(bd, cal);
         await guardar(bd, cal);
+        // El mismo correo de su calendario es con el que entra a su panel ("Entrar con Google").
+        await sql(bd, `INSERT INTO config (clave, valor) VALUES ('panel', json_object('correos', json_array(?)))
+          ON CONFLICT(clave) DO UPDATE SET valor = CASE WHEN EXISTS (SELECT 1 FROM json_each(json_extract(config.valor, '$.correos')) WHERE value = ?)
+            THEN config.valor ELSE json_set(config.valor, '$.correos[#]', ?) END`, [correo, correo, correo]).catch((e) => console.error('[calendario-conectar] panel', e.message));
         res.status(200).send(pagina('<p class="bien">Listo, quedó conectado.</p><p>Desde ahora su asistente no ofrece las horas en las que usted ya tiene algo, y cada cita que aparte aparece en su calendario marcada "Por confirmar".</p><p>Ya puede cerrar esta página.</p>'));
         return;
       } catch (e) {
