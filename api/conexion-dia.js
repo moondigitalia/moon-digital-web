@@ -66,7 +66,11 @@ ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular
 
 <h2><span class="n">5</span>Su panel</h2>
 <p>Aquí ella ve todo lo que hace su asistente: las citas por confirmar (las confirma o libera el horario con un toque), sus próximas citas y los recados, con las urgencias primero.</p>
-<p>Ábrelo en <b>su celular</b> y ayúdale a guardarlo en su pantalla de inicio, como una app.</p>
+<ol>
+<li>Ábrelo en <b>su celular</b>. Toca <b>Acceder con Google</b> y elige el mismo correo de su calendario (el paso 3 ya le dio permiso a ese correo).</li>
+<li>Guárdalo en su pantalla de inicio, como una app. Si al abrirlo desde ahí le pide entrar otra vez, es normal: solo esa vez.</li>
+</ol>
+<p class="nota">Si su calendario no se pudo conectar, mándanos su correo de Google y le damos permiso en ese momento.</p>
 <p><a class="boton" href="${esc(require('./recepcion-panel.js').link(cliente))}">Abrir su panel</a></p>
 
 <h2><span class="n">6</span>Prueba final</h2>
