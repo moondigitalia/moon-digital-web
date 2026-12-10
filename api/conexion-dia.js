@@ -40,7 +40,7 @@ module.exports = async (req, res) => {
   res.status(200).send(`<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Conexión de ${esc(neg.nombre || 'su asistente')} · MOON</title>
 <style>body{font-family:system-ui,sans-serif;max-width:34rem;margin:0 auto;padding:1.25rem;font-size:17px;color:#111;background:#f6f3ee;line-height:1.45}
 h1{font-size:1.45rem;margin:.2rem 0 .6rem}h2{font-size:1.15rem;margin:1.6rem 0 .4rem}ol{padding-left:1.2rem;margin:.3rem 0}li{margin:.45rem 0}
-.cod{display:inline-block;padding:.35rem .8rem;border-radius:999px;background:#fff;border:1px solid #bbb;font-family:ui-monospace,monospace;font-size:17px;user-select:all;white-space:nowrap}
+.cod{font-family:ui-monospace,monospace;font-weight:800;font-size:19px;letter-spacing:.04em;user-select:all;white-space:nowrap}
 .ojo{background:#fff4d6;border-radius:1.2rem;padding:.8rem 1rem;margin:.6rem 0}.n{font-weight:800;color:#1d3fbf}
 a.boton{display:inline-block;margin-top:.4rem;padding:.8rem 1.5rem;font-weight:700;border-radius:999px;background:#1d3fbf;color:#fff;text-decoration:none}</style></head><body>
 <h1>Conexión de ${esc(neg.nombre || 'su asistente')}</h1>
