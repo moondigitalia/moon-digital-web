@@ -73,7 +73,7 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .aviso{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tinta);color:var(--fondo);padding:12px 18px;border-radius:999px;font-size:16px;font-weight:700;opacity:0;transition:opacity .2s ease;pointer-events:none;width:max-content;max-width:calc(100vw - 36px);text-align:center;line-height:1.35}
 .aviso.ve{opacity:1}
 .dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-.t.chica{justify-content:space-between;min-height:116px;padding:16px 18px}.t.chica .nom{font-size:18px}.t.chica .grande{font-size:20px;font-weight:800;line-height:1.1}
+.t.chica{justify-content:space-between;min-height:116px;padding:16px 18px}.t.chica .nom{font-size:18px}.t .grande{font-size:20px;font-weight:800;line-height:1.1;flex:none;white-space:nowrap}
 .ayuda{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;font-size:16px;font-weight:700;color:var(--azulT);margin-top:auto}
 .renglon{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
 .renglon .d{font-size:16px;font-weight:700;flex:none;width:96px}.renglon .h{flex:1;font-size:15px;font-weight:600;white-space:nowrap;text-align:right}.renglon .h.cerr{color:var(--suave)}
@@ -146,9 +146,10 @@ function inicio(){
     var t2=el('button','t'),g1=el('div','fila');g1.appendChild(el('span','nom','Recados'));if(u)g1.appendChild(el('span','etq urg',u===1?'1 urgente':u+' urgentes'));t2.appendChild(g1);
     var g2=el('div','fila');g2.style.alignItems='flex-end';g2.appendChild(el('span','sub','Lo que te dejaron dicho. Resuélvelo con un toque.'));g2.appendChild(el('span','num',String(re)));t2.appendChild(g2);
     t2.onclick=function(){ir('recados');};vista.appendChild(t2);}
-  var h=el('button','t chica');
-  h.appendChild(el('span','nom','Horario'));h.appendChild(el('span','sub',datos.cierres.length?'Días cerrados: '+datos.cierres.length:'Tus días y horas'));
-  h.appendChild(el('span','grande',resumenHorario()));h.onclick=function(){ir('horario');};vista.appendChild(h);
+  var h=el('button','t'),h1=el('div','fila');h1.appendChild(el('span','nom','Horario'));
+  if(datos.cierres.length)h1.appendChild(el('span','etq',datos.cierres.length===1?'1 cierre próximo':datos.cierres.length+' cierres próximos'));h.appendChild(h1);
+  var h2=el('div','fila');h2.appendChild(el('span','sub','Tus días de atención y tus días cerrados.'));h2.appendChild(el('span','grande',resumenHorario()));h.appendChild(h2);
+  h.onclick=function(){ir('horario');};vista.appendChild(h);
   if(datos.ayuda){var y=el('a','ayuda');y.href='https://wa.me/'+datos.ayuda+'?text='+encodeURIComponent('Hola, soy '+datos.negocio+'. Necesito ayuda con ');y.target='_blank';y.rel='noopener';
     y.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
     y.appendChild(document.createTextNode('Pídenos ayuda a MOON'));vista.appendChild(y);}
