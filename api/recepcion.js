@@ -154,7 +154,9 @@ module.exports = async (req, res) => {
   if (req.method !== 'POST') { res.status(405).json({ ok: false }); return; }
   // Sin clave en Vercel (todavía en armado) solo se aceptan pruebas: nada cuenta como cita real ni manda avisos.
   const conClave = !!process.env.RECEPCION_CLAVE;
-  if (conClave && !igual(req.headers['x-recepcion-clave'], process.env.RECEPCION_CLAVE)) { res.status(401).json({ ok: false }); return; }
+  // Al cambiar la clave, RECEPCION_CLAVE_ANTERIOR la sigue aceptando unos minutos para que nada se caiga; luego se borra.
+  const traida = req.headers['x-recepcion-clave'];
+  if (conClave && !(igual(traida, process.env.RECEPCION_CLAVE) || igual(traida, process.env.RECEPCION_CLAVE_ANTERIOR))) { res.status(401).json({ ok: false }); return; }
   const d = await leer(req);
   const cliente = String(d.cliente || '');
   const bd = base(cliente);
