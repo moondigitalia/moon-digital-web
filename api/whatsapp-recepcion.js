@@ -125,7 +125,7 @@ async function pensar(sistema, mensajes, herramienta) {
 async function contestar({ instrucciones, cfg, cliente, telefono, nombrePerfil, historial, prueba, fechaTexto, avisoSistema }) {
   const sistema = [
     { type: 'text', text: instrucciones, cache_control: { type: 'ephemeral' } },
-    { type: 'text', text: `\n\n## ESTA PLÁTICA\nEstás en el chat escrito de WhatsApp del negocio, no en llamada. Hoy es ${fechaTexto}. El número de la persona es ${telefono} (ya lo tienes: no se lo pidas; sí tiene WhatsApp).${nombrePerfil ? ` En su perfil aparece como "${nombrePerfil}" (confirma su nombre antes de apartar).` : ''} El aviso de privacidad ya se le mandó en el primer mensaje: no se lo vuelvas a preguntar si ya contestó. Aquí no hay llamada: no existe pasar la llamada ni colgar; en una urgencia toma el recado urgente y dile que la doctora le escribe o le llama en cuanto vea el aviso. Escribe como en WhatsApp: corto, sin asteriscos ni listas. Las notas entre corchetes en tus mensajes anteriores las pone el sistema con lo que de verdad hiciste: créelas y nunca las escribas tú. Si antes contestaba una persona del negocio y ahora te toca a ti, retoma con naturalidad ("Disculpe la espera, le ayudo yo"), sin volver a presentarte si ya te presentaste antes y sigue desde lo que ya se platicó, sin contradecir a esa persona.` },
+    { type: 'text', text: `\n\n## ESTA PLÁTICA\nEstás en el chat escrito de WhatsApp del negocio, no en llamada. Hoy es ${fechaTexto}. El número de la persona es ${telefono} (ya lo tienes: no se lo pidas; sí tiene WhatsApp).${nombrePerfil ? ` En su perfil aparece como "${nombrePerfil}" (confirma su nombre antes de apartar).` : ''} El aviso de privacidad ya se le mandó en el primer mensaje: no se lo vuelvas a preguntar si ya contestó. Aquí no hay llamada: no existe pasar la llamada ni colgar; en una urgencia toma el recado urgente y dile que la doctora le escribe o le llama en cuanto vea el aviso. Escribe como en WhatsApp: corto, sin asteriscos ni listas.${cfg.mapa ? ` Si pide la ubicación o cómo llegar, da la dirección y este link de Google Maps tal cual: ${cfg.mapa}` : ''} Las notas entre corchetes en tus mensajes anteriores las pone el sistema con lo que de verdad hiciste: créelas y nunca las escribas tú. Si antes contestaba una persona del negocio y ahora te toca a ti, retoma con naturalidad ("Disculpe la espera, le ayudo yo"), sin volver a presentarte si ya te presentaste antes y sigue desde lo que ya se platicó, sin contradecir a esa persona.` },
   ];
   const mensajes = historial.map((m) => {
     let hechos = [];
@@ -349,7 +349,7 @@ module.exports = async (req, res) => {
       const guardado = await sql(bd, 'INSERT INTO mensajes (wamid, telefono, quien, texto, prueba, detalle) VALUES (?, ?, ?, ?, ?, ?) RETURNING id', [wamid || 'sofia-' + ahoraIso() + Math.random(), ev.de, 'sofia', texto, prueba ? 1 : 0, JSON.stringify(registro)]);
       hechos.push('contestó');
       // Si Sofía dejó una pregunta, se programa UN aviso para darle seguimiento si el paciente no contesta.
-      if (!ensayo && texto.includes('?') && guardado.length) hechos.push(await programarSeguimiento(cfg, cliente, ev.de, guardado[0].id));
+      if (!ensayo && ev.clase === 'text' && texto.includes('?') && guardado.length) hechos.push(await programarSeguimiento(cfg, cliente, ev.de, guardado[0].id));
     }
     res.status(200).json(ensayo ? { ok: true, hechos, textos } : { ok: true, hechos });
   } catch (e) {
