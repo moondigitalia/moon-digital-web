@@ -70,8 +70,17 @@ h1{font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
 .solo>div{display:flex;flex-direction:column;align-items:center;gap:16px;max-width:400px}
 .solo p{font-size:17px;line-height:1.45;color:var(--suave)}
 .google{display:flex;justify-content:center;min-height:44px}
-.aviso{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tinta);color:var(--fondo);padding:12px 18px;border-radius:999px;font-size:16px;font-weight:700;opacity:0;transition:opacity .2s ease;pointer-events:none;white-space:nowrap}
+.aviso{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--tinta);color:var(--fondo);padding:12px 18px;border-radius:999px;font-size:16px;font-weight:700;opacity:0;transition:opacity .2s ease;pointer-events:none;width:max-content;max-width:calc(100vw - 36px);text-align:center;line-height:1.35}
 .aviso.ve{opacity:1}
+.dos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.t.chica{justify-content:space-between;min-height:116px;padding:16px 18px}.t.chica .nom{font-size:18px}.t.chica .grande{font-size:20px;font-weight:800;line-height:1.1}
+.ayuda{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;font-size:16px;font-weight:700;color:var(--azulT);margin-top:auto}
+.renglon{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px}
+.renglon .d{font-size:16px;font-weight:700;flex:none;width:96px}.renglon .h{flex:1;font-size:15px;font-weight:600;white-space:nowrap;text-align:right}.renglon .h.cerr{color:var(--suave)}
+.campos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+label{font-size:15px;font-weight:700;display:flex;flex-direction:column;gap:6px}
+input[type=date]{font:inherit;font-size:16px;min-height:48px;padding:0 14px;border-radius:999px;border:2px solid var(--gris);background:var(--fondo);color:var(--tinta);width:100%}
+.nota{padding:14px 18px;border-radius:26px;background:var(--azulF);color:var(--azulT);font-size:15px;font-weight:600;line-height:1.4}
 .vista{display:flex;flex-direction:column;gap:12px;transition:opacity .18s ease}.vista.sale{opacity:0}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
@@ -114,7 +123,7 @@ function cargar(despues){
     (despues||mostrar)();
   }).catch(function(){solo('Sin conexión','Revisa tu internet y vuelve a abrirlo.');});
 }
-function mostrar(){vista.innerHTML='';({inicio:inicio,semana:semana,recados:recados})[pantalla]();}
+function mostrar(){vista.innerHTML='';({inicio:inicio,semana:semana,recados:recados,horario:horario})[pantalla]();}
 function ir(p){pantalla=p;cambiar(mostrar);}
 function porConfirmar(){return datos.citas.filter(function(x){return x.estado==='por_confirmar'&&x.inicio.slice(0,10)>=datos.hoy;});}
 function saludo(){var h=new Date().getHours();return h<12?'Buenos días':h<19?'Buenas tardes':'Buenas noches';}
@@ -137,7 +146,37 @@ function inicio(){
     var t2=el('button','t'),g1=el('div','fila');g1.appendChild(el('span','nom','Recados'));if(u)g1.appendChild(el('span','etq urg',u===1?'1 urgente':u+' urgentes'));t2.appendChild(g1);
     var g2=el('div','fila');g2.style.alignItems='flex-end';g2.appendChild(el('span','sub','Lo que te dejaron dicho. Resuélvelo con un toque.'));g2.appendChild(el('span','num',String(re)));t2.appendChild(g2);
     t2.onclick=function(){ir('recados');};vista.appendChild(t2);}
+  var h=el('button','t chica');
+  h.appendChild(el('span','nom','Horario'));h.appendChild(el('span','sub',datos.cierres.length?'Días cerrados: '+datos.cierres.length:'Tus días y horas'));
+  h.appendChild(el('span','grande',resumenHorario()));h.onclick=function(){ir('horario');};vista.appendChild(h);
+  if(datos.ayuda){var y=el('a','ayuda');y.href='https://wa.me/'+datos.ayuda+'?text='+encodeURIComponent('Hola, soy '+datos.negocio+'. Necesito ayuda con ');y.target='_blank';y.rel='noopener';
+    y.innerHTML='<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>';
+    y.appendChild(document.createTextNode('Pídenos ayuda a MOON'));vista.appendChild(y);}
 }
+var NOMD=['','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],CORTO=['','Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+function h12(x){var p=x.split(':').map(Number);return (p[0]%12||12)+(p[1]?':'+String(p[1]).padStart(2,'0'):'');}
+function horasDe(v){return (v||[]).map(function(w){return h12(w[0])+'–'+h12(w[1]);}).join(' y ');}
+function resumenHorario(){var h=datos.horario||{},ab=[];for(var i=1;i<=7;i++)if((h[String(i)]||[]).length)ab.push(i);if(!ab.length)return 'Sin horario';
+  var seguido=ab.every(function(x,k){return k===0||x===ab[k-1]+1;});return seguido&&ab.length>1?CORTO[ab[0]]+' a '+CORTO[ab[ab.length-1]].toLowerCase():ab.map(function(x){return CORTO[x];}).join(', ');}
+function fechaBonita(f){var d=new Date(f+'T12:00:00Z');return d.getUTCDate()+' '+MESES[d.getUTCMonth()].slice(0,3);}
+function horario(){
+  vista.appendChild(cabecera('Horario'));vista.appendChild(el('p','intro','Tu asistente solo ofrece citas en estas horas. Los días cerrados los cambias tú y aplican al momento.'));
+  var c1=el('div','card');var hh=datos.horario||{};for(var i=1;i<=7;i++){var r=el('div','renglon'),v=hh[String(i)]||[];r.appendChild(el('span','d',NOMD[i]));r.appendChild(el('span','h'+(v.length?'':' cerr'),v.length?horasDe(v):'Cerrado'));c1.appendChild(r);}
+  vista.appendChild(c1);
+  var c2=el('div','card');c2.appendChild(el('div','quien','Días cerrados'));
+  if(!datos.cierres.length)c2.appendChild(el('div','que','No tienes días cerrados próximos.'));
+  datos.cierres.forEach(function(x,k){var r=el('div','renglon');r.appendChild(el('span','quien',x[0]===x[1]?fechaBonita(x[0]):fechaBonita(x[0])+' – '+fechaBonita(x[1])));
+    var b=el('button','btn rojo','Quitar');b.style.flex='none';b.onclick=function(){guardarCierre({accion:'cierre_quitar',indice:k},b);};r.appendChild(b);c2.appendChild(r);});
+  var cm=el('div','campos'),l1=el('label'),l2=el('label'),i1=el('input'),i2=el('input');i1.type=i2.type='date';i1.min=i2.min=datos.hoy;i1.id='desde';i2.id='hasta';
+  l1.appendChild(document.createTextNode('Desde'));l1.appendChild(i1);l2.appendChild(document.createTextNode('Hasta'));l2.appendChild(i2);cm.appendChild(l1);cm.appendChild(l2);c2.appendChild(cm);
+  i1.onchange=function(){if(!i2.value||i2.value<i1.value)i2.value=i1.value;};
+  var g=el('button','btn si','Agregar días cerrados');g.onclick=function(){if(!i1.value){avisa('Elige desde qué día');return;}guardarCierre({accion:'cierre_agregar',desde:i1.value,hasta:i2.value||i1.value},g);};c2.appendChild(g);
+  vista.appendChild(c2);
+  vista.appendChild(el('div','nota','¿Quieres cambiar tus horas de la semana? Pídenoslo en Ayuda: así tu asistente también las dice bien cuando se las preguntan.'));
+}
+function guardarCierre(cuerpo,b){b.disabled=true;fetch('/api/recepcion-panel',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign(cuerpo,cred))})
+  .then(function(r){return r.json();}).then(function(j){avisa(j.texto||'Listo');if(j.aviso)setTimeout(function(){avisa(j.aviso);},1900);if(!j.ok){b.disabled=false;return;}cargar(function(){cambiar(mostrar);});})
+  .catch(function(){b.disabled=false;avisa('No se guardó. Intenta de nuevo.');});}
 
 function diasDeSemana(lunes){var h=datos.horario||{},out=[];for(var i=0;i<7;i++){var f=sumar(lunes,i),w=wd(f)||7;var hay=datos.citas.some(function(x){return x.inicio.slice(0,10)===f;});
   if(i<5||(h[String(w)]||[]).length||hay)out.push(f);}return out;}

@@ -172,6 +172,30 @@ module.exports = async (req, res) => {
   const prueba = muestra ? 1 : 0;
   try {
     const cfg = JSON.parse((await sql(bd, "SELECT valor FROM config WHERE clave = 'negocio'")).filas[0].valor);
+    if (req.method === 'POST' && (d.accion === 'cierre_agregar' || d.accion === 'cierre_quitar')) {
+      // Días cerrados (vacaciones, puentes): los cambia ella; su asistente deja de ofrecer esos días al momento.
+      if (muestra) { res.status(200).json({ ok: false, texto: 'En la muestra no se guardan cambios' }); return; }
+      const hoy = hoyLocal(cfg.zona);
+      const cierres = (cfg.cierres || []).filter((x) => x[1] >= hoy);
+      let aviso = '';
+      if (d.accion === 'cierre_agregar') {
+        const de = String(d.desde || ''), a2 = String(d.hasta || d.desde || '');
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(de) || !/^\d{4}-\d{2}-\d{2}$/.test(a2) || a2 < de || a2 < hoy || (new Date(a2) - new Date(de)) > 120 * 864e5) {
+          res.status(200).json({ ok: false, texto: 'Revisa las fechas' }); return;
+        }
+        cierres.push([de, a2]);
+        const n = (await sql(bd, "SELECT COUNT(*) AS n FROM citas WHERE prueba = 0 AND estado IN ('por_confirmar','confirmada') AND substr(inicio, 1, 10) BETWEEN ? AND ?", [de, a2])).filas[0].n;
+        if (n) aviso = n === 1 ? 'Ojo: ya tienes 1 cita esos días. Revísala en Tu semana.' : `Ojo: ya tienes ${n} citas esos días. Revísalas en Tu semana.`;
+      } else {
+        const i = Number(d.indice);
+        if (!(i >= 0 && i < cierres.length)) { res.status(200).json({ ok: false, texto: 'Ya no estaba' }); return; }
+        cierres.splice(i, 1);
+      }
+      cierres.sort((x, y) => (x[0] < y[0] ? -1 : 1));
+      await sql(bd, "UPDATE config SET valor = json_set(valor, '$.cierres', json(?)) WHERE clave = 'negocio'", [JSON.stringify(cierres)]);
+      res.status(200).json({ ok: true, texto: d.accion === 'cierre_agregar' ? 'Días cerrados guardados' : 'Días cerrados quitados', aviso });
+      return;
+    }
     if (req.method === 'POST') {
       const a = ACCIONES[d.accion];
       if (!a || !/^\d{1,9}$/.test(String(d.id || ''))) { res.status(400).json({ ok: false }); return; }
@@ -190,7 +214,7 @@ module.exports = async (req, res) => {
       WHERE prueba = ? AND estado IN ('por_confirmar','confirmada') AND inicio >= ? ORDER BY inicio LIMIT 200`, [prueba, sumarDias(lunes, -7)])).filas;
     const semana = await resumenSemana(bd, cfg, prueba, lunes).catch((e) => { console.error('[panel] resumen', e.message); return null; });
     const recados = (await sql(bd, `SELECT id, nombre, telefono, recado, urgente, creado FROM recados WHERE prueba = ? AND estado = 'nuevo' ORDER BY urgente DESC, id DESC LIMIT 40`, [prueba])).filas;
-    res.status(200).json({ ok: true, negocio: cfg.nombre, muestra, correo: sesion ? sesion.e : '', hoy, lunes, horario: cfg.horario || {}, semana, citas, recados });
+    res.status(200).json({ ok: true, negocio: cfg.nombre, muestra, correo: sesion ? sesion.e : '', hoy, lunes, horario: cfg.horario || {}, cierres: (cfg.cierres || []).filter((x) => x[1] >= hoy), ayuda: process.env.MOON_AYUDA_WHATSAPP || '', semana, citas, recados });
   } catch (e) {
     console.error('[panel]', cliente, e.message);
     res.status(200).json({ ok: false, error: 'No pudimos cargar tu panel. Intenta de nuevo en un momento.' });
