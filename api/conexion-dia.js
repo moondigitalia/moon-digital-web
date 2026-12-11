@@ -38,7 +38,7 @@ module.exports = async (req, res) => {
   const urgencias = bonito(neg.avisar_a);
   const calLink = `https://moondigitalia.com/api/calendario-conectar?c=${cliente}&k=${require('./calendario-conectar.js').firma(cliente)}`;
   const nombre = esc(neg.nombre || 'su consultorio');
-  res.status(200).send(require('./_pagina-moon.js')(`Conexión de ${nombre}`, 'Seis pasos, en este orden. Al terminar cada uno se hace una prueba rápida antes de pasar al siguiente.', `
+  res.status(200).send(require('./_pagina-moon.js')(`Conexión de ${nombre}`, (neg.asistente ? 'Cinco pasos' : 'Seis pasos') + ', en este orden. Al terminar cada uno se hace una prueba rápida antes de pasar al siguiente.' + (neg.asistente ? ' Su asistente se llama ' + esc(neg.asistente) + '.' : ''), `
 <h2><span class="n">1</span>Que las llamadas lleguen a su asistente</h2>
 <p>Pregúntale primero: ¿el número del consultorio es <b>celular</b> o <b>teléfono fijo</b>?</p>
 ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular personal (<b>${urgencias}</b>), avísanos antes de seguir. A ese número su asistente le pasa las urgencias.</p>` : ''}
@@ -61,10 +61,10 @@ ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular
 <p>${cfg.calendario ? '<b>Su calendario ya está conectado.</b> Si quiere usar otro, se hace otra vez con este botón.' : 'Hazlo en una computadora donde ella tenga abierto su correo de Google. El botón te lleva a 3 pasos cortos.'}</p>
 <p><a class="boton" href="${esc(calLink)}">Conectar su calendario</a></p>
 
-<h2><span class="n">4</span>El nombre de su asistente</h2>
+${neg.asistente ? '' : `<h2><span class="n">4</span>El nombre de su asistente</h2>
 <p>Pregúntale cómo quiere que se llame y mándanoslo. Lo cambiamos en ese momento.</p>
-
-<h2><span class="n">5</span>Su panel</h2>
+`}
+<h2><span class="n">${neg.asistente ? 4 : 5}</span>Su panel</h2>
 <p>Aquí ella ve todo lo que hace su asistente: las citas por confirmar (las confirma o libera el horario con un toque), sus próximas citas y los recados, con las urgencias primero.</p>
 <ol>
 <li>Ábrelo en <b>su celular</b>. Toca <b>Acceder con Google</b> y elige el mismo correo de su calendario (el paso 3 ya le dio permiso a ese correo).</li>
@@ -73,7 +73,7 @@ ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular
 <p class="nota">Si su calendario no se pudo conectar, mándanos su correo de Google y le damos permiso en ese momento.</p>
 <p><a class="boton" href="${esc(require('./recepcion-panel.js').link(cliente))}">Abrir su panel</a></p>
 
-<h2><span class="n">6</span>Prueba final</h2>
+<h2><span class="n">${neg.asistente ? 5 : 6}</span>Prueba final</h2>
 <ol><li>Llama al consultorio y pide una cita.</li><li>Escribe por WhatsApp y pide otra.</li><li>Abre su panel: ahí deben aparecer las dos. Avísanos y revisamos que también estén en su calendario.</li></ol>`));
 };
 module.exports.firma = firma;
