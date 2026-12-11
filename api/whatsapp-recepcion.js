@@ -401,6 +401,8 @@ module.exports = async (req, res) => {
           if (!viva.texto) throw new Error('sin instrucciones');
           const r = await contestar({ instrucciones: viva.texto.replace(/\{\{pausa\}\}/g, 'no').replace(/\{\{system__caller_id\}\}/g, ev.de), cfg, cliente, telefono: ev.de, nombrePerfil: ev.nombre, historial, prueba, notaPaciente: await recepcion.notaParaAsistente(bd, ev.de, prueba ? 1 : 0), avisoSistema: primero ? '[Aviso del sistema, no lo escribió el paciente: es su primer mensaje. Empieza presentándote en una frase corta, como en tu saludo. Si no dio su nombre: en esta respuesta di que con gusto le ayuda con lo que pidió (nómbralo en pocas palabras) y pregúntale su nombre, y nada más; lo atiendes en tu siguiente respuesta. Si dio su nombre, o si es una urgencia, atiéndelo ya en esta misma respuesta.]' : undefined, fechaTexto: recepcion._piezas.enPalabras(new Intl.DateTimeFormat('sv-SE', { timeZone: negocio.zona || 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T')) });
           texto = r.texto; registro = r.registro;
+          // El enlace del mapa va siempre exacto (el modelo a veces lo reescribe): se cambia por el de su ficha.
+          if (negocio.mapa && texto) texto = texto.replace(/https?:\/\/(www\.)?(google\.[a-z.]+\/maps|maps\.google\.[a-z.]+|maps\.app\.goo\.gl|goo\.gl\/maps)\S*/gi, negocio.mapa);
         }
       }
       if (!texto) { hechos.push('sin respuesta'); continue; }
