@@ -42,7 +42,7 @@ module.exports = async (req, res) => {
   const enchufe = `https://moondigitalia.com/api/whatsapp-recepcion?c=${cliente}&k=${tokenWa}`;
   res.status(200).send(require('./_pagina-moon.js')(`Conexión de ${nombre}`, 'Esta es tu guía para dejar lista a la asistente que contesta las llamadas y el WhatsApp del consultorio' + (neg.asistente ? ' (se llama ' + esc(neg.asistente) + ')' : '') + '. Son ' + (neg.asistente ? 'cinco' : 'seis') + ' pasos. Hazlos en orden, uno por uno. Cada paso termina con una prueba: si la prueba sale bien, pasas al siguiente; si sale mal, avísanos por WhatsApp antes de seguir.', `
 <h2><span class="n">1</span>Que las llamadas lleguen a su asistente</h2>
-<p><b>Qué vamos a hacer:</b> cuando alguien llame al consultorio y nadie conteste, la llamada se pasa sola a su asistente. Para eso se marca un código en el teléfono del consultorio, como si marcaras un número.</p>
+<p><b>Qué vamos a hacer:</b> que las llamadas al consultorio las conteste su asistente. Para eso se marca un código en el teléfono del consultorio, como si marcaras un número. Cuando la doctora quiera contestar ella misma, lo hace desde su panel con el botón de pausar (paso 4): así las llamadas le llegan a su celular.</p>
 <p>Pregúntale a la doctora: <b>"¿El número del consultorio es un celular o un teléfono fijo de casa?"</b></p>
 ${urgencias ? `<p class="nota">Si te dice que el número del consultorio es su celular personal (<b>${urgencias}</b>), detente y avísanos antes de seguir. A ese celular su asistente le pasa las urgencias, y no pueden ser el mismo.</p>` : ''}
 <p><b>Si es celular:</b> toma ese celular, abre donde se marcan los números (el teclado de llamar), escribe esto tal cual y toca el botón verde de llamar:</p>
@@ -51,7 +51,7 @@ ${urgencias ? `<p class="nota">Si te dice que el número del consultorio es su c
 <p><b>Si es fijo:</b> descuelga el teléfono, espera a que suene el tono y marca esto:</p>
 <p><span class="cod">*21*${esc(destino)}</span></p>
 <p>Si se escucha un tono de confirmación o una grabación, cuelga. Si no pasa nada, avísanos: algunos fijos de Telmex necesitan que se active primero un servicio que se llama "Sígueme".</p>
-<p><b>Prueba:</b> desde <b>tu</b> celular, llama al número del consultorio y no contesten ahí. Debe contestar su asistente. Si contesta, sigue al paso 2.</p>
+<p><b>Prueba:</b> desde <b>tu</b> celular, llama al número del consultorio. Debe contestar su asistente. Si contesta, sigue al paso 2.</p>
 <p class="nota">Si algún día la doctora quiere que las llamadas le vuelvan a sonar solo a ella: en celular se marca <span class="cod">##21#</span> y en fijo <span class="cod">#21#</span>.</p>
 
 <h2><span class="n">2</span>Que su WhatsApp lo conteste su asistente</h2>
