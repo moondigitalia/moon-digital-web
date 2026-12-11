@@ -51,7 +51,7 @@ ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular
 <p class="nota">Si algún día quiere que vuelvan a sonarle a ella: en celular marca <span class="cod">##21#</span> y en fijo <span class="cod">#21#</span>.</p>
 
 <h2><span class="n">2</span>Que su WhatsApp lo conteste su asistente</h2>
-<p>Se hace en <b>la computadora de ella</b>. Tú entras a nuestra cuenta un ratito, ella conecta su WhatsApp, y al final <b>sacas nuestra cuenta</b> para que no quede nada nuestro en su computadora.</p>
+<p><b>Qué vamos a hacer:</b> unir el WhatsApp Business de la doctora con su asistente. Eso se hace en una página que se llama <b>Dualhook</b>. En Dualhook nosotros, MOON Digital, ya tenemos una cuenta. Tú vas a entrar a <b>la cuenta de MOON Digital en Dualhook</b>, desde <b>la computadora de la doctora</b>. Ella solo pone su Facebook y su WhatsApp. Al final <b>sacas la cuenta de MOON Digital</b> de su computadora.</p>
 <p><b>Antes, pídele permiso.</b> Puedes decirle así:</p>
 <p class="nota">"Doctora, para conectar su WhatsApp necesito abrir en su computadora una pestaña de incógnito de Google, de las que no guardan nada. No cierra ni toca sus otras pestañas ni sus cosas. Usted solo entra a su Facebook cuando le aparezca, y al terminar yo cierro todo. ¿Me da permiso de usarla un ratito?"</p>
 <ul>
@@ -59,34 +59,55 @@ ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular
 <li><b>Si quiere revisar o cerrar algo antes:</b> dale su tiempo. Que ella misma cierre o guarde lo que quiera; tú no toques nada de lo suyo.</li>
 <li><b>Si dice que no o que mejor otro día:</b> no insistas. Sáltate este paso, sigue con el paso 3 y avísanos. Lo hacemos cuando ella diga.</li>
 </ul>
+
 <p><b>A. Abre una pestaña de incógnito de Google.</b></p>
 <ol>
-<li>En Chrome toca los <b>3 puntitos</b> de arriba a la derecha → <b>Nueva ventana de incógnito</b>. Se ve oscura.</li>
-<li>Ahí escribe <b>dualhook.com</b> y toca <b>Log in</b> → <b>Continue with Google</b>.</li>
-<li>Correo: <b>moondigitalia@gmail.com</b>. La contraseña te la pasa Kid por mensaje. No la escribas en ningún otro lado.</li>
-<li>Si Google pide verificar: toca <b>Probar otra forma</b> → <b>Código de respaldo</b> y escribe uno de estos (cada uno sirve una sola vez):${(con.codigos || []).map((c) => ` <span class="cod">${esc(c)}</span>`).join(' ')}</li>
+<li>Abre <b>Google Chrome</b> en su computadora (el círculo de colores rojo, amarillo y verde).</li>
+<li>Arriba a la derecha toca los <b>3 puntitos</b> → <b>Nueva ventana de incógnito</b>. Se abre una ventana oscura con un dibujito de sombrero y lentes. Todo lo que sigue se hace <b>en esa ventana oscura</b>.</li>
 </ol>
-<p><b>B. Ella conecta su WhatsApp.</b></p>
+
+<p><b>B. Entra a la cuenta de MOON Digital en Dualhook.</b></p>
 <ol>
-<li>Toca <b>Connect WhatsApp</b> y llena 3 cuadros. Para cada uno toca <b>Copiar</b> aquí y luego pégalo allá (clic derecho → Pegar):
-<br>Connection name: <span class="cod">${nombre}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button>
-<br>Webhook URL: <span class="cod" style="white-space:normal;word-break:break-all">${esc(enchufe)}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button>
-<br>Verify token: <span class="cod" style="white-space:normal;word-break:break-all">${esc(tokenWa)}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button></li>
-<li>Marca la cajita de abajo y toca <b>Test endpoint</b>: debe salir en verde. Luego <b>Continue</b> hasta <b>Connect</b>. Si el navegador dice que bloqueó una ventana, toca <b>Permitir</b>.</li>
-<li>Se abre una ventana de Facebook: <b>ella</b> entra con <b>su</b> Facebook. Tú no tocas nada de ella.</li>
-<li>Que elija <b>conectar su WhatsApp Business que ya usa</b> y escriba el número del consultorio.</li>
-<li>Le llega un mensaje en su <b>WhatsApp Business</b>: que toque <b>Conectar</b>. Si le pregunta si comparte sus chats, <b>No compartir</b>.</li>
-<li>Le sale un <b>código</b>: que lo escriba en la ventana de Facebook.</li>
-<li><b>Avísanos.</b> Nosotros terminamos lo demás desde aquí. Espera nuestro "listo" antes de seguir.</li>
+<li>Arriba, donde se escriben las páginas, escribe <b>dualhook.com</b> y dale Enter.</li>
+<li>Arriba a la derecha toca <b>Sign In</b> (quiere decir "Entrar").</li>
+<li>Toca el botón que tiene la <b>G de Google</b>.</li>
+<li>Escribe el correo de MOON Digital: <span class="cod">moondigitalia@gmail.com</span></li>
+<li>Escribe la contraseña de ese correo. Te la pasa Kid por mensaje. No la escribas en ningún otro lado.</li>
+<li>Si Google te pide comprobar que eres tú: toca <b>Probar otra forma</b> → <b>Ingresar un código de respaldo</b> y escribe uno de estos. Cada uno sirve una sola vez:${(con.codigos || []).map((c) => ` <span class="cod">${esc(c)}</span>`).join(' ')}</li>
+<li>Ya entraste si ves arriba la palabra <b>Connections</b> y abajo <b>Moon Digital</b>.</li>
 </ol>
-<p><b>C. Saca nuestra cuenta. No te lo saltes.</b> Cerrar la pestaña <b>no basta</b>: la cuenta se queda abierta mientras haya una ventana de incógnito abierta.</p>
+
+<p><b>C. Llena los datos de la doctora.</b></p>
 <ol>
-<li>En Dualhook, toca nuestro nombre o foto arriba → <b>Log out</b>.</li>
-<li>En esa misma ventana escribe <b>accounts.google.com/Logout</b> y dale Enter. Eso saca la cuenta de Google.</li>
-<li>Cierra <b>todas</b> las ventanas oscuras de incógnito, una por una.</li>
-<li>Abre una ventana oscura nueva y entra a <b>dualhook.com</b>: debe pedirte entrar. Si te pide entrar, ya no queda nada nuestro. Ciérrala.</li>
+<li>Toca el botón <b>Connect WhatsApp</b> (quiere decir "Conectar WhatsApp").</li>
+<li>Te salen 3 cuadros en blanco. Para cada uno: toca <b>Copiar</b> aquí abajo, haz clic en el cuadro de Dualhook, y pega con clic derecho → <b>Pegar</b>.
+<br>Primer cuadro, "Connection name": <span class="cod">${nombre}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button>
+<br>Segundo cuadro, "Webhook URL": <span class="cod" style="white-space:normal;word-break:break-all">${esc(enchufe)}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button>
+<br>Tercer cuadro, "Verify token": <span class="cod" style="white-space:normal;word-break:break-all">${esc(tokenWa)}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button></li>
+<li>Abajo marca la <b>cajita</b> (es aceptar las reglas de Dualhook).</li>
+<li>Toca <b>Test endpoint</b> (quiere decir "probar"). Debe salir algo en <b>verde</b>. Si sale en rojo, avísanos y no sigas.</li>
+<li>Toca <b>Continue</b> ("seguir") en cada pantalla, hasta que salga el botón <b>Connect</b> ("conectar"). Tócalo.</li>
+<li>Si arriba sale un aviso de que se bloqueó una ventana, toca <b>Permitir</b> y vuelve a tocar <b>Connect</b>.</li>
 </ol>
-<p><b>Prueba:</b> escríbele "Hola, quiero una cita" desde tu celular. Debe contestar su asistente.</p>
+
+<p><b>D. Ahora le toca a la doctora.</b> Pásale la computadora.</p>
+<ol>
+<li>Se abre una ventanita de <b>Facebook</b>. Ella entra con <b>su</b> Facebook y <b>su</b> contraseña. Tú no la veas ni la escribas.</li>
+<li>Facebook le pregunta qué quiere conectar: que elija <b>conectar su WhatsApp Business que ya usa</b> y escriba el número del consultorio.</li>
+<li>En su celular, en su <b>WhatsApp Business</b>, le llega un mensaje: que lo abra y toque <b>Conectar</b>.</li>
+<li>Si le pregunta si quiere compartir sus chats, que toque <b>No compartir</b>. Así nadie ve sus pláticas de antes.</li>
+<li>Le sale un <b>código</b> de números: que lo escriba en la ventanita de Facebook.</li>
+<li><b>Avísanos por WhatsApp.</b> Nosotros terminamos lo demás desde aquí. Espera nuestro "listo" antes de seguir.</li>
+</ol>
+
+<p><b>E. Saca la cuenta de MOON Digital de su computadora. No te lo saltes.</b> Solo cerrar la pestaña <b>no basta</b>: la cuenta se queda abierta mientras haya cualquier ventana oscura abierta.</p>
+<ol>
+<li>En Dualhook, arriba a la derecha toca el <b>circulito</b> con la letra o la foto → <b>Sign out</b> ("salir").</li>
+<li>En esa misma ventana oscura, donde se escriben las páginas, escribe <b>accounts.google.com/Logout</b> y dale Enter. Con eso sale también la cuenta de Google de MOON Digital.</li>
+<li>Cierra <b>todas</b> las ventanas oscuras, una por una, con la <b>X</b>.</li>
+<li>Para comprobar: abre otra ventana oscura nueva y escribe <b>dualhook.com</b>. Toca <b>Sign In</b>: si te pide entrar otra vez, ya no quedó nada de MOON Digital. Cierra esa ventana con la X.</li>
+</ol>
+<p><b>Prueba:</b> escríbele "Hola, quiero una cita" desde tu celular al WhatsApp del consultorio. Debe contestar su asistente.</p>
 
 <h2><span class="n">3</span>Que sus citas caigan en su Google Calendar</h2>
 <p>${cfg.calendario ? '<b>Su calendario ya está conectado.</b> Si quiere usar otro, se hace otra vez con este botón.' : 'Hazlo en una computadora donde ella tenga abierto su correo de Google. El botón te lleva a 3 pasos cortos.'}</p>
