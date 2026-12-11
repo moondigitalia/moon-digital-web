@@ -382,6 +382,12 @@ module.exports = async (req, res) => {
       res.status(200).json(await agenda(bd, cfg, prueba, d));
       return;
     }
+    if (d.vista === 'enchufe' && sesion && sesion.e === 'moondigitalia@gmail.com') {
+      // Solo la cuenta de MOON: la dirección que se le da a Dualhook al conectar el WhatsApp de este cliente.
+      const t = require('./whatsapp-recepcion.js')._piezas.token(cliente);
+      res.status(200).json({ ok: true, url: `https://moondigitalia.com/api/whatsapp-recepcion?c=${cliente}&k=${t}`, token: t });
+      return;
+    }
     if (d.vista === 'pacientes' || d.vista === 'paciente') {
       res.status(200).json(await pacientes(bd, cfg, prueba, d));
       return;
