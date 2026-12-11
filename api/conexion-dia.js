@@ -49,12 +49,13 @@ ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular
 <p class="nota">Si algún día quiere que vuelvan a sonarle a ella: en celular marca <span class="cod">##21#</span> y en fijo <span class="cod">#21#</span>.</p>
 
 <h2><span class="n">2</span>Que su WhatsApp lo conteste su asistente</h2>
+<p>Esto lo conectamos nosotros desde aquí. Tú solo <b>avísanos cuando llegues a este paso</b>.</p>
 <ol>
-<li>Hazlo <b>en el aparato donde ella ya tiene abierto su Facebook</b>. Así no hace falta ninguna contraseña.</li>
-<li>${con.whatsapp_link ? `Toca este botón en ese aparato y elige su negocio y su número de WhatsApp:</li></ol><p><a class="boton" href="${esc(con.whatsapp_link)}">Conectar su WhatsApp</a></p><ol start="3">` : 'Aquí aparecerá el botón para conectarlo. Si no lo ves, avísanos antes de empezar este paso.</li>'}
-<li>Cuando su WhatsApp le pida confirmar, ella acepta.</li>
-<li>Avísanos al terminar.</li>
+<li>A ella le llega un mensaje de Meta en su <b>WhatsApp Business</b>. Que lo abra y toque <b>Conectar</b>.</li>
+<li>Si le pregunta si comparte sus chats, que elija <b>No compartir</b>.</li>
+<li>Le sale un <b>código</b>: mándanoslo y listo.</li>
 </ol>
+<p>Si su WhatsApp le pide quitar algo antes, te decimos cuál botón en ese momento.</p>
 <p><b>Prueba:</b> escríbele "Hola, quiero una cita" desde tu celular. Debe contestar su asistente.</p>
 
 <h2><span class="n">3</span>Que sus citas caigan en su Google Calendar</h2>
