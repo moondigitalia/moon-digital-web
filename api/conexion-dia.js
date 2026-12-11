@@ -52,6 +52,13 @@ ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular
 
 <h2><span class="n">2</span>Que su WhatsApp lo conteste su asistente</h2>
 <p>Se hace en <b>la computadora de ella</b>. Tú entras a nuestra cuenta un ratito, ella conecta su WhatsApp, y al final <b>sacas nuestra cuenta</b> para que no quede nada nuestro en su computadora.</p>
+<p><b>Antes, pídele permiso.</b> Puedes decirle así:</p>
+<p class="nota">"Doctora, para conectar su WhatsApp necesito abrir en su computadora una ventana aparte, de las que no guardan nada. No cierra ni toca sus pestañas ni sus cosas. Usted solo entra a su Facebook cuando le aparezca, y al terminar yo cierro todo. ¿Me da permiso de usarla unos 10 minutos?"</p>
+<ul>
+<li><b>Si dice que sí:</b> sigue con la parte A.</li>
+<li><b>Si quiere revisar o cerrar algo antes:</b> dale su tiempo. Que ella misma cierre o guarde lo que quiera; tú no toques nada de lo suyo.</li>
+<li><b>Si dice que no o que mejor otro día:</b> no insistas. Sáltate este paso, sigue con el paso 3 y avísanos. Lo hacemos cuando ella diga.</li>
+</ul>
 <p><b>A. Abre una ventana secreta (incógnito).</b></p>
 <ol>
 <li>En Chrome toca los <b>3 puntitos</b> de arriba a la derecha → <b>Nueva ventana de incógnito</b>. Se ve oscura.</li>
