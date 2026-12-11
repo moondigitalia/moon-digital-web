@@ -38,6 +38,8 @@ module.exports = async (req, res) => {
   const urgencias = bonito(neg.avisar_a);
   const calLink = `https://moondigitalia.com/api/calendario-conectar?c=${cliente}&k=${require('./calendario-conectar.js').firma(cliente)}`;
   const nombre = esc(neg.nombre || 'su consultorio');
+  const tokenWa = require('./whatsapp-recepcion.js')._piezas.token(cliente);
+  const enchufe = `https://moondigitalia.com/api/whatsapp-recepcion?c=${cliente}&k=${tokenWa}`;
   res.status(200).send(require('./_pagina-moon.js')(`Conexión de ${nombre}`, (neg.asistente ? 'Cinco pasos' : 'Seis pasos') + ', en este orden. Al terminar cada uno se hace una prueba rápida antes de pasar al siguiente.' + (neg.asistente ? ' Su asistente se llama ' + esc(neg.asistente) + '.' : ''), `
 <h2><span class="n">1</span>Que las llamadas lleguen a su asistente</h2>
 <p>Pregúntale primero: ¿el número del consultorio es <b>celular</b> o <b>teléfono fijo</b>?</p>
@@ -59,7 +61,11 @@ ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular
 </ol>
 <p><b>B. Ella conecta su WhatsApp.</b></p>
 <ol>
-<li>Toca <b>Connections</b> → <b>Dentxlife</b> → sigue con <b>Continue</b> hasta <b>Connect</b>. Si el navegador dice que bloqueó una ventana, toca <b>Permitir</b>.</li>
+<li>Toca <b>Connect WhatsApp</b> y llena 3 cuadros. Para cada uno toca <b>Copiar</b> aquí y luego pégalo allá (clic derecho → Pegar):
+<br>Connection name: <span class="cod">${nombre}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button>
+<br>Webhook URL: <span class="cod" style="white-space:normal;word-break:break-all">${esc(enchufe)}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button>
+<br>Verify token: <span class="cod" style="white-space:normal;word-break:break-all">${esc(tokenWa)}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button></li>
+<li>Marca la cajita de abajo y toca <b>Test endpoint</b>: debe salir en verde. Luego <b>Continue</b> hasta <b>Connect</b>. Si el navegador dice que bloqueó una ventana, toca <b>Permitir</b>.</li>
 <li>Se abre una ventana de Facebook: <b>ella</b> entra con <b>su</b> Facebook. Tú no tocas nada de ella.</li>
 <li>Que elija <b>conectar su WhatsApp Business que ya usa</b> y escriba el número del consultorio.</li>
 <li>Le llega un mensaje en su <b>WhatsApp Business</b>: que toque <b>Conectar</b>. Si le pregunta si comparte sus chats, <b>No compartir</b>.</li>
