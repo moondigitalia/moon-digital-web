@@ -413,6 +413,9 @@ function boton(txt,cls,accion,id){var b=el('button','btn '+cls,txt);b.onclick=fu
   .then(function(r){return r.json();}).then(function(j){avisa(j.texto||'Listo');cargar(function(){cambiar(mostrar);});})
   .catch(function(){b.disabled=false;avisa('No se guardó. Intenta de nuevo.');});};return b;}
 if(!/^[a-z0-9-]{2,40}$/.test(c))solo('Link incompleto','Pídenos tu link de nuevo.');else cargar();
+// Al volver a la app (o cada 2 minutos con la pantalla abierta) se trae lo nuevo, sin interrumpir si está escribiendo.
+function alDia(){if(document.hidden||document.getElementById('app').hidden)return;var f=document.activeElement;if(f&&/INPUT|TEXTAREA|SELECT/.test(f.tagName))return;if(document.querySelector('textarea,dialog[open]'))return;cargar();}
+document.addEventListener('visibilitychange',alDia);setInterval(alDia,120000);
 })();
 </script>
 </body>
