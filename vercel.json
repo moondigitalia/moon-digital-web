@@ -20,6 +20,10 @@
   },
   "rewrites": [
     {
+      "source": "/wa/:corta",
+      "destination": "/api/whatsapp-recepcion?corta=:corta"
+    },
+    {
       "source": "/conectar",
       "destination": "/api/conexion-dia?pc=1"
     },

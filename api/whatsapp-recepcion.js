@@ -232,6 +232,18 @@ module.exports = async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   require('./_google-cal.js').usar(req);
   const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+  // Dirección corta para escribirla a mano (Kid, 11-dic-2026): moondigitalia.com/wa/<cliente>.<palabras>.<número>
+  // La clave corta vive en la base del cliente (config 'conexion'.clave_corta), nunca en este repositorio público.
+  // Si coincide, se traduce a la clave larga y todo lo demás sigue igual.
+  if (q.corta) {
+    const cli = String(q.corta).split('.')[0];
+    const bdc = base(cli);
+    const con = bdc ? JSON.parse(((await sql(bdc, "SELECT valor FROM config WHERE clave = 'conexion'").catch(() => []))[0] || {}).valor || '{}') : {};
+    if (con.clave_corta && igual(String(q.corta).toLowerCase(), con.clave_corta)) {
+      q.c = cli; q.k = token(cli);
+      if (q['hub.verify_token'] !== undefined && igual(String(q['hub.verify_token']).toLowerCase(), con.clave_corta)) q['hub.verify_token'] = token(cli);
+    }
+  }
   const cliente = String(q.c || '');
   const bd = base(cliente);
   // Entra quien trae el token de la dirección (WhatsApp) o el candado de la agenda (MOON, para ensayos y preparar).
