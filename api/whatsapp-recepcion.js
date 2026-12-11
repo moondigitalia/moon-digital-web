@@ -391,12 +391,15 @@ module.exports = async (req, res) => {
         const historial = await sql(bd, "SELECT quien, texto, detalle, creado FROM mensajes WHERE telefono = ? AND quien IN ('paciente','sofia','negocio') AND creado > strftime('%Y-%m-%dT%H:%M:%SZ','now','-24 hours') ORDER BY id DESC LIMIT 30", [ev.de]);
         historial.reverse();
         const primero = historial.filter((m) => m.quien !== 'paciente').length === 0;
-        if (primero && cfg.saludo) {
-          texto = cfg.saludo;   // el saludo con el aviso de privacidad, igual que en la llamada
+        // Primer mensaje: si solo saluda ("hola", "buenas tardes"), va el saludo fijo. Si ya dice lo que necesita
+        // (un dolor, una cita), no se le ignora: el asistente se presenta y lo atiende en la misma respuesta (Kid, 11-dic-2026).
+        const soloSaluda = /^\W*(hola|buen[oa]s?( d[ií]as| tardes| noches)?|qu[eé] tal|saludos|hi|hello)\W*$/i.test(String(ev.texto || '').trim());
+        if (primero && cfg.saludo && soloSaluda) {
+          texto = cfg.saludo;
         } else {
           const viva = await instruccionesVivas(cfg, conf.instrucciones);
           if (!viva.texto) throw new Error('sin instrucciones');
-          const r = await contestar({ instrucciones: viva.texto.replace(/\{\{pausa\}\}/g, 'no').replace(/\{\{system__caller_id\}\}/g, ev.de), cfg, cliente, telefono: ev.de, nombrePerfil: ev.nombre, historial, prueba, notaPaciente: await recepcion.notaParaAsistente(bd, ev.de, prueba ? 1 : 0), fechaTexto: recepcion._piezas.enPalabras(new Intl.DateTimeFormat('sv-SE', { timeZone: negocio.zona || 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T')) });
+          const r = await contestar({ instrucciones: viva.texto.replace(/\{\{pausa\}\}/g, 'no').replace(/\{\{system__caller_id\}\}/g, ev.de), cfg, cliente, telefono: ev.de, nombrePerfil: ev.nombre, historial, prueba, notaPaciente: await recepcion.notaParaAsistente(bd, ev.de, prueba ? 1 : 0), avisoSistema: primero ? '[Aviso del sistema, no lo escribió el paciente: es su primer mensaje. Empieza tu respuesta presentándote en una frase corta, como en tu saludo, y atiende en esa misma respuesta lo que pidió. Si no dio su nombre, pregúntaselo con amabilidad.]' : undefined, fechaTexto: recepcion._piezas.enPalabras(new Intl.DateTimeFormat('sv-SE', { timeZone: negocio.zona || 'America/Mexico_City', dateStyle: 'short', timeStyle: 'short' }).format(new Date()).replace(' ', 'T')) });
           texto = r.texto; registro = r.registro;
         }
       }
