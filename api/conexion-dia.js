@@ -49,13 +49,30 @@ ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular
 <p class="nota">Si algún día quiere que vuelvan a sonarle a ella: en celular marca <span class="cod">##21#</span> y en fijo <span class="cod">#21#</span>.</p>
 
 <h2><span class="n">2</span>Que su WhatsApp lo conteste su asistente</h2>
-<p>Esto lo conectamos nosotros desde aquí. Tú solo <b>avísanos cuando llegues a este paso</b>.</p>
+<p>Se hace en <b>la computadora de ella</b>. Tú entras a nuestra cuenta un ratito, ella conecta su WhatsApp, y al final <b>sacas nuestra cuenta</b> para que no quede nada nuestro en su computadora.</p>
+<p><b>A. Abre una ventana secreta (incógnito).</b></p>
 <ol>
-<li>A ella le llega un mensaje de Meta en su <b>WhatsApp Business</b>. Que lo abra y toque <b>Conectar</b>.</li>
-<li>Si le pregunta si comparte sus chats, que elija <b>No compartir</b>.</li>
-<li>Le sale un <b>código</b>: mándanoslo y listo.</li>
+<li>En Chrome toca los <b>3 puntitos</b> de arriba a la derecha → <b>Nueva ventana de incógnito</b>. Se ve oscura.</li>
+<li>Ahí escribe <b>dualhook.com</b> y toca <b>Log in</b> → <b>Continue with Google</b>.</li>
+<li>Correo: <b>moondigitalia@gmail.com</b>. La contraseña te la pasa Kid por mensaje. No la escribas en ningún otro lado.</li>
+<li>Si Google pide verificar: toca <b>Probar otra forma</b> → <b>Código de respaldo</b> y escribe uno de estos (cada uno sirve una sola vez):${(con.codigos || []).map((c) => ` <span class="cod">${esc(c)}</span>`).join(' ')}</li>
 </ol>
-<p>Si su WhatsApp le pide quitar algo antes, te decimos cuál botón en ese momento.</p>
+<p><b>B. Ella conecta su WhatsApp.</b></p>
+<ol>
+<li>Toca <b>Connections</b> → <b>Dentxlife</b> → sigue con <b>Continue</b> hasta <b>Connect</b>. Si el navegador dice que bloqueó una ventana, toca <b>Permitir</b>.</li>
+<li>Se abre una ventana de Facebook: <b>ella</b> entra con <b>su</b> Facebook. Tú no tocas nada de ella.</li>
+<li>Que elija <b>conectar su WhatsApp Business que ya usa</b> y escriba el número del consultorio.</li>
+<li>Le llega un mensaje en su <b>WhatsApp Business</b>: que toque <b>Conectar</b>. Si le pregunta si comparte sus chats, <b>No compartir</b>.</li>
+<li>Le sale un <b>código</b>: que lo escriba en la ventana de Facebook.</li>
+<li><b>Avísanos.</b> Nosotros terminamos lo demás desde aquí. Espera nuestro "listo" antes de seguir.</li>
+</ol>
+<p><b>C. Saca nuestra cuenta. No te lo saltes.</b> Cerrar la pestaña <b>no basta</b>: la cuenta se queda abierta mientras haya una ventana de incógnito abierta.</p>
+<ol>
+<li>En Dualhook, toca nuestro nombre o foto arriba → <b>Log out</b>.</li>
+<li>En esa misma ventana escribe <b>accounts.google.com/Logout</b> y dale Enter. Eso saca la cuenta de Google.</li>
+<li>Cierra <b>todas</b> las ventanas oscuras de incógnito, una por una.</li>
+<li>Abre una ventana oscura nueva y entra a <b>dualhook.com</b>: debe pedirte entrar. Si te pide entrar, ya no queda nada nuestro. Ciérrala.</li>
+</ol>
 <p><b>Prueba:</b> escríbele "Hola, quiero una cita" desde tu celular. Debe contestar su asistente.</p>
 
 <h2><span class="n">3</span>Que sus citas caigan en su Google Calendar</h2>
