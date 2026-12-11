@@ -19,6 +19,12 @@ async function sql(bd, q, params) {
   if (!r.ok || !j.success) throw new Error('base ' + r.status);
   return ((j.result && j.result[0]) || {}).results || [];
 }
+// Código de un solo uso para abrir los datos de conexión en la computadora del cliente (Kid, 11-dic-2026):
+// no existe hasta que Dan lo pide en su guía; dura 10 minutos desde ese momento; sirve una vez;
+// 5 intentos fallidos lo borran. Se guarda solo su huella (sha256), nunca el código.
+const LETRAS = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const huella = (t) => crypto.createHash('sha256').update(String(t)).digest('hex');
+const nuevoCodigo = () => Array.from(crypto.randomBytes(8), (b) => LETRAS[b % LETRAS.length]).join('');
 const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const bonito = (t) => { const d = String(t || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? `${d.slice(0, 3)} ${d.slice(3, 6)} ${d.slice(6)}` : ''; };
 
@@ -27,10 +33,17 @@ module.exports = async (req, res) => {
   res.setHeader('X-Robots-Tag', 'noindex');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   const q = req.query || Object.fromEntries(new URL(req.url, 'http://x').searchParams);
+  if (q.pc !== undefined) { await conectar(q, res); return; }
   const cliente = String(q.c || '');
   const bd = base(cliente);
   const a = Buffer.from(String(q.k || '')), b = Buffer.from(firma(cliente));
   if (!bd || a.length !== b.length || !crypto.timingSafeEqual(a, b)) { res.status(401).send('Este link no es válido'); return; }
+  let codigo = '';
+  if (q.crear) {
+    codigo = nuevoCodigo();
+    await sql(bd, "INSERT INTO config (clave, valor) VALUES ('conectar', ?) ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor",
+      [JSON.stringify({ huella: huella(codigo), vence: Date.now() + 600000, fallos: 0 })]);
+  }
   const filas = await sql(bd, "SELECT clave, valor FROM config WHERE clave IN ('negocio','conexion','calendario')");
   const cfg = Object.fromEntries(filas.map((f) => [f.clave, JSON.parse(f.valor)]));
   const neg = cfg.negocio || {}, con = cfg.conexion || {};
@@ -38,8 +51,6 @@ module.exports = async (req, res) => {
   const urgencias = bonito(neg.avisar_a);
   const calLink = `https://moondigitalia.com/api/calendario-conectar?c=${cliente}&k=${require('./calendario-conectar.js').firma(cliente)}`;
   const nombre = esc(neg.nombre || 'su consultorio');
-  const tokenWa = require('./whatsapp-recepcion.js')._piezas.token(cliente);
-  const enchufe = `https://moondigitalia.com/api/whatsapp-recepcion?c=${cliente}&k=${tokenWa}`;
   res.status(200).send(require('./_pagina-moon.js')(`Conexión de ${nombre}`, 'Esta es tu guía para dejar lista a la asistente que contesta las llamadas y el WhatsApp del consultorio' + (neg.asistente ? ' (se llama ' + esc(neg.asistente) + ')' : '') + '. Son ' + (neg.asistente ? 'cinco' : 'seis') + ' pasos. Hazlos en orden, uno por uno. Cada paso termina con una prueba: si la prueba sale bien, pasas al siguiente; si sale mal, avísanos por WhatsApp antes de seguir.', `
 <h2><span class="n">1</span>Que las llamadas lleguen a su asistente</h2>
 <p><b>Qué vamos a hacer:</b> que las llamadas al consultorio las conteste su asistente. Para eso se marca un código en el teléfono del consultorio, como si marcaras un número. Cuando la doctora quiera contestar ella misma, lo hace desde su panel con el botón de pausar (paso 4): así las llamadas le llegan a su celular.</p>
@@ -68,6 +79,11 @@ ${urgencias ? `<p class="nota">Si te dice que el número del consultorio es su c
 <ol>
 <li>Abre <b>Google Chrome</b> en su computadora (el círculo de colores rojo, amarillo y verde).</li>
 <li>Arriba a la derecha toca los <b>3 puntitos</b> → <b>Nueva ventana de incógnito</b>. Se abre una ventana oscura con un dibujito de sombrero y lentes. Todo lo que sigue se hace <b>en esa ventana oscura</b>.</li>
+<li>En esa ventana oscura, arriba donde se escriben las páginas, escribe <b>moondigitalia.com/conectar</b> y dale Enter. Te pide un código.</li>
+<li id="codigo">${codigo ? `Escribe este código y toca <b>Abrir</b>: <span class="cod">${codigo.slice(0, 4)} ${codigo.slice(4)}</span><br><span class="nota">Sirve una sola vez y dura 10 minutos. Si se vence, toca otra vez el botón de abajo y te da uno nuevo.</span>` : 'Ahí mismo, en <b>tu</b> celular, toca este botón para que te dé el código. Tócalo hasta este momento, no antes: dura 10 minutos.'}
+<br><a class="boton" href="?c=${esc(cliente)}&amp;k=${esc(q.k)}&amp;crear=1#codigo">${codigo ? 'Darme otro código' : 'Darme el código'}</a></li>
+<li>Te sale una página con 3 botones grandes. Déjala abierta: la usas en la parte C.</li>
+<li>Arriba, junto a esa pestaña, toca el <b>+</b> para abrir una pestaña nueva. Ahí sigues con la parte B.</li>
 </ol>
 
 <p><b>B. Entra a la cuenta de MOON Digital en Dualhook.</b></p>
@@ -83,12 +99,9 @@ ${urgencias ? `<p class="nota">Si te dice que el número del consultorio es su c
 
 <p><b>C. Llena los datos de la doctora.</b></p>
 <ol>
-<li>Toca el botón <b>Connect WhatsApp</b> (quiere decir "Conectar WhatsApp").</li>
-<li>Te salen 3 cuadros en blanco. Para cada uno: toca <b>Copiar</b> aquí abajo, haz clic en el cuadro de Dualhook, y pega con clic derecho → <b>Pegar</b>.
-<br>Primer cuadro, "Connection name": <span class="cod">${nombre}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button>
-<br>Segundo cuadro, "Webhook URL": <span class="cod" style="white-space:normal;word-break:break-all">${esc(enchufe)}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button>
-<br>Tercer cuadro, "Verify token": <span class="cod" style="white-space:normal;word-break:break-all">${esc(tokenWa)}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button></li>
-<li>Abajo marca la <b>cajita</b> (es aceptar las reglas de Dualhook).</li>
+<li>En Dualhook, toca el botón <b>Connect WhatsApp</b> (quiere decir "Conectar WhatsApp").</li>
+<li>Te salen 3 cuadros en blanco, uno debajo del otro. Para llenarlos, arriba toca la pestaña de <b>moondigitalia.com/conectar</b> que dejaste abierta y sigue lo que dice: tocas un botón, regresas a la pestaña de Dualhook y pegas en su cuadro. Tres veces.</li>
+<li>De regreso en Dualhook, abajo marca la <b>cajita</b> (es aceptar las reglas de Dualhook).</li>
 <li>Toca <b>Test endpoint</b> (quiere decir "probar"). Debe salir algo en <b>verde</b>. Si sale en rojo, avísanos y no sigas.</li>
 <li>Toca <b>Continue</b> ("seguir") en cada pantalla, hasta que salga el botón <b>Connect</b> ("conectar"). Tócalo.</li>
 <li>Si arriba sale un aviso de que se bloqueó una ventana, toca <b>Permitir</b> y vuelve a tocar <b>Connect</b>.</li>
@@ -143,4 +156,46 @@ ${neg.asistente ? '' : `<h2><span class="n">4</span>El nombre de su asistente</h
 <li>En el celular de la doctora, abre su panel: ahí deben aparecer las dos citas.</li>
 <li><b>Avísanos por WhatsApp</b>. Nosotros revisamos que también estén en su calendario y borramos esas dos citas de prueba.</li></ol>`));
 };
+async function conectar(q, res) {
+  const pedido = String(q.codigo || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  let mapa = {};
+  try { mapa = JSON.parse(process.env.RECEPCION_BASES || '{}'); } catch (e) { mapa = {}; }
+  let cli = null;
+  if (pedido.length === 8) {
+    for (const c of Object.keys(mapa)) {
+      const fila = (await sql(mapa[c], "SELECT valor FROM config WHERE clave = 'conectar'").catch(() => []))[0];
+      if (!fila) continue;
+      const v = JSON.parse(fila.valor);
+      if (v.vence < Date.now() || v.fallos >= 5) { await sql(mapa[c], "DELETE FROM config WHERE clave = 'conectar'"); continue; }
+      if (crypto.timingSafeEqual(Buffer.from(v.huella), Buffer.from(huella(pedido)))) {
+        await sql(mapa[c], "DELETE FROM config WHERE clave = 'conectar'"); // un solo uso
+        cli = c; break;
+      }
+      v.fallos += 1;
+      if (v.fallos >= 5) await sql(mapa[c], "DELETE FROM config WHERE clave = 'conectar'");
+      else await sql(mapa[c], "UPDATE config SET valor = ? WHERE clave = 'conectar'", [JSON.stringify(v)]);
+    }
+  }
+  if (!cli) {
+    res.status(200).send(require('./_pagina-moon.js')('Conectar WhatsApp', 'Escribe el código de 8 letras y números que te dio tu guía en el paso 2.', `
+${pedido ? '<p class="mal">Ese código no sirve.</p><p>En tu celular, en la guía, toca <b>Darme otro código</b> y escribe el nuevo.</p>' : ''}
+<form method="get" action="/conectar"><label for="codigo">Código</label><input id="codigo" name="codigo" autocomplete="off" autocapitalize="characters" maxlength="10" required><button>Abrir</button></form>`));
+    return;
+  }
+  const filasN = await sql(mapa[cli], "SELECT valor FROM config WHERE clave = 'negocio'");
+  const nom = (JSON.parse((filasN[0] || {}).valor || '{}').nombre) || cli;
+  const tk = require('./whatsapp-recepcion.js')._piezas.token(cli);
+  const boton = (texto, valor) => `<p><button type="button" data-v="${esc(valor)}" onclick="navigator.clipboard.writeText(this.dataset.v);this.textContent='Copiado ✓'">${texto}</button></p>`;
+  res.status(200).send(require('./_pagina-moon.js')('Datos para Dualhook', 'No cierres ni recargues esta pestaña. Vas a llenar 3 cuadros de Dualhook, uno por uno.', `
+<h2><span class="n">1</span>El nombre</h2>
+${boton('Copiar el nombre', nom)}
+<p>Regresa a la pestaña de Dualhook. Haz clic dentro del cuadro que dice <b>Connection name</b>. Clic derecho → <b>Pegar</b>. Vuelve a esta pestaña.</p>
+<h2><span class="n">2</span>La dirección</h2>
+${boton('Copiar la dirección', `https://moondigitalia.com/api/whatsapp-recepcion?c=${cli}&k=${tk}`)}
+<p>Regresa a Dualhook. Haz clic dentro del cuadro que dice <b>Webhook URL</b>. Clic derecho → <b>Pegar</b>. Vuelve a esta pestaña.</p>
+<h2><span class="n">3</span>La clave</h2>
+${boton('Copiar la clave', tk)}
+<p>Regresa a Dualhook. Haz clic dentro del cuadro que dice <b>Verify token</b>. Clic derecho → <b>Pegar</b>.</p>
+<p class="nota">Listo. Esta pestaña se cierra al final, junto con toda la ventana oscura.</p>`));
+}
 module.exports.firma = firma;

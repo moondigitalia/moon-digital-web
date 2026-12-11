@@ -20,6 +20,10 @@
   },
   "rewrites": [
     {
+      "source": "/conectar",
+      "destination": "/api/conexion-dia?pc=1"
+    },
+    {
       "source": "/cuestionario/:cliente",
       "destination": "/cuestionario/:cliente/index.html"
     },
