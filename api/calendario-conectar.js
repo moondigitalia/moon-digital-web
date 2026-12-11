@@ -121,14 +121,23 @@ module.exports = async (req, res) => {
   const cuenta = G.DIRECCION;
   const ya = await sql(bd, "SELECT valor FROM config WHERE clave = 'calendario'").then((r) => r.filas[0]).catch(() => null);
   res.status(200).send(pagina(`${ya ? '<p class="bien">Ya hay un calendario conectado. Si lo hace otra vez, se cambia por el nuevo.</p>' : ''}
-<p>Es como darle a una secretaria acceso a su agenda: se hace una sola vez, en una computadora donde ya tenga abierto su correo de Google.</p>
+<p>Es como darle a una secretaria permiso de ver y anotar en su agenda. Se hace una sola vez, en una computadora donde ya tenga abierto su correo de Google.</p>
 <h2><span class="n">1</span>Abra su calendario</h2>
-<p>Entre a <b>calendar.google.com</b>. A la izquierda, en "Mis calendarios", pase el cursor sobre su nombre, toque los tres puntitos y elija <b>Configuración y uso compartido</b>.</p>
+<ol>
+<li>En otra pestaña, escriba <b>calendar.google.com</b> y dele Enter. Se abre su calendario de Google.</li>
+<li>A la izquierda hay una lista que dice <b>Mis calendarios</b>. Ponga el ratón encima de su nombre: aparecen <b>3 puntitos</b> a la derecha. Tóquelos.</li>
+<li>Elija <b>Configuración y uso compartido</b>.</li>
+</ol>
 <h2><span class="n">2</span>Compártalo con su asistente</h2>
-<p>Busque <b>Compartir con personas o grupos específicos</b>, toque <b>Agregar personas y grupos</b> y escriba esta dirección. Es la de su asistente:</p>
-<span class="dir">${esc(cuenta)}</span>
-<p>Toque la sugerencia que aparece debajo. En permisos elija <b>Realizar cambios</b> y toque <b>Enviar</b>.</p>
+<ol>
+<li>Baje hasta donde dice <b>Compartir con personas o grupos específicos</b> y toque <b>Agregar personas y grupos</b>.</li>
+<li>Toque <b>Copiar</b> aquí abajo y pegue en el cuadro (clic derecho → <b>Pegar</b>). Es la dirección de su asistente:
+<span class="dir">${esc(cuenta)}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button></li>
+<li>Toque la dirección que aparece debajo del cuadro.</li>
+<li>Donde dice <b>Permisos</b>, elija <b>Realizar cambios en eventos</b> (o "Realizar cambios") y toque <b>Enviar</b>.</li>
+</ol>
 <h2><span class="n">3</span>Revisemos que quedó</h2>
+<p>Escriba aquí el correo de Google de su calendario y toque <b>Revisar</b>.</p>
 <form method="post"><label for="correo">Su correo de Google</label><input id="correo" name="correo" type="email" autocomplete="email" required placeholder="nombre@gmail.com"><button>Revisar</button></form>
 ${aviso}
 ${process.env.GOOGLE_OAUTH_ID ? `<p class="nota">¿Su correo es de empresa y no le deja compartirlo? <a href="${VUELTA}?c=${cliente}&k=${k}&permitir=1">Conéctelo aquí</a>. Si Google muestra un aviso, toque <b>Avanzado</b> y luego <b>Ir a MOON</b>.</p>` : ''}`, 'Conecte su Google Calendar', 'Así cada cita que aparte su asistente aparece sola en su calendario.'));

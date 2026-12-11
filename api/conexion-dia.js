@@ -40,15 +40,19 @@ module.exports = async (req, res) => {
   const nombre = esc(neg.nombre || 'su consultorio');
   const tokenWa = require('./whatsapp-recepcion.js')._piezas.token(cliente);
   const enchufe = `https://moondigitalia.com/api/whatsapp-recepcion?c=${cliente}&k=${tokenWa}`;
-  res.status(200).send(require('./_pagina-moon.js')(`Conexión de ${nombre}`, (neg.asistente ? 'Cinco pasos' : 'Seis pasos') + ', en este orden. Al terminar cada uno se hace una prueba rápida antes de pasar al siguiente.' + (neg.asistente ? ' Su asistente se llama ' + esc(neg.asistente) + '.' : ''), `
+  res.status(200).send(require('./_pagina-moon.js')(`Conexión de ${nombre}`, 'Esta es tu guía para dejar lista a la asistente que contesta las llamadas y el WhatsApp del consultorio' + (neg.asistente ? ' (se llama ' + esc(neg.asistente) + ')' : '') + '. Son ' + (neg.asistente ? 'cinco' : 'seis') + ' pasos. Hazlos en orden, uno por uno. Cada paso termina con una prueba: si la prueba sale bien, pasas al siguiente; si sale mal, avísanos por WhatsApp antes de seguir.', `
 <h2><span class="n">1</span>Que las llamadas lleguen a su asistente</h2>
-<p>Pregúntale primero: ¿el número del consultorio es <b>celular</b> o <b>teléfono fijo</b>?</p>
-${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular personal (<b>${urgencias}</b>), avísanos antes de seguir. A ese número su asistente le pasa las urgencias.</p>` : ''}
-<p><b>Si es celular:</b> desde ese celular, marca esto como si fuera una llamada:</p>
+<p><b>Qué vamos a hacer:</b> cuando alguien llame al consultorio y nadie conteste, la llamada se pasa sola a su asistente. Para eso se marca un código en el teléfono del consultorio, como si marcaras un número.</p>
+<p>Pregúntale a la doctora: <b>"¿El número del consultorio es un celular o un teléfono fijo de casa?"</b></p>
+${urgencias ? `<p class="nota">Si te dice que el número del consultorio es su celular personal (<b>${urgencias}</b>), detente y avísanos antes de seguir. A ese celular su asistente le pasa las urgencias, y no pueden ser el mismo.</p>` : ''}
+<p><b>Si es celular:</b> toma ese celular, abre donde se marcan los números (el teclado de llamar), escribe esto tal cual y toca el botón verde de llamar:</p>
 <p><span class="cod">**21*${esc(destino)}#</span></p>
-<p><b>Si es fijo:</b> descuelga, espera el tono y marca <span class="cod">*21*${esc(destino)}</span></p>
-<p><b>Prueba:</b> llama desde tu celular al número del consultorio. Debe contestar su asistente.</p>
-<p class="nota">Si algún día quiere que vuelvan a sonarle a ella: en celular marca <span class="cod">##21#</span> y en fijo <span class="cod">#21#</span>.</p>
+<p>Sale un mensajito en la pantalla que dice que el desvío quedó activado. Ciérralo.</p>
+<p><b>Si es fijo:</b> descuelga el teléfono, espera a que suene el tono y marca esto:</p>
+<p><span class="cod">*21*${esc(destino)}</span></p>
+<p>Si se escucha un tono de confirmación o una grabación, cuelga. Si no pasa nada, avísanos: algunos fijos de Telmex necesitan que se active primero un servicio que se llama "Sígueme".</p>
+<p><b>Prueba:</b> desde <b>tu</b> celular, llama al número del consultorio y no contesten ahí. Debe contestar su asistente. Si contesta, sigue al paso 2.</p>
+<p class="nota">Si algún día la doctora quiere que las llamadas le vuelvan a sonar solo a ella: en celular se marca <span class="cod">##21#</span> y en fijo <span class="cod">#21#</span>.</p>
 
 <h2><span class="n">2</span>Que su WhatsApp lo conteste su asistente</h2>
 <p><b>Qué vamos a hacer:</b> unir el WhatsApp Business de la doctora con su asistente. Eso se hace en una página que se llama <b>Dualhook</b>. En Dualhook nosotros, MOON Digital, ya tenemos una cuenta. Tú vas a entrar a <b>la cuenta de MOON Digital en Dualhook</b>, desde <b>la computadora de la doctora</b>. Ella solo pone su Facebook y su WhatsApp. Al final <b>sacas la cuenta de MOON Digital</b> de su computadora.</p>
@@ -110,22 +114,33 @@ ${urgencias ? `<p class="nota">Si el número del consultorio es su mismo celular
 <p><b>Prueba:</b> escríbele "Hola, quiero una cita" desde tu celular al WhatsApp del consultorio. Debe contestar su asistente.</p>
 
 <h2><span class="n">3</span>Que sus citas caigan en su Google Calendar</h2>
-<p>${cfg.calendario ? '<b>Su calendario ya está conectado.</b> Si quiere usar otro, se hace otra vez con este botón.' : 'Hazlo en una computadora donde ella tenga abierto su correo de Google. El botón te lleva a 3 pasos cortos.'}</p>
+<p><b>Qué vamos a hacer:</b> cada cita que aparte su asistente se anota sola en el calendario de Google de la doctora, y su asistente no ofrece horas en las que la doctora ya tiene algo.</p>
+<p>${cfg.calendario ? '<b>Su calendario ya está conectado.</b> No tienes que hacer nada aquí: sigue al paso siguiente. Solo si ella quiere usar otro calendario, toca el botón y repite.' : 'Se hace en <b>la computadora de la doctora</b>, en una ventana <b>normal</b> (no la oscura de incógnito), donde ella ya tenga abierto <b>su</b> correo de Google. Toca el botón: te lleva a una página con 3 pasos cortos, explicados para ella. Puedes leérselos o hacerlos tú con ella al lado.'}</p>
 <p><a class="boton" href="${esc(calLink)}">Conectar su calendario</a></p>
+<p><b>Prueba:</b> la misma página te dice <b>"Listo, quedó conectado"</b> en verde. Si dice algo en rojo, avísanos.</p>
 
 ${neg.asistente ? '' : `<h2><span class="n">4</span>El nombre de su asistente</h2>
-<p>Pregúntale cómo quiere que se llame y mándanoslo. Lo cambiamos en ese momento.</p>
+<p>Pregúntale a la doctora cómo quiere que se llame su asistente (por ejemplo, un nombre de mujer o de hombre que le guste) y mándanoslo por WhatsApp. Lo cambiamos en ese momento.</p>
 `}
 <h2><span class="n">${neg.asistente ? 4 : 5}</span>Su panel</h2>
-<p>Aquí ella ve todo lo que hace su asistente: las citas por confirmar (las confirma o libera el horario con un toque), sus próximas citas y los recados, con las urgencias primero.</p>
+<p><b>Qué es:</b> una página para la doctora, como una app, donde ve todo lo que hace su asistente: las citas que esperan su "sí" (las confirma o las suelta con un toque), sus próximas citas y los recados, con las urgencias primero.</p>
 <ol>
-<li>Ábrelo en <b>su celular</b>. Toca <b>Acceder con Google</b> y elige el mismo correo de su calendario (el paso 3 ya le dio permiso a ese correo).</li>
-<li>Guárdalo en su pantalla de inicio, como una app. Si al abrirlo desde ahí le pide entrar otra vez, es normal: solo esa vez.</li>
+<li>Mándale este link a <b>su celular</b> por WhatsApp y que lo abra: <span class="cod" style="white-space:normal;word-break:break-all">${esc(require('./recepcion-panel.js').link(cliente))}</span> <button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='Copiado'">Copiar</button></li>
+<li>Que toque <b>Acceder con Google</b> y elija <b>el mismo correo</b> que usó en el paso 3 del calendario.</li>
+<li>Que lo guarde en la pantalla de su celular, para abrirlo como una app:
+<br><b>iPhone:</b> abajo, el cuadrito con flecha hacia arriba → <b>Agregar a inicio</b>.
+<br><b>Android:</b> arriba, los 3 puntitos → <b>Agregar a pantalla principal</b>.
+<br>La primera vez que lo abra desde ahí le puede pedir entrar otra vez: es normal, solo esa vez.</li>
 </ol>
-<p class="nota">Si su calendario no se pudo conectar, mándanos su correo de Google y le damos permiso en ese momento.</p>
-<p><a class="boton" href="${esc(require('./recepcion-panel.js').link(cliente))}">Abrir su panel</a></p>
+<p class="nota">Si no la deja entrar (por ejemplo, porque el calendario no se pudo conectar), mándanos su correo de Google y le damos permiso en ese momento.</p>
+<p><b>Prueba:</b> ella ve su panel con el nombre del consultorio arriba.</p>
+
 
 <h2><span class="n">${neg.asistente ? 5 : 6}</span>Prueba final</h2>
-<ol><li>Llama al consultorio y pide una cita.</li><li>Escribe por WhatsApp y pide otra.</li><li>Abre su panel: ahí deben aparecer las dos. Avísanos y revisamos que también estén en su calendario.</li></ol>`));
+<p>Esto revisa que todo funciona junto.</p>
+<ol><li>Desde <b>tu</b> celular, llama al número del consultorio, deja que conteste su asistente y pídele una cita.</li>
+<li>Desde <b>tu</b> celular, escríbele por WhatsApp al consultorio y pide otra cita.</li>
+<li>En el celular de la doctora, abre su panel: ahí deben aparecer las dos citas.</li>
+<li><b>Avísanos por WhatsApp</b>. Nosotros revisamos que también estén en su calendario y borramos esas dos citas de prueba.</li></ol>`));
 };
 module.exports.firma = firma;
