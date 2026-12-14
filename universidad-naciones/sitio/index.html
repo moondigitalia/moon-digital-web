@@ -141,7 +141,9 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
 .pestanas .luz{position:absolute;z-index:0;top:5px;height:48px;border-radius:999px;background:var(--azul);transition:left .5s var(--curva),top .5s var(--curva),width .5s var(--curva)}
 .nota{margin-top:20px;font-size:17px;font-weight:600;color:var(--texto);min-height:1.5em}
 .rejilla{position:relative;margin-top:clamp(22px,3.5vh,36px)}
-.grupo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:clamp(14px,1.6vw,22px)}
+.grupo{display:flex;gap:clamp(14px,1.6vw,22px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:8px 2px 14px;margin:-8px -2px -14px;overscroll-behavior-x:contain}
+.grupo::-webkit-scrollbar{display:none}
+.grupo .prog{flex:none;width:clamp(230px,21vw,280px);scroll-snap-align:start}
 .grupo[hidden]{display:none}
 .prog{position:relative;aspect-ratio:3/4;border-radius:clamp(18px,2vw,26px);overflow:hidden;text-align:left;color:#fff;background:var(--c,var(--azul));transform:translateY(26px) rotate(var(--rr,2deg));opacity:0;transition:transform .8s var(--curva),opacity .5s,box-shadow .4s;transition-delay:calc(var(--i,0) * 45ms)}
 .grupo.ve .prog{transform:none;opacity:1}
@@ -154,10 +156,17 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
 .prog small{display:block;font-size:15px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.9}
 .prog b{display:block;font-size:clamp(19px,1.5vw,22px);font-weight:800;line-height:1.15;margin-top:6px;letter-spacing:-.01em}
 .prog .ver{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:15px;font-weight:700;opacity:.92}
-.prog.sinfoto .marca{position:absolute;left:12%;top:12%;width:76%;opacity:.16}
+.prog.sinfoto img.marca{inset:auto;left:16%;top:16%;width:68%;height:auto;object-fit:contain;opacity:.22}
 .prog.sinfoto .txt{top:0;display:flex;flex-direction:column;justify-content:flex-end}
 .prog.claro{color:var(--tinta)}
-.desliza{display:none;margin-top:14px;font-size:16px;font-weight:700;color:var(--texto)}
+.mando{display:flex;align-items:center;gap:18px;margin-top:18px}
+.cuenta{font-size:17px;font-weight:700;color:var(--texto);font-variant-numeric:tabular-nums;min-width:9em}
+.flechas{display:flex;gap:10px}
+.flechas button{width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:var(--tinta);box-shadow:inset 0 0 0 2px var(--linea);display:grid;place-items:center;cursor:pointer;transition:background .3s,color .3s,opacity .4s,transform .35s var(--rebote)}
+.flechas button svg{width:22px;height:22px}
+.flechas button:hover:not(:disabled){background:var(--azul);color:#fff;box-shadow:none}
+.flechas button:active:not(:disabled){transform:scale(.92)}
+.flechas button:disabled{opacity:.35;cursor:default}
 
 /* BECAS */
 .becas{padding:clamp(20px,5vh,60px) 0}
@@ -249,9 +258,22 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
 .pie .dat{margin-top:16px;font-size:17px;font-weight:600;line-height:1.9;opacity:.92}
 .pie .dat a{font-weight:800;text-decoration:none;border-bottom:2px solid rgba(0,214,225,.5)}
 .pie .acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.tramite{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.pie .tel{font-size:clamp(26px,2.6vw,36px);letter-spacing:-.02em}
+.abre{margin-top:22px;display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 22px;border:0;border-radius:999px;background:transparent;color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.35);font:inherit;font-size:16px;font-weight:700;cursor:pointer;transition:background .3s}
+.abre:hover{background:rgba(255,255,255,.1)}
+.abre svg{width:20px;height:20px;transition:transform .5s var(--curva)}
+.abre[aria-expanded=true] svg{transform:rotate(180deg)}
+.cajon{display:grid;grid-template-rows:0fr;transition:grid-template-rows .6s var(--curva)}
+.cajon>.dentro{min-height:0;overflow:hidden;visibility:hidden;transition:visibility 0s .6s}
+.cajon.on>.dentro{visibility:visible;transition:none}
+.cajon .tramite{opacity:0;transform:translateY(-10px);transition:opacity .4s,transform .6s var(--curva)}
+.cajon.on{grid-template-rows:1fr}
+.cajon.on .tramite{opacity:1;transform:none;transition-delay:.12s}
+@media (prefers-reduced-motion:reduce){.cajon,.cajon .tramite,.cajon>.dentro,.abre svg{transition:none}}
+.tramite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);column-gap:clamp(30px,5vw,80px);padding-top:clamp(20px,3vh,34px)}
+@media (max-width:700px){.tramite{grid-template-columns:minmax(0,1fr)}.abre{width:100%;justify-content:space-between;height:auto;min-height:52px;padding:12px 20px;text-align:left;border-radius:26px}}
 .tramite div{padding:16px 0;border-top:1px solid rgba(255,255,255,.16)}
-.tramite div:last-child{border-bottom:1px solid rgba(255,255,255,.16)}
+
 .tramite b{display:block;font-size:18px;font-weight:800}
 .tramite span{display:block;margin-top:4px;font-size:16px;font-weight:600;opacity:.85;line-height:1.5;overflow-wrap:anywhere}
 .tramite a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4)}
@@ -327,10 +349,8 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
 }
 @media (max-width:700px){
   /* oferta: una fila que se desliza con el dedo */
-  .grupo{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(var(--lado) * -1);padding:4px var(--lado) 8px;gap:12px}
-  .grupo::-webkit-scrollbar{display:none}
-  .prog{flex:none;width:68vw;max-width:300px;scroll-snap-align:start}
-  .desliza{display:block}
+  .grupo{margin:-8px calc(var(--lado) * -1) -14px;padding:8px var(--lado) 14px;gap:12px;scroll-padding:0 var(--lado)}
+  .grupo .prog{width:68vw;max-width:300px}
   .numeros{grid-template-columns:minmax(0,1fr);gap:22px}
   .marco{aspect-ratio:4/5}
   .marco .chip{font-size:15px;padding:10px 14px}
@@ -442,7 +462,7 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
     </div>
     <p class="nota" id="nota"></p>
     <div class="rejilla" id="rejilla"></div>
-    <p class="desliza" id="desliza"></p>
+    <div class="mando"><div class="flechas"><button type="button" id="ant" aria-label="Ver los anteriores"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" id="sig" aria-label="Ver los siguientes"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button></div><span class="cuenta" id="cuenta" aria-live="polite"></span></div>
   </div>
 </section>
 
@@ -490,9 +510,9 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
       <p class="sub" style="margin-top:16px">Sin examen de admisión e inscripciones abiertas todo el año. Los cupos son limitados.</p>
     </div>
     <div class="pasos" id="pasos">
-      <div class="paso" style="--i:0"><span class="n">1</span><h3>Escríbenos</h3><p>Admisiones te orienta por WhatsApp sobre tu programa, horarios y beca.</p><a class="boton prim" href="https://wa.me/522291146364?text=Hola%2C%20quiero%20informes%20de%20inscripci%C3%B3n" target="_blank" rel="noopener">Escribir a Admisiones</a></div>
-      <div class="paso" style="--i:1"><span class="n">2</span><h3>Visítanos</h3><p>Conoce las instalaciones, los laboratorios de Gastronomía y la Sala Mac.</p><a class="boton sec" href="https://wa.me/522291146364?text=Hola%2C%20quiero%20agendar%20una%20visita" target="_blank" rel="noopener">Agendar visita</a></div>
-      <div class="paso" style="--i:2"><span class="n">3</span><h3>Inscríbete</h3><p>Lleva tus documentos y empieza en el próximo inicio de tu nivel.</p><button class="boton sec" type="button" data-ficha="requisitos">Ver requisitos</button></div>
+      <div class="paso" style="--i:0"><span class="n">1</span><h3>Escríbenos</h3><p>Te orientamos por WhatsApp sobre tu programa y tu beca.</p><a class="boton prim" href="https://wa.me/522291146364?text=Hola%2C%20quiero%20informes%20de%20inscripci%C3%B3n" target="_blank" rel="noopener">Escribir a Admisiones</a></div>
+      <div class="paso" style="--i:1"><span class="n">2</span><h3>Visítanos</h3><p>Conoce el campus y sus laboratorios.</p><a class="boton sec" href="https://wa.me/522291146364?text=Hola%2C%20quiero%20agendar%20una%20visita" target="_blank" rel="noopener">Agendar visita</a></div>
+      <div class="paso" style="--i:2"><span class="n">3</span><h3>Inscríbete</h3><p>Entrega tus documentos y empieza en el próximo inicio.</p><button class="boton sec" type="button" data-ficha="requisitos">Ver requisitos</button></div>
     </div>
     <div class="linea rev">
       <div class="mes"><b>Mayo</b><p>Maestrías y doctorado</p></div>
@@ -509,20 +529,23 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
     <div class="cols">
       <div class="rev">
         <p class="dir">Av. 16 de Septiembre No. 1498, col. Flores Magón, Veracruz, Ver. C.P. 91900</p>
-        <p class="dat">Lunes a viernes de 8:00 a 18:00 · Sábados de 8:00 a 15:00<br>
-          WhatsApp de Admisiones: <a href="https://wa.me/522291146364" target="_blank" rel="noopener">229 114 6364</a><br>
-          Oficina: <a href="tel:+522299323110">229 932 3110</a> · <a href="tel:+522299326707">229 932 6707</a></p>
+        <p class="dat">Lunes a viernes de 8:00 a 18:00<br>Sábados de 8:00 a 15:00</p>
         <div class="acc">
           <a class="boton blanco mapa" href="https://www.google.com/maps/search/?api=1&amp;query=Universidad%20de%20las%20Naciones%2C%20Av.%2016%20de%20Septiembre%201498%2C%20Flores%20Mag%C3%B3n%2C%2091900%20Veracruz%2C%20Ver." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Cómo llegar en Google Maps</a>
         </div>
       </div>
-      <div class="tramite rev">
+      <div class="rev contacto">
+        <p class="dat">WhatsApp de Admisiones<br><a class="tel" href="https://wa.me/522291146364" target="_blank" rel="noopener">229 114 6364</a></p>
+        <p class="dat">Oficina: <a href="tel:+522299323110">229 932 3110</a> · <a href="tel:+522299326707">229 932 6707</a></p>
+        <button class="abre" type="button" id="abreT" aria-expanded="false" aria-controls="tramites">Constancias, pagos y otros trámites<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      </div>
+    </div>
+    <div class="cajon" id="tramites"><div class="dentro"><div class="tramite">
         <div><b>Inscripción, visitas y becas</b><span>Admisiones · Mtro. Julián Canseco García · <a href="mailto:julian.canseco@uninaciones.edu.mx">julian.canseco@uninaciones.edu.mx</a></span></div>
         <div><b>Constancias, boletas y certificados</b><span>Control Escolar · Mtra. Claudia Vargas · WhatsApp <a href="https://wa.me/522293674008" target="_blank" rel="noopener">229 367 4008</a></span></div>
         <div><b>Pagos, recibos y facturación</b><span>Finanzas y Caja · Mtra. Claudia Pulido · WhatsApp <a href="https://wa.me/522294485605" target="_blank" rel="noopener">229 448 5605</a></span></div>
         <div><b>Horarios y seguimiento académico</b><span>Coordinación Académica · <a href="tel:+522299323110">229 932 3110</a></span></div>
-      </div>
-    </div>
+    </div></div></div>
     <div class="abajo">
       <img class="logo" src="/universidad-naciones/sitio/img/logo-un-blanco.webp" alt="Universidad de las Naciones" width="900" height="274">
       <div class="redes">
@@ -804,18 +827,28 @@ function tarjeta(p,i){var fot=!!p.img;
    (fot?'<img src="'+IMG+p.img+'.webp" alt="" loading="lazy" decoding="async">':'<img class="marca" src="/universidad-naciones/sitio/img/logo-un-blanco.webp" alt="">')+
    '<span class="txt"><small>'+esc(p.nivel)+'</small><b>'+esc(p.nombre)+'</b><span class="ver">'+(p.m||p.grupos||p.rasgos?'Ver plan':'Ver detalles')+' →</span></span></button>'}
 ['colegio','lic','pos','tec'].forEach(function(g){var d=document.createElement('div');d.className='grupo';d.dataset.g=g;d.hidden=g!==actual;
-  d.innerHTML=P.filter(function(p){return p.g===g}).map(tarjeta).join('');rej.appendChild(d)});
-var nota=$('#nota'),desl=$('#desliza'),luz=$('#luz'),tabs=$$('#pestanas button');
+  var l=P.filter(function(p){return p.g===g});
+  if(g==='lic'||g==='pos')l=l.slice().sort(function(a,b){var da=a.nivel==='Doctorado'?1:0,db=b.nivel==='Doctorado'?1:0;return da-db||a.nombre.localeCompare(b.nombre,'es')});
+  d.innerHTML=l.map(tarjeta).join('');rej.appendChild(d);d.addEventListener('scroll',function(){if(!d.hidden)cuentaCarril()},{passive:true})});
+var nota=$('#nota'),cuentaEl=$('#cuenta'),ant=$('#ant'),sig=$('#sig'),luz=$('#luz'),tabs=$$('#pestanas button');
 function mueveLuz(){var b=$('#pestanas button[aria-selected=true]');luz.style.left=b.offsetLeft+'px';luz.style.top=b.offsetTop+'px';luz.style.width=b.offsetWidth+'px';luz.style.height=b.offsetHeight+'px'}
 function altoRejilla(){rej.style.minHeight='';var max=0;$$('.grupo',rej).forEach(function(g){var h=g.hidden;g.hidden=false;max=Math.max(max,g.offsetHeight);g.hidden=h});rej.style.minHeight=max+'px'}
 function muestra(g){actual=g;tabs.forEach(function(b){b.setAttribute('aria-selected',b.dataset.g===g)});mueveLuz();
-  nota.textContent=GRUPOS[g].nota;var n=P.filter(function(p){return p.g===g}).length;desl.textContent='Desliza para ver los '+n+' programas →';
-  $$('.grupo',rej).forEach(function(d){var on=d.dataset.g===g;d.hidden=!on;d.classList.remove('ve');if(on){d.scrollLeft=0;void d.offsetWidth;requestAnimationFrame(function(){d.classList.add('ve')})}})}
+  nota.textContent=GRUPOS[g].nota;var n=P.filter(function(p){return p.g===g}).length;
+  $$('.grupo',rej).forEach(function(d){var on=d.dataset.g===g;d.hidden=!on;d.classList.remove('ve');if(on){d.scrollLeft=0;void d.offsetWidth;requestAnimationFrame(function(){d.classList.add('ve')})}});cuentaCarril()}
+function grupoVivo(){return $('.grupo[data-g='+actual+']')}
+function cuentaCarril(){var d=grupoVivo(),c=$$('.prog',d),r=d.getBoundingClientRect(),a=-1,z=-1;
+  c.forEach(function(e,i){var b=e.getBoundingClientRect(),m=b.left+b.width/2;if(m>=r.left&&m<=r.right){if(a<0)a=i;z=i}});if(a<0){a=z=0}
+  cuentaEl.textContent=(a===z?(a+1):(a+1)+' a '+(z+1))+' de '+c.length;
+  ant.disabled=d.scrollLeft<4;sig.disabled=d.scrollLeft+d.clientWidth>=d.scrollWidth-4}
+function pasa(k){var d=grupoVivo(),c=$('.prog',d),paso=c?c.offsetWidth+parseFloat(getComputedStyle(d).columnGap||16):300;
+  var n=Math.max(1,Math.floor((d.clientWidth+8)/paso));d.scrollBy({left:k*n*paso,behavior:quieto?'auto':'smooth'})}
+ant.addEventListener('click',function(){pasa(-1)});sig.addEventListener('click',function(){pasa(1)});
 tabs.forEach(function(b){b.addEventListener('click',function(){muestra(b.dataset.g)})});
 $$('[data-ir]').forEach(function(a){a.addEventListener('click',function(){muestra(a.dataset.ir)})});
 muestra('lic');$('.grupo[data-g=lic]').classList.remove('ve');
-addEventListener('resize',function(){mueveLuz();altoRejilla()});
-document.fonts&&document.fonts.ready.then(function(){mueveLuz();altoRejilla()});altoRejilla();
+addEventListener('resize',function(){mueveLuz();altoRejilla();cuentaCarril()});
+document.fonts&&document.fonts.ready.then(function(){mueveLuz();altoRejilla();cuentaCarril()});altoRejilla();cuentaCarril();
 
 /* ---------- FICHA que crece desde la tarjeta ---------- */
 var velo=$('#velo'),ficha=$('#ficha'),origen=null;
@@ -910,6 +943,10 @@ setTimeout(function(){burbuja.classList.add('habla');setTimeout(function(){burbu
   setTimeout(function(){t.scrollIntoView({behavior:'instant',block:'start'});dispatchEvent(new Event('scroll'));
    requestAnimationFrame(function(){telon.classList.add('sale');telon.classList.remove('on');llega(t);setTimeout(function(){ocupado=false},500)})},230)});
 })();
+</script>
+<script>
+(function(){var b=document.getElementById('abreT'),c=document.getElementById('tramites');b.addEventListener('click',function(){var on=!c.classList.contains('on');c.classList.toggle('on',on);b.setAttribute('aria-expanded',on);
+ if(on)setTimeout(function(){var r=c.getBoundingClientRect();if(r.bottom>innerHeight)scrollBy({top:Math.min(r.bottom-innerHeight+24,r.top-90),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})},380)})})();
 </script>
 </body>
 </html>
