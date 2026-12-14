@@ -34,8 +34,8 @@
   --lado:clamp(16px,4.5vw,72px);--max:1360px;--radio:clamp(22px,2.6vw,36px);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
-body{font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500;color:var(--tinta);background:var(--fondo);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{scrollbar-gutter:stable;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500;color:var(--tinta);background:var(--fondo);-webkit-font-smoothing:antialiased;overflow-x:clip}
 html{overflow-x:clip}main,.portada,.comunidad,.cintas{overflow-x:clip}
 img,video{display:block;max-width:100%}
 a{color:inherit}
@@ -191,12 +191,25 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
 .vida.ve .foto{opacity:1;transform:none}
 .foto img{width:100%;height:100%;object-fit:cover;display:block}
 .foto figcaption{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--tinta);font-size:15px;font-weight:700;line-height:1.25}
-@media (max-width:700px),(prefers-reduced-motion:reduce){
+@media (max-width:700px){
  .carril{width:auto;transform:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:0 var(--lado)}
  .carril::-webkit-scrollbar{display:none}
  .foto{scroll-snap-align:start;max-width:84vw}}
 @media (max-width:700px){.foto{height:min(300px,72vw)}}
 @media (prefers-reduced-motion:reduce){.foto{opacity:1;transform:none;transition:none}}
+
+@media (min-width:701px){
+ .vida{padding:0}
+ .vida .pega{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:56px;overflow:hidden}
+ .foto{height:min(clamp(300px,29vw,420px),calc(100svh - 270px))}}
+/* TELÓN: al picar un enlace la página no recorre todo, aparece */
+.telon{position:fixed;inset:0;z-index:35;background:var(--fondo,#f3f5fa);opacity:0;pointer-events:none;transition:opacity .22s ease-in}
+.telon.on{opacity:1;pointer-events:auto}
+.telon.sale{transition:opacity .5s cubic-bezier(.2,.7,.2,1)}
+.llega{animation:llega .7s var(--curva) both}
+@keyframes llega{from{opacity:.4;transform:translateY(22px)}to{opacity:1;transform:none}}
+@media (min-width:701px) and (prefers-reduced-motion:no-preference){.carril{transition:transform .5s cubic-bezier(.2,.7,.2,1)}}
+@media (prefers-reduced-motion:reduce){.telon{display:none}.llega{animation:none}}
 
 /* COMUNIDAD: caras alrededor */
 .comunidad{position:relative;padding:clamp(30px,6vh,70px) 0;overflow:hidden;text-align:center}
@@ -244,8 +257,12 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
 .tramite a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4)}
 .abajo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 30px;margin-top:clamp(40px,7vh,70px)}
 .abajo .logo{height:54px;width:auto}
-.redes{display:flex;gap:10px;flex-wrap:wrap}
-.redes a{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.1);text-decoration:none;font-size:15px;font-weight:700;transition:background .3s}
+.redes{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.redes{gap:12px 22px}.redes .gr{display:inline-flex;align-items:center;gap:10px;white-space:nowrap}.redes .quien{font-size:15px;font-weight:700;opacity:.8}
+.redes a{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;transition:background .3s,transform .4s var(--rebote)}
+.redes a svg{width:22px;height:22px}
+.redes a:hover{transform:scale(1.08)}
+.mapa{display:inline-flex;align-items:center;gap:10px}.mapa svg{width:20px;height:20px;color:#ea4335;flex:none}
 .redes a:hover{background:rgba(255,255,255,.2)}
 .moon{display:flex;align-items:center;gap:10px;font-size:15px;opacity:.8}
 .moon img{height:22px}
@@ -445,8 +462,8 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
 </section>
 
 <section class="vida" id="vida" aria-labelledby="vidaT">
-  <div class="envoltura"><h2 class="titulo rev" id="vidaT">Así se vive <span class="serif" style="color:var(--azul)">la UN</span></h2></div>
-  <div class="carril" id="carril"><figure class="foto" style="--a:2.2261;--i:0"><img src="/universidad-naciones/sitio/img/vida/graduacion.webp" alt="Ceremonia de graduación" loading="lazy" decoding="async"><figcaption>Ceremonia de graduación</figcaption></figure><figure class="foto" style="--a:0.8273;--i:1"><img src="/universidad-naciones/sitio/img/vida/certificado.webp" alt="Certificado Universitario Internacional" loading="lazy" decoding="async"><figcaption>Certificado Universitario Internacional</figcaption></figure><figure class="foto" style="--a:1.7771;--i:2"><img src="/universidad-naciones/sitio/img/vida/dark-bloom.webp" alt="Pasarela de graduación Dark Bloom" loading="lazy" decoding="async"><figcaption>Pasarela de graduación Dark Bloom</figcaption></figure><figure class="foto" style="--a:0.9231;--i:3"><img src="/universidad-naciones/sitio/img/vida/dia-de-muertos.webp" alt="Altar de Día de Muertos" loading="lazy" decoding="async"><figcaption>Altar de Día de Muertos</figcaption></figure><figure class="foto" style="--a:1.3333;--i:4"><img src="/universidad-naciones/sitio/img/vida/foro-gastronomia.webp" alt="Foro de Gastronomía y Hotelería" loading="lazy" decoding="async"><figcaption>Foro de Gastronomía y Hotelería</figcaption></figure><figure class="foto" style="--a:1.1004;--i:5"><img src="/universidad-naciones/sitio/img/vida/certificados-grupo.webp" alt="Entrega de certificados" loading="lazy" decoding="async"><figcaption>Entrega de certificados</figcaption></figure><figure class="foto" style="--a:1.3333;--i:6"><img src="/universidad-naciones/sitio/img/vida/congreso-bni.webp" alt="Congreso Conexión Empresarial 360°" loading="lazy" decoding="async"><figcaption>Congreso Conexión Empresarial 360°</figcaption></figure><figure class="foto" style="--a:2.2430;--i:7"><img src="/universidad-naciones/sitio/img/vida/foro-equipo.webp" alt="Foro de Gastronomía y Hotelería" loading="lazy" decoding="async"><figcaption>Foro de Gastronomía y Hotelería</figcaption></figure><figure class="foto" style="--a:2.7990;--i:8"><img src="/universidad-naciones/sitio/img/vida/claustro.webp" alt="Autoridades y claustro académico" loading="lazy" decoding="async"><figcaption>Autoridades y claustro académico</figcaption></figure></div>
+  <div class="pega"><div class="envoltura"><h2 class="titulo rev" id="vidaT">Así se vive <span class="serif" style="color:var(--azul)">la UN</span></h2></div>
+  <div class="carril" id="carril"><figure class="foto" style="--a:2.2261;--i:0"><img src="/universidad-naciones/sitio/img/vida/graduacion.webp" alt="Ceremonia de graduación" decoding="async"><figcaption>Ceremonia de graduación</figcaption></figure><figure class="foto" style="--a:0.8273;--i:1"><img src="/universidad-naciones/sitio/img/vida/certificado.webp" alt="Certificado Universitario Internacional" decoding="async"><figcaption>Certificado Universitario Internacional</figcaption></figure><figure class="foto" style="--a:1.7771;--i:2"><img src="/universidad-naciones/sitio/img/vida/dark-bloom.webp" alt="Pasarela de graduación Dark Bloom" decoding="async"><figcaption>Pasarela de graduación Dark Bloom</figcaption></figure><figure class="foto" style="--a:0.9231;--i:3"><img src="/universidad-naciones/sitio/img/vida/dia-de-muertos.webp" alt="Altar de Día de Muertos" decoding="async"><figcaption>Altar de Día de Muertos</figcaption></figure><figure class="foto" style="--a:1.3333;--i:4"><img src="/universidad-naciones/sitio/img/vida/foro-gastronomia.webp" alt="Foro de Gastronomía y Hotelería" decoding="async"><figcaption>Foro de Gastronomía y Hotelería</figcaption></figure><figure class="foto" style="--a:1.1004;--i:5"><img src="/universidad-naciones/sitio/img/vida/certificados-grupo.webp" alt="Entrega de certificados" decoding="async"><figcaption>Entrega de certificados</figcaption></figure><figure class="foto" style="--a:1.3333;--i:6"><img src="/universidad-naciones/sitio/img/vida/congreso-bni.webp" alt="Congreso Conexión Empresarial 360°" decoding="async"><figcaption>Congreso Conexión Empresarial 360°</figcaption></figure><figure class="foto" style="--a:2.7990;--i:7"><img src="/universidad-naciones/sitio/img/vida/claustro.webp" alt="Autoridades y claustro académico" decoding="async"><figcaption>Autoridades y claustro académico</figcaption></figure></div></div>
 </section>
 
 <div class="cintas" aria-hidden="true">
@@ -496,7 +513,7 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
           WhatsApp de Admisiones: <a href="https://wa.me/522291146364" target="_blank" rel="noopener">229 114 6364</a><br>
           Oficina: <a href="tel:+522299323110">229 932 3110</a> · <a href="tel:+522299326707">229 932 6707</a></p>
         <div class="acc">
-          <a class="boton blanco" href="https://www.google.com/maps/search/?api=1&amp;query=Universidad%20de%20las%20Naciones%2C%20Av.%2016%20de%20Septiembre%201498%2C%20Veracruz" target="_blank" rel="noopener">Cómo llegar</a>
+          <a class="boton blanco mapa" href="https://www.google.com/maps/search/?api=1&amp;query=Universidad%20de%20las%20Naciones%2C%20Av.%2016%20de%20Septiembre%201498%2C%20Flores%20Mag%C3%B3n%2C%2091900%20Veracruz%2C%20Ver." target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>Cómo llegar en Google Maps</a>
         </div>
       </div>
       <div class="tramite rev">
@@ -509,9 +526,11 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
     <div class="abajo">
       <img class="logo" src="/universidad-naciones/sitio/img/logo-un-blanco.webp" alt="Universidad de las Naciones" width="900" height="274">
       <div class="redes">
-        <a href="https://www.facebook.com/Uninaciones/" target="_blank" rel="noopener">Facebook</a>
-        <a href="https://www.instagram.com/uninacionesmx/" target="_blank" rel="noopener">Instagram</a>
-        <a href="https://www.instagram.com/elcolegiodelasnaciones/" target="_blank" rel="noopener">Instagram del Colegio</a>
+        <span class="gr"><span class="quien">Universidad</span>
+        <a href="https://www.facebook.com/Uninaciones/" target="_blank" rel="noopener" aria-label="Facebook de la Universidad" title="Facebook de la Universidad"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.5-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.5V14h2.7v8z"/></svg></a>
+        <a href="https://www.instagram.com/uninacionesmx/" target="_blank" rel="noopener" aria-label="Instagram de la Universidad" title="Instagram de la Universidad"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a></span>
+        <span class="gr"><span class="quien">Colegio</span>
+        <a href="https://www.instagram.com/elcolegiodelasnaciones/" target="_blank" rel="noopener" aria-label="Instagram del Colegio" title="Instagram del Colegio"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg></a></span>
       </div>
       <div class="moon"><img src="/universidad-naciones/img/moon-blanco.png" alt="MOON Digital"> Versión de prueba · MOON Digital</div>
     </div>
@@ -851,16 +870,20 @@ $$('.rev,.paso,#numeros').forEach(function(el){io.observe(el)});
 io.observe($('.grupo[data-g=lic]'));
 
 /* ---------- MOVIMIENTO ligado al scroll ---------- */
-var marco=$('#marco'),lugar=$('#lugar'),frasePal=$$('#frase .pal'),fraseMini=$$('#frase .mini'),confPal=$$('#confia .pal'),pend=false,vida=$('#vida'),carril=$('#carril');
+var marco=$('#marco'),lugar=$('#lugar'),frasePal=$$('#frase .pal'),fraseMini=$$('#frase .mini'),confPal=$$('#confia .pal'),pend=false,vida=$('#vida'),carril=$('#carril'),viaje=0,tramo=0;
+function midoVida(){if(getComputedStyle(carril).overflowX==='auto'){vida.style.height='';viaje=0;carril.style.removeProperty('--x');return}
+  tramo=Math.max(0,carril.scrollWidth-innerWidth);viaje=Math.round(tramo*.6);vida.style.height=(innerHeight+viaje)+'px'}
+midoVida();addEventListener('resize',function(){midoVida();cuadro()});
 new IntersectionObserver(function(e,o){if(e[0].isIntersecting){vida.classList.add('ve');o.disconnect()}},{threshold:.15}).observe(vida);
 function progreso(el,ini,fin){var r=el.getBoundingClientRect(),h=innerHeight;return Math.max(0,Math.min(1,(h*ini-r.top)/(h*(ini-fin)+r.height*0)))}
 function enciende(lista,p){var n=Math.round(p*lista.length);for(var i=0;i<lista.length;i++)lista[i].classList.toggle('on',i<n)}
-function cuadro(){pend=false;barraScroll();if(quieto)return;
+function cuadro(){pend=false;barraScroll();
+  if(viaje>0){var vr=vida.getBoundingClientRect(),pv=Math.max(0,Math.min(1,-vr.top/viaje));carril.style.setProperty('--x',(-tramo*pv).toFixed(1)+'px')}
+  if(quieto)return;
   var hp=Math.min(1,scrollY/(innerHeight*.8));ab.style.setProperty('--p',hp.toFixed(3));
   var r=lugar.getBoundingClientRect(),g=Math.max(0,Math.min(1,(innerHeight-r.top-120)/(innerHeight*.7)));marco.style.setProperty('--g',g.toFixed(3));
   var fr=$('#fraseSec').getBoundingClientRect(),pf=Math.max(0,Math.min(1,(innerHeight*.85-fr.top)/(fr.height*.75)));
   enciende(frasePal,pf);for(var i=0;i<fraseMini.length;i++)fraseMini[i].classList.toggle('on',pf>(i+1)/(fraseMini.length+1)-.12);
-  var vr=vida.getBoundingClientRect();if(getComputedStyle(carril).overflowX!=='auto'&&vr.top<innerHeight&&vr.bottom>0){var tr=Math.max(0,carril.scrollWidth-innerWidth),pv=Math.max(0,Math.min(1,(innerHeight-vr.top)/(innerHeight+vr.height)));carril.style.setProperty('--x',(-tr*pv).toFixed(1)+'px')}
   var cr=$('#confia').getBoundingClientRect(),pc=Math.max(0,Math.min(1,(innerHeight*.92-cr.top)/(innerHeight*.35)));enciende(confPal,pc)}
 addEventListener('scroll',function(){if(!pend){pend=true;requestAnimationFrame(cuadro)}},{passive:true});
 if(quieto){frasePal.concat(confPal,fraseMini).forEach(function(x){x.classList.add('on')});marco.style.setProperty('--g',1)}
@@ -874,6 +897,18 @@ function cierraChat(){chat.classList.remove('on');chat.setAttribute('aria-hidden
 document.addEventListener('click',function(e){if(e.target.closest('[data-asis]')){e.preventDefault();abreChat()}});
 $('#cerrarChat').addEventListener('click',cierraChat);
 setTimeout(function(){burbuja.classList.add('habla');setTimeout(function(){burbuja.classList.remove('habla')},6000)},5000);
+})();
+</script>
+<div class="telon" id="telon" aria-hidden="true"></div>
+<script>
+(function(){var telon=document.getElementById('telon'),quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,ocupado=false;
+ function llega(t){t.classList.remove('llega');void t.offsetWidth;t.classList.add('llega');setTimeout(function(){t.classList.remove('llega')},800)}
+ document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(!a)return;var h=a.getAttribute('href');if(h.length<2)return;var t=document.querySelector(h);if(!t)return;
+  e.preventDefault();if(ocupado)return;
+  if(quieto){t.scrollIntoView({behavior:'instant',block:'start'});return}
+  ocupado=true;telon.classList.remove('sale');telon.classList.add('on');
+  setTimeout(function(){t.scrollIntoView({behavior:'instant',block:'start'});dispatchEvent(new Event('scroll'));
+   requestAnimationFrame(function(){telon.classList.add('sale');telon.classList.remove('on');llega(t);setTimeout(function(){ocupado=false},500)})},230)});
 })();
 </script>
 </body>
