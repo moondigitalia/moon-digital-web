@@ -4,433 +4,848 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#2A2870">
-<meta property="og:title" content="Universidad de las Naciones">
-<meta property="og:description" content="Secundaria y bachillerato en El Colegio de las Naciones. Licenciaturas, maestrías y doctorado en la Universidad de las Naciones, Veracruz.">
+<meta name="theme-color" content="#1f3c90">
+<meta property="og:title" content="Universidad de las Naciones · Piensa en grande">
+<meta property="og:description" content="De la secundaria al doctorado en Veracruz. Sin examen de admisión, inscripciones todo el año, becas en todos los niveles.">
 <meta property="og:image" content="https://moondigitalia.com/universidad-naciones/sitio/img/campus.jpg">
-<title>Universidad de las Naciones · Veracruz</title>
+<title>Universidad de las Naciones · Piensa en grande</title>
 <link rel="icon" href="/universidad-naciones/img/un-logo.png">
-<link rel="stylesheet" href="/fuentes/material/letras.css">
+<link rel="preload" href="/fuentes/un/montserrat-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fuentes/un/crimson-pro-latin-600-italic.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-/* Página de la Universidad de las Naciones (versión de prueba, 27-nov-2026).
-   Diseño tomado del demo del 10-nov; todo el contenido sale del expediente oficial que mandó la Universidad (27-nov-2026).
-   Colores: en :root (azul tomado del logo oficial). Se cambian aquí cuando llegue el manual de identidad.
-   Nombre del asistente: constante ASIS en el script (todavía no lo confirman).
-   Fotos: img/campus.jpg y img/campus.mp4 (fachada real). Se cambian sin tocar el diseño. */
-:root{--navy:#2A2870;--azul:#3C3A8E;--azul2:#4F4CB0;--claro:#E3E2F6;--ink:#141433;--gray:#2B2B4A;--line:#DADAEC;--bg:#F6F6FB;--sol:#FFD25E}
+/* Universidad de las Naciones · primera versión del rediseño (14-dic-2026).
+   Diseño y movimiento basados en la referencia de Pinterest (doc del proyecto udn-referencia-diseno-pinterest-14dic).
+   Colores y letras: manual de identidad (licenciatura #1f3c90, maestría #00d6e1, doctorado #64676d; Montserrat;
+   Crimson Pro en lugar de Minion, que es de pago). Contenido: expediente oficial (27-nov) + planes de estudio del Drive.
+   Sin precios (regla de la escuela). Nombre del asistente: constante ASIS (aún no lo confirman). */
+@font-face{font-family:"Montserrat";font-weight:500;font-display:swap;src:url(/fuentes/un/montserrat-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Montserrat";font-weight:700;font-display:swap;src:url(/fuentes/un/montserrat-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Montserrat";font-weight:800;font-display:swap;src:url(/fuentes/un/montserrat-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+2074,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Montserrat";font-weight:500;font-display:swap;src:url(/fuentes/un/montserrat-latin-ext-500-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Montserrat";font-weight:700;font-display:swap;src:url(/fuentes/un/montserrat-latin-ext-700-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Montserrat";font-weight:800;font-display:swap;src:url(/fuentes/un/montserrat-latin-ext-800-normal.woff2) format("woff2");unicode-range:U+0100-02AF,U+0304,U+0308,U+0329,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Crimson";font-weight:600;font-style:normal;font-display:swap;src:url(/fuentes/un/crimson-pro-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Crimson";font-weight:600;font-style:italic;font-display:swap;src:url(/fuentes/un/crimson-pro-latin-600-italic.woff2) format("woff2")}
+
+:root{
+  --azul:#1f3c90;--azul2:#2b4fb8;--azulOsc:#13265e;--cian:#00d6e1;--gris:#64676d;--verde:#0e7a45;
+  --tinta:#0e1430;--texto:#2a3047;--suave:#c6cad8;--fondo:#f4f5f9;--linea:#e1e4ee;--blanco:#fff;
+  --curva:cubic-bezier(.22,.8,.24,1);--rebote:cubic-bezier(.34,1.4,.5,1);
+  --lado:clamp(16px,4.5vw,72px);--max:1360px;--radio:clamp(22px,2.6vw,36px);
+}
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;scroll-padding-top:96px}
-body{font-family:"DM Sans",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:600;color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased}
-img{display:block;max-width:100%}
-button{font-family:inherit;cursor:pointer}
+html{scroll-behavior:smooth;scroll-padding-top:84px;-webkit-text-size-adjust:100%}
+body{font-family:"Montserrat",system-ui,-apple-system,"Segoe UI",sans-serif;font-weight:500;color:var(--tinta);background:var(--fondo);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+html{overflow-x:clip}main,.portada,.comunidad,.cintas{overflow-x:clip}
+img,video{display:block;max-width:100%}
 a{color:inherit}
-em.c{font-family:"Fraunces",Georgia,serif;font-style:italic;font-weight:600}
-/* isla dinámica: abierta arriba, cerrada al bajar, se abre al subir o al picarla */
-.top{position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:30;display:flex;align-items:center;gap:8px;padding:7px;border-radius:999px;background:var(--navy);box-shadow:0 0 0 3px #fff,0 18px 44px rgba(42,40,112,.35);max-width:calc(100vw - 24px);transition:padding .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s,background .5s}
-.marca{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;min-width:0;padding-right:10px}
-.marca img{width:44px;height:44px;border-radius:50%;background:#fff;flex:none}
-.marca b{font-size:17px;font-weight:800;line-height:1.1;white-space:nowrap}
-.menu{display:flex;gap:4px;align-items:center;overflow:hidden;max-width:820px;opacity:1;transition:max-width .6s cubic-bezier(.2,.8,.2,1),opacity .35s ease .15s}
-.menu a{color:#fff;text-decoration:none;font-size:17px;font-weight:700;padding:11px 15px;border-radius:999px;white-space:nowrap;transition:background .3s}
-.menu a:hover{background:rgba(255,255,255,.14)}
-.abrir .equis{display:none}
-.abrir{display:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.16);color:#fff;place-items:center;flex:none}
-.top.cerrada{cursor:pointer;padding:6px}
-.top.cerrada .menu{max-width:0;opacity:0;transition:max-width .5s cubic-bezier(.2,.8,.2,1),opacity .2s ease}
-.top.cerrada .abrir{display:grid}
-.top.cerrada:hover{background:#34328A}
-.pill{display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;font-weight:800;text-decoration:none;white-space:nowrap;transition:transform .35s cubic-bezier(.34,1.45,.5,1),background .3s,box-shadow .3s}
-.pill:hover{transform:scale(1.04)}
-.pill:active{transform:scale(.97)}
-.pill.blanco{background:#fff;color:var(--navy);padding:10px 20px 10px 10px;font-size:16px}
-.pill.blanco i{width:34px;height:34px;border-radius:50%;background:var(--azul);color:#fff;display:grid;place-items:center;flex:none}
-/* portada: la foto en su propio espacio y el texto abajo */
-.hero{position:relative;overflow:hidden;color:var(--navy);padding:92px clamp(16px,4vw,64px) clamp(28px,5vh,52px);background:radial-gradient(60% 50% at 100% 100%,rgba(255,210,94,.28) 0%,rgba(255,210,94,0) 70%),radial-gradient(55% 45% at 0% 0%,rgba(79,76,176,.16) 0%,rgba(79,76,176,0) 70%),var(--bg)}
-.hero .in{position:relative;width:100%;max-width:1480px;margin:0 auto}
-.marco{position:relative;border-radius:clamp(24px,3vw,40px);overflow:hidden;height:clamp(220px,min(52vh,46vw),640px);box-shadow:0 30px 70px rgba(42,40,112,.22)}
-.marco video,.marco .foto{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.texto{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3.5vw,56px);align-items:center;margin-top:clamp(20px,3.5vh,36px)}
-.hero h1{font-size:clamp(42px,5.4vw,88px);font-weight:800;line-height:1.02;letter-spacing:-.03em;text-wrap:balance}
-.hero h1 em{color:var(--azul)}
-.hero .lead{font-size:clamp(19px,1.5vw,24px);font-weight:700;color:var(--gray);line-height:1.5;max-width:32em;text-wrap:pretty}
-.datos{font-size:clamp(18px,1.4vw,21px);font-weight:800;color:var(--navy);line-height:1.5;margin-top:14px}
-.datos span{white-space:nowrap}
-.datos i{font-style:normal;color:var(--azul);margin:0 .15em}
-.acciones{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
-.pill.sol{background:var(--sol);color:var(--navy);padding:16px 28px;font-size:18px;box-shadow:0 10px 24px rgba(242,183,49,.35)}
-.pill.vidrio{background:var(--navy);color:#fff;padding:8px 24px 8px 8px;font-size:18px}
-.pill.vidrio i{width:44px;height:44px;border-radius:50%;background:#fff;color:var(--navy);display:grid;place-items:center;flex:none}
-/* entrada: el escudo y el lema */
-.entrada{position:fixed;inset:0;z-index:100;display:grid;place-items:center;text-align:center;color:#fff;background:radial-gradient(120% 90% at 50% 110%,#4F4CB0 0%,#3C3A8E 38%,#1F1D58 78%);clip-path:inset(0 0 0 0);transition:clip-path 1s cubic-bezier(.7,0,.2,1);padding:24px;cursor:pointer}
-.entrada.fuera{clip-path:inset(0 0 100% 0)}
-.entrada .escudo{width:clamp(110px,16vh,170px);aspect-ratio:1;border-radius:50%;background:#fff;margin:0 auto;opacity:0;transform:scale(.6);animation:escudo .9s cubic-bezier(.34,1.45,.5,1) forwards .15s}
-.entrada .escudo img{width:100%;height:100%;border-radius:50%}
-@keyframes escudo{0%{opacity:0;transform:scale(.6);box-shadow:0 0 0 0 rgba(255,255,255,.45)}100%{opacity:1;transform:none;box-shadow:0 0 0 26px rgba(255,255,255,0)}}
-.entrada .lema{margin-top:clamp(20px,4vh,40px);font-size:clamp(38px,6.4vw,100px);font-weight:800;letter-spacing:-.03em;line-height:1.06}
-.entrada .lema span{display:inline-block;opacity:0;transform:translateY(.5em);animation:palabra .7s cubic-bezier(.2,.8,.2,1) forwards}
-.entrada .lema .w1{animation-delay:.75s}.entrada .lema .w2{animation-delay:.95s}.entrada .lema .w3{animation-delay:1.2s}
-.entrada .lema em{color:var(--sol);position:relative;display:inline-block}
-.entrada .lema em::after{content:"";position:absolute;left:4%;right:4%;bottom:-.06em;height:.07em;border-radius:1em;background:var(--sol);transform:scaleX(0);transform-origin:left;animation:raya .7s cubic-bezier(.2,.8,.2,1) forwards 1.75s}
-@keyframes palabra{to{opacity:1;transform:none}}
-@keyframes baja{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
-@keyframes raya{to{transform:scaleX(1)}}
-.entrada .nombre{margin-top:20px;font-size:clamp(17px,1.6vw,22px);font-weight:800;letter-spacing:.28em;text-transform:uppercase;opacity:0;animation:palabra .8s ease forwards 1.9s}
-/* secciones */
-.sec{padding:clamp(28px,5vh,56px) clamp(16px,4vw,64px) clamp(36px,6vh,64px)}
-.sec .in{max-width:1480px;margin:0 auto}
-.sec.blanca{background:#fff}
-.eyebrow{font-size:16px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:var(--azul)}
-.sec h2{font-size:clamp(32px,3.6vw,56px);font-weight:800;color:var(--navy);letter-spacing:-.025em;line-height:1.06;margin-top:10px;text-wrap:balance}
-.sec .intro{font-size:clamp(18px,1.4vw,21px);font-weight:700;color:var(--gray);line-height:1.5;margin-top:12px;max-width:46em;text-wrap:pretty}
-.tarjetas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:clamp(16px,2vw,28px);margin-top:clamp(18px,3vh,30px)}
-.tarjeta{position:relative;border:0;text-align:left;border-radius:36px;padding:26px;min-height:250px;display:flex;flex-direction:column;overflow:hidden;color:#fff;transition:transform .45s cubic-bezier(.2,.7,.2,1),box-shadow .45s}
-.tarjeta:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(42,40,112,.25)}
-.tarjeta.t1{background:radial-gradient(circle at 80% 90%,#5D5AC4 0%,#3C3A8E 45%,#1F1D58 100%)}
-.tarjeta.t2{background:radial-gradient(circle at 80% 90%,#FFE08C 0%,#FFD25E 40%,#F2B731 100%);color:var(--navy)}
-.tarjeta.t3{background:#fff;color:var(--navy);box-shadow:inset 0 0 0 2px var(--line)}
-.tarjeta small{font-size:15px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
-.tarjeta b{display:block;font-size:clamp(26px,2.2vw,34px);font-weight:800;line-height:1.08;margin-top:8px}
-.tarjeta p{font-size:18px;font-weight:700;line-height:1.45;margin-top:10px;max-width:20em}
-.tarjeta .ir{margin-top:auto;padding-top:16px;display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:18px}
-/* listas limpias: renglones con línea, sin cajas */
-.renglones{margin-top:clamp(16px,3vh,26px);border-top:2px solid var(--line)}
-.renglon{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 24px;align-items:baseline;padding:16px 4px;border-bottom:2px solid var(--line)}
-.renglon b{font-size:clamp(19px,1.5vw,22px);font-weight:800;color:var(--navy);line-height:1.3}
-.renglon span{font-size:clamp(18px,1.4vw,21px);font-weight:800;color:var(--azul);text-align:right}
-.renglon p{grid-column:1/-1;font-size:17px;font-weight:700;color:var(--gray);line-height:1.45}
-.dos{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px)}
-.aviso{font-size:17px;font-weight:700;color:var(--gray);line-height:1.5;margin-top:14px}
-.sellos{display:flex;flex-wrap:wrap;align-items:center;gap:20px 36px;margin-top:22px}
-.sellos img{height:72px;width:auto}
-.sellos .dq{height:96px}
-.mision{font-size:clamp(21px,1.9vw,28px);font-weight:700;color:var(--navy);line-height:1.5;margin-top:16px;max-width:52em;text-wrap:pretty}
-/* contacto */
-.contacto{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(20px,4vw,64px);margin-top:clamp(18px,3vh,30px)}
-.contacto .dir{font-size:clamp(20px,1.6vw,24px);font-weight:800;color:var(--navy);line-height:1.4}
-.contacto .tels{font-size:19px;font-weight:700;color:var(--gray);line-height:1.8;margin-top:12px}
-.contacto .tels a{font-weight:800;color:var(--navy);text-decoration:none;overflow-wrap:anywhere}
-.renglon p a{overflow-wrap:anywhere}
-/* pie */
-footer{background:var(--navy);color:#fff;padding:32px clamp(16px,4vw,64px) 110px}
-footer .in{max-width:1400px;margin:0 auto;display:flex;flex-wrap:wrap;gap:18px 36px;align-items:center;justify-content:space-between;font-size:17px;line-height:1.5}
-footer .logo{height:56px;width:auto}
-footer .redes{display:flex;gap:10px}
-footer .redes a{width:46px;height:46px;border-radius:50%;background:rgba(255,255,255,.14);display:grid;place-items:center;transition:background .3s}
-footer .redes a:hover{background:rgba(255,255,255,.26)}
-footer .moon{display:flex;align-items:center;gap:10px;white-space:nowrap;font-size:15px;opacity:.9}
-footer .moon img{height:22px}
-/* asistente flotante */
-.burbuja{position:fixed;right:clamp(14px,2.4vw,32px);bottom:clamp(14px,2.4vw,32px);z-index:40;display:flex;align-items:center;gap:12px}
-.burbuja .dice{background:#fff;color:var(--navy);font-size:17px;font-weight:800;padding:12px 18px;border-radius:22px 22px 6px 22px;box-shadow:0 12px 30px rgba(42,40,112,.25);white-space:nowrap;opacity:0;transform:translateX(12px) scale(.96);transform-origin:right center;pointer-events:none;transition:opacity .4s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
-.burbuja.habla .dice,.burbuja:hover .dice{opacity:1;transform:none}
-.burbuja button{width:78px;height:78px;border-radius:50%;border:4px solid #fff;background:var(--azul);padding:0;box-shadow:0 14px 34px rgba(42,40,112,.35);animation:flota 3.2s ease-in-out infinite;flex:none}
-.burbuja button img{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#fff}
-@keyframes flota{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
-.burbuja{transition:opacity .45s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
-.burbuja.oculta{opacity:0;pointer-events:none;transform:translateY(16px)}
-/* ventanas */
-.velo{position:fixed;inset:0;z-index:50;background:rgba(20,20,51,.55);backdrop-filter:blur(4px);display:grid;place-items:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .35s ease}
+button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none}
+.serif{font-family:"Crimson",Georgia,serif;font-style:italic;font-weight:600;letter-spacing:-.01em}
+.envoltura{width:100%;max-width:var(--max);margin:0 auto;padding:0 var(--lado)}
+.ojo{font-size:15px;font-weight:800;letter-spacing:.24em;text-transform:uppercase;color:var(--azul)}
+.titulo{font-size:clamp(36px,5.6vw,84px);font-weight:800;line-height:1.02;letter-spacing:-.035em;text-wrap:balance}
+.sub{font-size:clamp(18px,1.5vw,22px);font-weight:600;line-height:1.5;color:var(--texto);max-width:36em;text-wrap:pretty}
+/* palabras que se encienden (gris → tinta) */
+.pal{color:var(--suave);transition:color .5s var(--curva)}
+.pal.on{color:inherit}
+
+/* botones */
+.boton{display:inline-flex;align-items:center;justify-content:center;gap:10px;height:56px;padding:0 26px;border-radius:999px;font-size:17px;font-weight:700;text-decoration:none;white-space:nowrap;transition:transform .35s var(--rebote),background .3s,box-shadow .3s}
+.boton:hover{transform:translateY(-2px)}
+.boton:active{transform:scale(.97)}
+.boton.prim{background:var(--azul);color:#fff;box-shadow:0 12px 28px rgba(31,60,144,.28)}
+.boton.prim:hover{background:var(--azul2)}
+.boton.sec{background:#fff;color:var(--tinta);box-shadow:inset 0 0 0 2px var(--linea)}
+.boton.blanco{background:#fff;color:var(--azul)}
+.boton svg{flex:none}
+
+/* barra de arriba */
+.barra{position:fixed;inset:0 0 auto 0;z-index:40;height:72px;display:flex;align-items:center;transition:transform .5s var(--curva),background .4s,box-shadow .4s}
+.barra.fondo{background:rgba(244,245,249,.86);backdrop-filter:saturate(1.4) blur(14px);-webkit-backdrop-filter:saturate(1.4) blur(14px);box-shadow:0 1px 0 var(--linea)}
+.barra.fuera{transform:translateY(-100%)}
+.barra .envoltura{display:flex;align-items:center;justify-content:space-between;gap:20px}
+.barra .logo img{height:38px;width:auto}
+.barra nav{display:flex;gap:4px}
+.barra nav a{text-decoration:none;font-size:16px;font-weight:700;padding:10px 16px;border-radius:999px;transition:background .3s}
+.barra nav a:hover{background:rgba(31,60,144,.08)}
+.barra .boton{height:46px;padding:0 20px;font-size:16px}
+.menuBtn{display:none;width:46px;height:46px;border-radius:50%;background:var(--azul);color:#fff;place-items:center}
+.menuBtn i{display:block;width:18px;height:2.5px;border-radius:2px;background:#fff;position:relative;transition:transform .4s var(--curva),background .3s}
+.menuBtn i::before,.menuBtn i::after{content:"";position:absolute;left:0;width:18px;height:2.5px;border-radius:2px;background:#fff;transition:transform .4s var(--curva)}
+.menuBtn i::before{transform:translateY(-6px)}.menuBtn i::after{transform:translateY(6px)}
+.abierto .menuBtn i{background:transparent}
+.abierto .menuBtn i::before{transform:rotate(45deg)}.abierto .menuBtn i::after{transform:rotate(-45deg)}
+.hoja{position:fixed;inset:0;z-index:39;background:var(--azul);color:#fff;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:90px var(--lado) 40px;clip-path:circle(0 at calc(100% - 42px) 36px);transition:clip-path .7s var(--curva);visibility:hidden}
+.abierto .hoja{clip-path:circle(150% at calc(100% - 42px) 36px);visibility:visible}
+.hoja a{font-size:clamp(34px,9vw,52px);font-weight:800;letter-spacing:-.03em;text-decoration:none;padding:6px 0;opacity:0;transform:translateY(16px);transition:opacity .4s,transform .5s var(--curva)}
+.abierto .hoja a{opacity:1;transform:none}
+.abierto .hoja a:nth-child(2){transition-delay:.06s}.abierto .hoja a:nth-child(3){transition-delay:.12s}.abierto .hoja a:nth-child(4){transition-delay:.18s}.abierto .hoja a:nth-child(5){transition-delay:.24s}
+.hoja .boton{margin-top:20px;align-self:flex-start}
+
+/* PORTADA: frase grande + abanico de carreras */
+.portada{position:relative;padding:clamp(108px,15vh,150px) 0 clamp(40px,7vh,80px);text-align:center;overflow:hidden}
+.portada .ojo{margin-bottom:18px}
+.portada h1{font-size:clamp(44px,6.4vw,104px);font-weight:800;line-height:.98;letter-spacing:-.045em}
+.portada h1 .serif{color:var(--azul);font-size:1.08em}
+.portada h1 .pal{display:inline-block;transition:color .6s var(--curva)}
+.portada .sub{margin:22px auto 0;text-align:center}
+.abanico{position:relative;height:clamp(250px,30vw,430px);margin:clamp(28px,5vh,56px) auto 0;max-width:1100px}
+.carta{position:absolute;left:50%;top:50%;width:clamp(120px,15vw,210px);aspect-ratio:3/4;margin:calc(clamp(120px,15vw,210px) * -.667) 0 0 calc(clamp(120px,15vw,210px) * -.5);border-radius:clamp(16px,1.8vw,24px);overflow:hidden;background:#dfe3ee;box-shadow:0 18px 40px rgba(14,20,48,.18);transform:translate(0,0) rotate(0);transition:transform 1.2s var(--curva);will-change:transform}
+.carta img{width:100%;height:100%;object-fit:cover}
+.abanico.listo .carta{transform:translate(var(--x),calc(var(--y) - var(--p,0) * var(--sube))) rotate(var(--r))}
+.etq{position:absolute;z-index:20;padding:11px 18px;border-radius:999px;font-size:16px;font-weight:800;white-space:nowrap;box-shadow:0 10px 24px rgba(14,20,48,.16);opacity:0;transform:scale(.6);transition:opacity .5s,transform .7s var(--rebote)}
+.abanico.listo .etq{opacity:1;transform:none}
+.etq.a{background:var(--azul);color:#fff;left:8%;top:6%;transition-delay:.9s}
+.etq.b{background:var(--cian);color:var(--tinta);right:6%;top:2%;transition-delay:1.05s}
+.etq.c{background:var(--tinta);color:#fff;right:12%;bottom:0;transition-delay:1.2s}
+.etq.d{background:#fff;color:var(--tinta);left:14%;bottom:4%;transition-delay:1.35s}
+.flota{animation:flota 5s ease-in-out infinite}
+@keyframes flota{0%,100%{translate:0 0}50%{translate:0 -8px}}
+.portada .acciones{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:clamp(26px,4vh,44px)}
+
+/* FOTO QUE CRECE */
+.lugar{padding:clamp(40px,8vh,90px) 0 0}
+.lugar .cab{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:18px 40px;margin-bottom:clamp(22px,3vh,36px)}
+.marco{position:relative;border-radius:var(--radio);overflow:hidden;aspect-ratio:16/8;transform:scale(calc(.9 + var(--g,0) * .1));transform-origin:center top;will-change:transform;background:#cfd6e6}
+.marco video,.marco>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.marco .chip{position:absolute;padding:12px 18px;border-radius:999px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);font-size:16px;font-weight:800;color:var(--tinta)}
+.marco .chip.uno{left:clamp(14px,3vw,32px);bottom:clamp(14px,3vw,32px)}
+.marco .chip.dos{right:clamp(14px,3vw,32px);top:clamp(14px,3vw,32px);background:var(--cian)}
+.confianza{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:24px 40px;padding:clamp(28px,5vh,48px) 0}
+.confianza p{font-size:clamp(20px,1.8vw,26px);font-weight:800;letter-spacing:-.02em;max-width:15em}
+.confianza p .pal{transition-duration:.4s}
+.sellos{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(22px,4vw,56px)}
+.sellos img{height:clamp(46px,5vw,64px);width:auto;filter:grayscale(1) contrast(1.1);opacity:.75;transition:filter .4s,opacity .4s}
+.sellos img:hover{filter:none;opacity:1}
+.sellos .dq{height:clamp(60px,6.4vw,82px)}
+
+/* FRASE CON FOTOS ADENTRO */
+.frase{padding:clamp(60px,12vh,140px) 0;text-align:center}
+.frase p{font-size:clamp(30px,4.4vw,66px);font-weight:800;line-height:1.16;letter-spacing:-.035em;max-width:18em;margin:0 auto;text-wrap:balance}
+.mini{display:inline-block;vertical-align:middle;width:1.5em;height:1em;border-radius:.3em;overflow:hidden;margin:0 .08em;transform:rotate(var(--r,-4deg)) scale(.4);opacity:0;transition:transform .7s var(--rebote),opacity .4s}
+.mini.on{transform:rotate(var(--r,-4deg));opacity:1}
+.mini img{width:100%;height:100%;object-fit:cover}
+
+/* OFERTA */
+.oferta{padding:clamp(40px,8vh,90px) 0}
+.oferta .cab{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:20px 40px}
+.pestanas{display:inline-flex;gap:4px;padding:5px;border-radius:999px;background:#fff;box-shadow:inset 0 0 0 2px var(--linea);position:relative;max-width:100%}
+.pestanas button{position:relative;z-index:1;height:48px;padding:0 20px;border-radius:999px;font-size:16px;font-weight:800;white-space:nowrap;transition:color .35s}
+.pestanas button[aria-selected=true]{color:#fff}
+.pestanas .luz{position:absolute;z-index:0;top:5px;height:48px;border-radius:999px;background:var(--azul);transition:left .5s var(--curva),top .5s var(--curva),width .5s var(--curva)}
+.nota{margin-top:20px;font-size:17px;font-weight:600;color:var(--texto);min-height:1.5em}
+.rejilla{position:relative;margin-top:clamp(22px,3.5vh,36px)}
+.grupo{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:clamp(14px,1.6vw,22px)}
+.grupo[hidden]{display:none}
+.prog{position:relative;aspect-ratio:3/4;border-radius:clamp(18px,2vw,26px);overflow:hidden;text-align:left;color:#fff;background:var(--c,var(--azul));transform:translateY(26px) rotate(var(--rr,2deg));opacity:0;transition:transform .8s var(--curva),opacity .5s,box-shadow .4s;transition-delay:calc(var(--i,0) * 45ms)}
+.grupo.ve .prog{transform:none;opacity:1}
+.prog:hover{box-shadow:0 22px 44px rgba(14,20,48,.25)}
+.prog img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .8s var(--curva)}
+.prog:hover img{transform:scale(1.05)}
+.prog::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,20,48,0) 38%,rgba(14,20,48,.78) 100%)}
+.prog.sinfoto::after{background:none}
+.prog .txt{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:18px}
+.prog small{display:block;font-size:15px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;opacity:.9}
+.prog b{display:block;font-size:clamp(19px,1.5vw,22px);font-weight:800;line-height:1.15;margin-top:6px;letter-spacing:-.01em}
+.prog .ver{display:inline-flex;align-items:center;gap:6px;margin-top:10px;font-size:15px;font-weight:700;opacity:.92}
+.prog.sinfoto .marca{position:absolute;left:12%;top:12%;width:76%;opacity:.16}
+.prog.sinfoto .txt{top:0;display:flex;flex-direction:column;justify-content:flex-end}
+.prog.claro{color:var(--tinta)}
+.desliza{display:none;margin-top:14px;font-size:16px;font-weight:700;color:var(--texto)}
+
+/* BECAS */
+.becas{padding:clamp(20px,5vh,60px) 0}
+.bloque{position:relative;overflow:hidden;border-radius:var(--radio);background:var(--azul);color:#fff;padding:clamp(36px,7vw,90px) clamp(22px,5vw,72px)}
+.bloque .ojo{color:var(--cian)}
+.bloque .titulo{margin-top:14px;max-width:12em}
+.numeros{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,3vw,40px);margin-top:clamp(30px,5vh,56px)}
+.num{border-top:2px solid rgba(255,255,255,.22);padding-top:18px}
+.num b{display:block;font-size:clamp(64px,9vw,148px);font-weight:800;line-height:.9;letter-spacing:-.05em;font-variant-numeric:tabular-nums}
+.num b span{font-size:.5em;letter-spacing:0;margin-left:.04em;color:var(--cian)}
+.num p{margin-top:12px;font-size:clamp(17px,1.4vw,20px);font-weight:700;line-height:1.4}
+.num p em{font-style:normal;opacity:.75;display:block;font-weight:600}
+.bloque .aviso{margin-top:clamp(26px,4vh,40px);font-size:17px;font-weight:600;opacity:.85}
+
+/* CINTAS QUE SE CRUZAN */
+.cintas{position:relative;height:clamp(170px,22vw,260px);overflow:hidden;margin:clamp(10px,3vh,30px) 0}
+.cinta{position:absolute;left:-5%;width:110%;top:50%;padding:clamp(14px,1.6vw,20px) 0;white-space:nowrap;overflow:hidden;font-size:clamp(20px,2.4vw,34px);font-weight:800;letter-spacing:-.02em}
+.cinta.c1{background:var(--cian);color:var(--tinta);transform:translateY(-50%) rotate(-3.5deg)}
+.cinta.c2{background:var(--tinta);color:#fff;transform:translateY(-50%) rotate(3deg)}
+.cinta .pista{display:inline-flex;animation:corre 38s linear infinite}
+.cinta.c2 .pista{animation-direction:reverse;animation-duration:44s}
+.cinta span{padding:0 .7em}
+.cinta i{font-style:normal;color:var(--azul)}
+.cinta.c2 i{color:var(--cian)}
+@keyframes corre{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* COMUNIDAD: caras alrededor */
+.comunidad{position:relative;padding:clamp(30px,6vh,70px) 0;overflow:hidden;text-align:center}
+.fila{display:flex;gap:clamp(10px,1.4vw,18px);width:max-content;animation:corre 60s linear infinite}
+.fila.izq{animation-direction:reverse}
+.fila+.fila{margin-top:clamp(10px,1.4vw,18px)}
+.cara{width:clamp(64px,7vw,96px);aspect-ratio:1;border-radius:clamp(14px,1.6vw,22px);overflow:hidden;flex:none;transform:rotate(var(--r,0));background:#dfe3ee}
+.cara img{width:100%;height:100%;object-fit:cover}
+.comunidad .centro{padding:clamp(34px,6vh,64px) var(--lado)}
+.comunidad .titulo{max-width:11em;margin:0 auto}
+.comunidad .sub{margin:16px auto 0}
+
+/* ADMISIONES */
+.admision{padding:clamp(50px,9vh,110px) 0}
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,22px);margin-top:clamp(26px,4vh,44px)}
+.paso{position:relative;border-radius:var(--radio);background:#fff;padding:clamp(22px,2.6vw,34px);min-height:250px;display:flex;flex-direction:column;box-shadow:inset 0 0 0 2px var(--linea);opacity:0;transform:translateY(24px);transition:opacity .5s,transform .8s var(--curva);transition-delay:calc(var(--i,0) * 90ms)}
+.paso.ve{opacity:1;transform:none}
+.paso .n{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--azul);color:#fff;font-size:22px;font-weight:800}
+.paso:nth-child(2) .n{background:var(--cian);color:var(--tinta)}
+.paso:nth-child(3) .n{background:var(--tinta)}
+.paso h3{margin-top:18px;font-size:clamp(24px,2.2vw,32px);font-weight:800;letter-spacing:-.025em}
+.paso p{margin-top:8px;font-size:17px;font-weight:600;line-height:1.5;color:var(--texto)}
+.paso .boton{margin-top:auto;align-self:flex-start;height:50px;font-size:16px}
+.paso p+.boton{margin-top:22px}
+.linea{margin-top:clamp(30px,5vh,56px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,1.6vw,22px);position:relative}
+.linea::before{content:"";position:absolute;left:0;right:0;top:27px;height:2px;background:var(--linea)}
+.mes{position:relative}
+.mes b{display:inline-flex;align-items:center;height:54px;padding:0 22px;border-radius:999px;background:var(--fondo);box-shadow:inset 0 0 0 2px var(--azul);font-size:20px;font-weight:800;color:var(--azul);position:relative}
+.mes p{margin-top:12px;font-size:17px;font-weight:700;line-height:1.45}
+
+/* PIE */
+.pie{background:var(--azulOsc);color:#fff;border-radius:var(--radio) var(--radio) 0 0;padding:clamp(50px,9vh,100px) 0 120px;margin-top:clamp(20px,4vh,50px)}
+.pie .grande{font-size:clamp(48px,8vw,120px);font-weight:800;letter-spacing:-.045em;line-height:.95}
+.pie .grande .serif{color:var(--cian)}
+.pie .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(30px,5vw,80px);margin-top:clamp(34px,6vh,60px)}
+.pie .dir{font-size:clamp(19px,1.6vw,23px);font-weight:700;line-height:1.5}
+.pie .dat{margin-top:16px;font-size:17px;font-weight:600;line-height:1.9;opacity:.92}
+.pie .dat a{font-weight:800;text-decoration:none;border-bottom:2px solid rgba(0,214,225,.5)}
+.pie .acc{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.tramite{display:grid;grid-template-columns:minmax(0,1fr);gap:0}
+.tramite div{padding:16px 0;border-top:1px solid rgba(255,255,255,.16)}
+.tramite div:last-child{border-bottom:1px solid rgba(255,255,255,.16)}
+.tramite b{display:block;font-size:18px;font-weight:800}
+.tramite span{display:block;margin-top:4px;font-size:16px;font-weight:600;opacity:.85;line-height:1.5;overflow-wrap:anywhere}
+.tramite a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.4)}
+.abajo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:20px 30px;margin-top:clamp(40px,7vh,70px)}
+.abajo .logo{height:54px;width:auto}
+.redes{display:flex;gap:10px;flex-wrap:wrap}
+.redes a{display:inline-flex;align-items:center;gap:8px;height:46px;padding:0 16px;border-radius:999px;background:rgba(255,255,255,.1);text-decoration:none;font-size:15px;font-weight:700;transition:background .3s}
+.redes a:hover{background:rgba(255,255,255,.2)}
+.moon{display:flex;align-items:center;gap:10px;font-size:15px;opacity:.8}
+.moon img{height:22px}
+
+/* FICHA (crece desde la tarjeta) */
+.velo{position:fixed;inset:0;z-index:60;background:rgba(14,20,48,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);opacity:0;pointer-events:none;transition:opacity .45s}
 .velo.on{opacity:1;pointer-events:auto}
-.caja{position:relative;width:min(100%,860px);max-height:calc(100svh - 32px);overflow:auto;overscroll-behavior:contain;background:#fff;border-radius:34px;padding:clamp(22px,4vw,40px);transform:translateY(20px) scale(.98);transition:transform .45s cubic-bezier(.2,.8,.2,1);scrollbar-width:thin;scrollbar-color:rgba(60,58,142,.45) transparent}
-.caja::-webkit-scrollbar{width:10px}
-.caja::-webkit-scrollbar-thumb{background:rgba(60,58,142,.4);border-radius:10px;border:3px solid #fff}
-.velo.on .caja{transform:none}
-.cerrar{position:absolute;right:16px;top:16px;width:46px;height:46px;border-radius:50%;border:0;background:var(--bg);color:var(--navy);display:grid;place-items:center;z-index:2}
-.caja h3{font-size:clamp(26px,3vw,34px);font-weight:800;color:var(--navy);line-height:1.1;padding-right:56px;text-wrap:balance}
-.caja .sub{font-size:17px;color:var(--gray);margin-top:8px;line-height:1.45;padding-right:20px}
-.caja .renglones{columns:2;column-gap:36px;border-top:0}
-.caja .renglon{break-inside:avoid;border-bottom:2px solid var(--line);grid-template-columns:minmax(0,1fr)}
-.caja .renglon span{text-align:left;font-size:16px;color:var(--gray);font-weight:700}
-.caja .renglon b{font-size:19px}
-.caja .una{columns:1}
-.fila{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
-.pill.azul{background:var(--azul);color:#fff;padding:14px 24px;font-size:17px}
-.pill.linea{background:#fff;color:var(--navy);padding:12px 22px;font-size:17px;box-shadow:inset 0 0 0 2px var(--line)}
-/* chat del asistente */
-.chat{position:fixed;right:clamp(14px,2.4vw,32px);bottom:clamp(14px,2.4vw,32px);z-index:60;width:min(420px,calc(100vw - 28px));height:min(680px,calc(100svh - 28px));border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(20,20,51,.4);opacity:0;transform:translateY(24px) scale(.97);transform-origin:bottom right;pointer-events:none;transition:opacity .35s ease,transform .45s cubic-bezier(.2,.8,.2,1)}
+.ficha{position:fixed;z-index:61;left:50%;top:50%;width:min(940px,calc(100vw - 32px));max-height:calc(100svh - 48px);transform:translate(-50%,-50%);background:#fff;border-radius:var(--radio);overflow:hidden;display:flex;flex-direction:column;visibility:hidden}
+.ficha.on{visibility:visible}
+.ficha .tapa{position:relative;flex:none;height:clamp(150px,24vh,230px);background:var(--c,var(--azul));color:#fff}
+.ficha .tapa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ficha .tapa::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,20,48,.05),rgba(14,20,48,.75))}
+.ficha .tapa.sin::after{background:none}
+.ficha .tapa .txt{position:absolute;z-index:1;left:0;right:0;bottom:0;padding:clamp(18px,3vw,32px)}
+.ficha .tapa small{font-size:15px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+.ficha .tapa h3{font-size:clamp(26px,3.4vw,42px);font-weight:800;letter-spacing:-.03em;line-height:1.05;margin-top:6px;padding-right:56px}
+.cerrar{position:absolute;z-index:2;right:14px;top:14px;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.92);color:var(--tinta);display:grid;place-items:center}
+.ficha .cuerpo{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:clamp(18px,3vw,32px);scrollbar-width:thin;scrollbar-color:rgba(31,60,144,.35) transparent;opacity:0;transition:opacity .3s}
+.ficha.lista .cuerpo{opacity:1}
+.ficha .cuerpo::-webkit-scrollbar{width:10px}.ficha .cuerpo::-webkit-scrollbar-thumb{background:rgba(31,60,144,.3);border-radius:10px;border:3px solid #fff}
+.datos{display:flex;flex-wrap:wrap;gap:8px}
+.datos span{padding:9px 14px;border-radius:999px;background:var(--fondo);font-size:15px;font-weight:700}
+.ficha .lista-c{columns:3 220px;column-gap:28px;margin-top:22px}
+.cuat{break-inside:avoid;padding:14px 0;border-top:2px solid var(--linea)}
+.cuat h4{font-size:15px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--azul)}
+.cuat ul{list-style:none;margin-top:8px}
+.cuat li{font-size:16px;font-weight:600;line-height:1.45;padding:3px 0;color:var(--texto)}
+.ficha .rasgos{list-style:none;margin-top:20px}
+.ficha .rasgos li{font-size:17px;font-weight:600;line-height:1.5;padding:12px 0;border-top:2px solid var(--linea)}
+.ficha .pendiente{margin-top:20px;font-size:17px;font-weight:600;line-height:1.5;color:var(--texto)}
+.ficha .pie-f{flex:none;display:flex;flex-wrap:wrap;gap:10px;padding:14px clamp(18px,3vw,32px) 18px;border-top:2px solid var(--linea);opacity:0;transition:opacity .3s}
+.ficha.lista .pie-f{opacity:1}
+.ficha .pie-f .boton{height:50px;font-size:16px}
+
+/* asistente flotante (sin cambios de fondo) */
+.burbuja{position:fixed;right:clamp(14px,2.4vw,28px);bottom:clamp(14px,2.4vw,28px);z-index:45;display:flex;align-items:center;gap:12px;transition:opacity .45s,transform .45s var(--curva)}
+.burbuja .dice{background:#fff;color:var(--tinta);font-size:16px;font-weight:800;padding:12px 18px;border-radius:22px 22px 6px 22px;box-shadow:0 12px 30px rgba(14,20,48,.2);white-space:nowrap;opacity:0;transform:translateX(10px);transition:opacity .4s,transform .5s var(--curva);pointer-events:none}
+.burbuja.habla .dice,.burbuja:hover .dice{opacity:1;transform:none}
+.burbuja button{width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:var(--azul);box-shadow:0 14px 30px rgba(14,20,48,.3);overflow:hidden}
+.burbuja button img{width:100%;height:100%;object-fit:cover;background:#fff}
+.burbuja.oculta{opacity:0;pointer-events:none;transform:translateY(14px)}
+.chat{position:fixed;right:clamp(14px,2.4vw,28px);bottom:clamp(14px,2.4vw,28px);z-index:70;width:min(420px,calc(100vw - 28px));height:min(680px,calc(100svh - 28px));border-radius:30px;overflow:hidden;background:#fff;box-shadow:0 30px 80px rgba(14,20,48,.4);opacity:0;transform:translateY(24px) scale(.97);transform-origin:bottom right;pointer-events:none;transition:opacity .35s,transform .45s var(--curva)}
 .chat.on{opacity:1;transform:none;pointer-events:auto}
-.chat iframe{width:100%;height:100%;border:0;display:block}
-.chat .cerrar{background:rgba(255,255,255,.18);color:#fff;top:14px;right:14px;width:40px;height:40px}
-@media (max-width:980px){
-  .top{left:12px;right:12px;transform:none;max-width:none;justify-content:space-between;border-radius:30px;flex-wrap:wrap;transition:transform .5s cubic-bezier(.2,.8,.2,1),border-radius .4s,box-shadow .5s}
-  .top.escondida{transform:translateY(calc(-100% - 24px))}
-  .marca b{white-space:normal;font-size:15px;line-height:1.15}
-  .menu{display:none;max-width:none;opacity:1;width:100%;flex-direction:column;align-items:stretch;gap:4px;padding:8px 4px 6px}
-  .top.panel .menu{display:flex;animation:baja .4s cubic-bezier(.2,.8,.2,1)}
-  .menu a{display:block;font-size:19px;padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.08)}
-  .menu .pill.blanco{justify-content:center;padding:12px;font-size:18px;margin-top:4px}
-  .abrir{display:grid;order:2}
-  .marca{order:1}
-  .menu{order:3}
-  .abrir .equis,.top.panel .abrir .ham{display:none}
-  .top.panel .abrir .equis{display:block}
-  .texto,.dos,.contacto{grid-template-columns:minmax(0,1fr)}
-  .tarjeta{min-height:0}
-  .caja .renglones{columns:1}
+.chat iframe{width:100%;height:100%;border:0}
+.chat .cerrar{background:rgba(255,255,255,.2);color:#fff;width:40px;height:40px}
+
+/* REVELADO al entrar */
+.rev{opacity:0;transform:translateY(22px);transition:opacity .6s,transform .9s var(--curva)}
+.rev.ve{opacity:1;transform:none}
+
+@media (max-width:900px){
+  .barra nav,.barra .acc-d{display:none}
+  .menuBtn{display:grid}
+  .barra{height:64px}
+  .barra .logo img{height:32px}
+  .pasos,.linea{grid-template-columns:minmax(0,1fr)}
+  .linea::before{left:27px;right:auto;top:0;bottom:0;width:2px;height:auto}
+  .mes{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+  .mes p{margin:0}
+  .pie .cols{grid-template-columns:minmax(0,1fr)}
+  .paso{min-height:0}
 }
-@media (max-width:560px){
+@media (max-width:700px){
+  /* oferta: una fila que se desliza con el dedo */
+  .grupo{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(var(--lado) * -1);padding:4px var(--lado) 8px;gap:12px}
+  .grupo::-webkit-scrollbar{display:none}
+  .prog{flex:none;width:68vw;max-width:300px;scroll-snap-align:start}
+  .desliza{display:block}
+  .numeros{grid-template-columns:minmax(0,1fr);gap:22px}
+  .marco{aspect-ratio:4/5}
+  .marco .chip{font-size:15px;padding:10px 14px}
   .burbuja .dice{display:none}
+  .burbuja button{width:62px;height:62px}
   .chat{right:0;bottom:0;width:100vw;height:100svh;border-radius:0}
-  .renglon{grid-template-columns:minmax(0,1fr)}
-  .renglon span{text-align:left}
-  .sellos img{height:56px}.sellos .dq{height:80px}
-  footer .logo{height:46px}
+  .ficha{left:0;top:auto;bottom:0;width:100vw;max-height:92svh;transform:none;border-radius:var(--radio) var(--radio) 0 0}
+  .pestanas{display:grid;grid-template-columns:1fr 1fr;width:100%;border-radius:28px}
+  .pestanas button{padding:0 10px;white-space:normal;line-height:1.15;font-size:15px}
+  .nota{min-height:3em}
+  .etq.d{display:none}
+  .ficha .pie-f{gap:8px}
+  .ficha .pie-f .boton{flex:1 1 auto;height:48px;padding:0 16px;font-size:15px}
+  .etq{font-size:15px;padding:9px 14px}
+  .etq.a{left:2%;top:0}.etq.b{right:2%;top:-4%}.etq.c{right:4%;bottom:-2%}.etq.d{left:4%;bottom:0}
 }
-@media (max-width:440px){
-  .marca b{font-size:14px}
-  footer .moon{white-space:normal}
+@media (max-width:420px){
+  .etq.b{display:none}
+  .portada h1{font-size:clamp(40px,11.4vw,56px)}
+  .boton{height:54px;padding:0 22px}
 }
-@media (prefers-reduced-motion:reduce){.burbuja button{animation:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+  .fila,.cinta .pista{animation:none!important}
+}
 </style>
 </head>
 <body>
-<header class="top" id="top">
-  <a class="marca" href="#inicio"><img src="/universidad-naciones/img/un-logo.png" alt=""><b>Universidad de las Naciones</b></a>
-  <nav class="menu">
-    <a href="#oferta">Oferta</a>
-    <a href="#becas">Becas</a>
-    <a href="#admisiones">Admisiones</a>
-    <a href="#contacto">Contacto</a>
-    <button class="pill blanco" type="button" data-asis><i><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i><span>Háblale a <span class="asis">Uni</span></span></button>
-  </nav>
-  <button class="abrir" type="button" id="abrirIsla" aria-label="Abrir el menú"><svg class="ham" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 8h14M5 16h14"/></svg><svg class="equis" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+
+<header class="barra" id="barra">
+  <div class="envoltura">
+    <a class="logo" href="#inicio" aria-label="Universidad de las Naciones, inicio"><img src="/universidad-naciones/sitio/img/logo-un-azul.webp" alt="Universidad de las Naciones" width="900" height="274"></a>
+    <nav aria-label="Secciones">
+      <a href="#oferta">Oferta</a><a href="#becas">Becas</a><a href="#admisiones">Admisiones</a><a href="#contacto">Contacto</a>
+    </nav>
+    <a class="boton prim acc-d" href="https://wa.me/522291146364?text=Hola%2C%20quiero%20agendar%20una%20visita%20a%20la%20Universidad%20de%20las%20Naciones" target="_blank" rel="noopener">Agenda tu visita</a>
+    <button class="menuBtn" id="menuBtn" aria-label="Abrir el menú" aria-expanded="false"><i></i></button>
+  </div>
 </header>
-
-<section class="hero" id="inicio">
-  <div class="in">
-    <div class="marco">
-      <img class="foto" src="/universidad-naciones/sitio/img/campus.jpg" alt="Fachada de la Universidad de las Naciones">
-      <video autoplay muted loop playsinline poster="/universidad-naciones/sitio/img/campus.jpg"><source src="/universidad-naciones/sitio/img/campus.mp4" type="video/mp4"></video>
-    </div>
-    <div class="texto">
-      <h1>Ciudadanos <em class="c">del mundo</em></h1>
-      <div>
-        <p class="lead">Secundaria y bachillerato en El Colegio de las Naciones. Licenciaturas, maestrías y doctorado en la Universidad de las Naciones, en Veracruz.</p>
-        <p class="datos"><span>16 licenciaturas</span> <i>·</i> <span>Sin examen de admisión</span> <i>·</i> <span>Inscripciones todo el año</span></p>
-        <div class="acciones">
-          <a class="pill sol" href="https://wa.me/522291146364?text=Hola%2C%20quiero%20agendar%20una%20visita%20a%20la%20Universidad%20de%20las%20Naciones" target="_blank" rel="noopener">Agenda tu visita</a>
-          <button class="pill vidrio" type="button" data-asis><i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></i>Háblale a <span class="asis">Uni</span></button>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<div class="entrada" id="entrada" aria-hidden="true">
-  <div>
-    <div class="escudo"><img src="/universidad-naciones/img/un-logo.png" alt=""></div>
-    <div class="lema"><span class="w1">Ciudadanos</span><br><span class="w2">del</span> <span class="w3"><em class="c">mundo</em></span></div>
-    <div class="nombre">Universidad de las Naciones</div>
-  </div>
+<div class="hoja" id="hoja">
+  <a href="#oferta">Oferta</a><a href="#becas">Becas</a><a href="#admisiones">Admisiones</a><a href="#contacto">Contacto</a>
+  <a class="boton blanco" href="https://wa.me/522291146364?text=Hola%2C%20quiero%20agendar%20una%20visita%20a%20la%20Universidad%20de%20las%20Naciones" target="_blank" rel="noopener">Agenda tu visita</a>
 </div>
 
-<section class="sec" id="oferta">
-  <div class="in">
-    <div class="eyebrow">Oferta académica</div>
-    <h2>De la secundaria <em class="c">al doctorado</em></h2>
-    <div class="tarjetas">
-      <button class="tarjeta t2" type="button" data-abre="colegio"><small>El Colegio de las Naciones</small><b>Secundaria y bachillerato</b><p>Inglés y francés incluidos; en bachillerato, también chino.</p><span class="ir">Ver detalles →</span></button>
-      <button class="tarjeta t1" type="button" data-abre="licenciaturas"><small>Licenciaturas</small><b>16 carreras</b><p>Escolarizada, sabatina y en línea, según la carrera.</p><span class="ir">Ver las 16 →</span></button>
-      <button class="tarjeta t3" type="button" data-abre="posgrados"><small>Posgrados</small><b>10 maestrías y 1 doctorado</b><p>Derecho, negocios, educación, marketing y más.</p><span class="ir">Ver posgrados →</span></button>
-      <button class="tarjeta t3" type="button" data-abre="tecnica"><small>Carrera técnica y diplomados</small><b>Estilismo, repostería y maquillaje</b><p>Programas cortos con inicios según convocatoria.</p><span class="ir">Ver programas →</span></button>
+<main>
+<section class="portada" id="inicio">
+  <div class="envoltura">
+    <div class="ojo">Universidad de las Naciones · Veracruz</div>
+    <h1 id="lema"><span class="pal">Piensa</span> <span class="pal">en</span> <span class="pal serif">grande,</span><br><span class="pal">piensa</span> <span class="pal">UNINACIONES.</span></h1>
+    <p class="sub">De la secundaria al doctorado, con más de 25 años formando profesionistas en Veracruz.</p>
+  </div>
+  <div class="abanico" id="abanico" aria-hidden="true">
+    <span class="etq a flota">16 licenciaturas</span>
+    <span class="etq b flota" style="animation-delay:-1.5s">Sin examen de admisión</span>
+    <span class="etq c flota" style="animation-delay:-3s">Becas hasta 50%</span>
+    <span class="etq d flota" style="animation-delay:-2.2s">Inscripciones todo el año</span>
+  </div>
+  <div class="envoltura">
+    <div class="acciones">
+      <a class="boton prim" href="#oferta">Conoce la oferta</a>
+      <a class="boton sec" href="https://wa.me/522291146364?text=Hola%2C%20quiero%20informes" target="_blank" rel="noopener"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.6-4-4.7-4.2-.1-.2-1.1-1.5-1.1-2.9 0-1.4.7-2 1-2.3.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.4 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg>Pide informes</a>
     </div>
   </div>
 </section>
 
-<section class="sec blanca" id="becas">
-  <div class="in dos">
-    <div>
-      <div class="eyebrow">Becas</div>
-      <h2>Becas en <em class="c">todos los niveles</em></h2>
-      <div class="renglones">
-        <div class="renglon"><b>Licenciaturas</b><span>50% en colegiaturas</span></div>
-        <div class="renglon"><b>Secundaria y bachillerato</b><span>Hasta 40% en colegiaturas</span></div>
-        <div class="renglon"><b>Maestrías</b><span>50% en inscripción y colegiaturas</span></div>
-        <div class="renglon"><b>Doctorado</b><span>25% en inscripción y colegiaturas</span></div>
-      </div>
-      <p class="aviso">Admisiones te confirma las promociones vigentes y las condiciones de tu caso.</p>
+<section class="lugar" id="lugar" data-g>
+  <div class="envoltura">
+    <div class="cab rev">
+      <h2 class="titulo">Tu lugar <span class="serif" style="color:var(--azul)">en Veracruz</span></h2>
+      <p class="sub">Av. 16 de Septiembre 1498, colonia Flores Magón. Ven a conocer tu escuela antes de decidir.</p>
     </div>
-    <div>
-      <div class="eyebrow">Idiomas y certificaciones</div>
-      <h2>Idiomas <em class="c">sin costo</em></h2>
-      <div class="renglones">
-        <div class="renglon"><b>Secundaria</b><span>Inglés y francés</span></div>
-        <div class="renglon"><b>Bachillerato</b><span>Inglés, francés y chino</span></div>
-        <div class="renglon"><b>Talleres</b><span>En bachillerato, gratis una vez por semana</span><p>Ritmos Latinos, Coreano, Repostería, Gastronomía, Defensa Personal y Pintura, entre otros.</p></div>
+    <div class="marco" id="marco">
+      <img src="/universidad-naciones/sitio/img/campus.jpg" alt="Fachada de la Universidad de las Naciones">
+      <video autoplay muted loop playsinline preload="metadata" poster="/universidad-naciones/sitio/img/campus.jpg"><source src="/universidad-naciones/sitio/img/campus.mp4" type="video/mp4"></video>
+      <span class="chip uno">Más de 25 años formando profesionistas</span>
+      <span class="chip dos">Secundaria a doctorado</span>
+    </div>
+    <div class="confianza">
+      <p id="confia"><span class="pal">Estudios</span> <span class="pal">con</span> <span class="pal">validez</span> <span class="pal">oficial</span> <span class="pal">y</span> <span class="pal">certificaciones</span> <span class="pal">internacionales.</span></p>
+      <div class="sellos rev">
+        <img src="/universidad-naciones/sitio/img/rvoe.webp" alt="RVOE: Reconocimiento de Validez Oficial de Estudios" width="260" height="145">
+        <img src="/universidad-naciones/sitio/img/toefl.webp" alt="ETS TOEFL" width="360" height="99">
+        <img class="dq" src="/universidad-naciones/sitio/img/doctrina-qualitas.webp" alt="Doctrina Qualitas" width="220" height="220">
       </div>
-      <div class="sellos"><img src="/universidad-naciones/sitio/img/toefl.webp" alt="ETS TOEFL"><img class="dq" src="/universidad-naciones/sitio/img/doctrina-qualitas.webp" alt="Doctrina Qualitas"></div>
-      <p class="aviso">Certificación de inglés TOEFL y Doctrina Qualitas, certificadora de estudios en la Unión Europea.</p>
     </div>
   </div>
 </section>
 
-<section class="sec" id="admisiones">
-  <div class="in">
-    <div class="eyebrow">Admisiones</div>
-    <h2>Inscríbete <em class="c">cuando quieras</em></h2>
-    <p class="intro">Las inscripciones están abiertas todo el año y no hay examen de admisión. Los cupos son limitados.</p>
-    <div class="dos">
-      <div class="renglones">
-        <div class="renglon"><b>Secundaria y bachillerato</b><span>Inician en agosto</span></div>
-        <div class="renglon"><b>Licenciaturas</b><span>Inician en septiembre</span></div>
-        <div class="renglon"><b>Maestrías y doctorado</b><span>Inician en mayo y septiembre</span></div>
-        <div class="renglon"><b>Diplomados</b><span>Según convocatoria</span></div>
+<section class="frase" id="fraseSec">
+  <div class="envoltura">
+    <p id="frase"></p>
+  </div>
+</section>
+
+<section class="oferta" id="oferta">
+  <div class="envoltura">
+    <div class="cab">
+      <div class="rev">
+        <div class="ojo">Oferta académica</div>
+        <h2 class="titulo" style="margin-top:12px">Elige tu <span class="serif" style="color:var(--azul)">camino</span></h2>
       </div>
-      <div>
-        <p class="aviso" style="margin-top:clamp(16px,3vh,26px)">Admisiones te confirma el día exacto de inicio y los grupos disponibles, y te orienta con tus documentos.</p>
-        <div class="fila">
-          <button class="pill azul" type="button" data-abre="requisitos">Ver requisitos</button>
-          <a class="pill linea" href="https://wa.me/522291146364?text=Hola%2C%20quiero%20informes%20de%20inscripci%C3%B3n" target="_blank" rel="noopener">Escribir a Admisiones</a>
+      <div class="pestanas rev" role="tablist" id="pestanas">
+        <span class="luz" id="luz"></span>
+        <button role="tab" data-g="colegio" aria-selected="false">Colegio</button>
+        <button role="tab" data-g="lic" aria-selected="true">Licenciaturas</button>
+        <button role="tab" data-g="pos" aria-selected="false">Posgrados</button>
+        <button role="tab" data-g="tec" aria-selected="false">Técnicas y diplomados</button>
+      </div>
+    </div>
+    <p class="nota" id="nota"></p>
+    <div class="rejilla" id="rejilla"></div>
+    <p class="desliza" id="desliza"></p>
+  </div>
+</section>
+
+<section class="becas" id="becas">
+  <div class="envoltura">
+    <div class="bloque">
+      <div class="ojo rev">Becas</div>
+      <h2 class="titulo rev">Becas en todos los <span class="serif" style="color:var(--cian)">niveles</span></h2>
+      <div class="numeros" id="numeros">
+        <div class="num rev"><b><i data-n="50">0</i><span>%</span></b><p>Licenciaturas<em>en colegiaturas</em></p></div>
+        <div class="num rev" style="transition-delay:.1s"><b><i data-n="40">0</i><span>%</span></b><p>Secundaria y bachillerato<em>hasta, en colegiaturas</em></p></div>
+        <div class="num rev" style="transition-delay:.2s"><b><i data-n="50">0</i><span>%</span></b><p>Maestrías<em>en inscripción y colegiaturas · doctorado 25%</em></p></div>
+      </div>
+      <p class="aviso rev">Admisiones te confirma las promociones vigentes y la beca que aplica a tu caso.</p>
+    </div>
+  </div>
+</section>
+
+<div class="cintas" aria-hidden="true">
+  <div class="cinta c1"><div class="pista" id="pista1"></div></div>
+  <div class="cinta c2"><div class="pista" id="pista2"></div></div>
+</div>
+
+<section class="comunidad" aria-labelledby="comT">
+  <div class="fila" id="fila1"></div>
+  <div class="fila izq" id="fila2"></div>
+  <div class="centro">
+    <h2 class="titulo rev" id="comT">Encuentra tu lugar <span class="serif" style="color:var(--azul)">entre nosotros</span></h2>
+    <p class="sub rev">Inglés y francés sin costo desde la secundaria, chino en bachillerato y certificación TOEFL. Plataforma Moodle, Sala Mac e impresión 3D.</p>
+  </div>
+  <div class="fila" id="fila3"></div>
+  <div class="fila izq" id="fila4"></div>
+</section>
+
+<section class="admision" id="admisiones">
+  <div class="envoltura">
+    <div class="rev">
+      <div class="ojo">Admisiones</div>
+      <h2 class="titulo" style="margin-top:12px">Inscríbete <span class="serif" style="color:var(--azul)">cuando quieras</span></h2>
+      <p class="sub" style="margin-top:16px">Sin examen de admisión e inscripciones abiertas todo el año. Los cupos son limitados.</p>
+    </div>
+    <div class="pasos" id="pasos">
+      <div class="paso" style="--i:0"><span class="n">1</span><h3>Escríbenos</h3><p>Admisiones te orienta por WhatsApp sobre tu programa, horarios y beca.</p><a class="boton prim" href="https://wa.me/522291146364?text=Hola%2C%20quiero%20informes%20de%20inscripci%C3%B3n" target="_blank" rel="noopener">Escribir a Admisiones</a></div>
+      <div class="paso" style="--i:1"><span class="n">2</span><h3>Visítanos</h3><p>Conoce las instalaciones, los laboratorios de Gastronomía y la Sala Mac.</p><a class="boton sec" href="https://wa.me/522291146364?text=Hola%2C%20quiero%20agendar%20una%20visita" target="_blank" rel="noopener">Agendar visita</a></div>
+      <div class="paso" style="--i:2"><span class="n">3</span><h3>Inscríbete</h3><p>Lleva tus documentos y empieza en el próximo inicio de tu nivel.</p><button class="boton sec" type="button" data-ficha="requisitos">Ver requisitos</button></div>
+    </div>
+    <div class="linea rev">
+      <div class="mes"><b>Mayo</b><p>Maestrías y doctorado</p></div>
+      <div class="mes"><b>Agosto</b><p>Secundaria y bachillerato</p></div>
+      <div class="mes"><b>Septiembre</b><p>Licenciaturas, maestrías y doctorado</p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="pie" id="contacto">
+  <div class="envoltura">
+    <p class="grande rev">Te <span class="serif">esperamos.</span></p>
+    <div class="cols">
+      <div class="rev">
+        <p class="dir">Av. 16 de Septiembre No. 1498, col. Flores Magón, Veracruz, Ver. C.P. 91900</p>
+        <p class="dat">Lunes a viernes de 8:00 a 18:00 · Sábados de 8:00 a 15:00<br>
+          WhatsApp de Admisiones: <a href="https://wa.me/522291146364" target="_blank" rel="noopener">229 114 6364</a><br>
+          Oficina: <a href="tel:+522299323110">229 932 3110</a> · <a href="tel:+522299326707">229 932 6707</a></p>
+        <div class="acc">
+          <a class="boton blanco" href="https://www.google.com/maps/search/?api=1&amp;query=Universidad%20de%20las%20Naciones%2C%20Av.%2016%20de%20Septiembre%201498%2C%20Veracruz" target="_blank" rel="noopener">Cómo llegar</a>
         </div>
       </div>
-    </div>
-  </div>
-</section>
-
-<section class="sec blanca" id="nosotros">
-  <div class="in">
-    <div class="eyebrow">Nuestra misión</div>
-    <p class="mision">Formar profesionistas, mujeres y hombres libres, de pensamiento universal y creativo, humanistas, investigadores, con una sólida cultura y preparación científica y tecnológica, ciudadanos del mundo orgullosos de sus tradiciones; respetuosos del derecho ajeno y amantes de la paz; promotores de la protección del medio ambiente y defensores de los valores universales, emprendedores con claro sentido de la excelencia y con espíritu de justicia, equidad, honestidad y servicio.</p>
-  </div>
-</section>
-
-<section class="sec" id="contacto">
-  <div class="in">
-    <div class="eyebrow">Contacto</div>
-    <h2>Visítanos <em class="c">en Veracruz</em></h2>
-    <div class="contacto">
-      <div>
-        <p class="dir">Av. 16 de Septiembre No. 1498, col. Flores Magón, Veracruz, Ver. C.P. 91900</p>
-        <p class="tels">
-          WhatsApp de Admisiones: <a href="https://wa.me/522291146364" target="_blank" rel="noopener">229 114 6364</a><br>
-          Oficina: <a href="tel:+522299323110">229 932 3110</a> y <a href="tel:+522299326707">229 932 6707</a><br>
-          Correo: <a href="mailto:coordinacion.general@uninaciones.edu.mx">coordinacion.general@uninaciones.edu.mx</a><br>
-          Lunes a viernes de 8:00 a 18:00 y sábados de 8:00 a 15:00
-        </p>
-        <div class="fila"><a class="pill azul" href="https://www.google.com/maps/search/?api=1&amp;query=Universidad%20de%20las%20Naciones%2C%20Av.%2016%20de%20Septiembre%201498%2C%20Veracruz" target="_blank" rel="noopener">Cómo llegar</a></div>
-      </div>
-      <div class="renglones" style="margin-top:0">
-        <div class="renglon"><b>Inscripción, costos, visitas y becas</b><span>Admisiones</span><p>Mtro. Julián Canseco García · <a href="mailto:julian.canseco@uninaciones.edu.mx">julian.canseco@uninaciones.edu.mx</a> · WhatsApp <a href="https://wa.me/522291146364" target="_blank" rel="noopener">229 114 6364</a></p></div>
-        <div class="renglon"><b>Constancias, boletas, certificados y equivalencias</b><span>Control Escolar</span><p>Mtra. Claudia Vargas · <a href="mailto:claudia.vargas@uninaciones.edu.mx">claudia.vargas@uninaciones.edu.mx</a> · WhatsApp <a href="https://wa.me/522293674008" target="_blank" rel="noopener">229 367 4008</a></p></div>
-        <div class="renglon"><b>Pagos, recibos, facturación y saldos</b><span>Finanzas y Caja</span><p>Mtra. Claudia Pulido · WhatsApp <a href="https://wa.me/522294485605" target="_blank" rel="noopener">229 448 5605</a></p></div>
-        <div class="renglon"><b>Horarios, materias y seguimiento académico</b><span>Coordinación Académica</span><p>En la plataforma universitaria o al <a href="tel:+522299323110">229 932 3110</a></p></div>
+      <div class="tramite rev">
+        <div><b>Inscripción, visitas y becas</b><span>Admisiones · Mtro. Julián Canseco García · <a href="mailto:julian.canseco@uninaciones.edu.mx">julian.canseco@uninaciones.edu.mx</a></span></div>
+        <div><b>Constancias, boletas y certificados</b><span>Control Escolar · Mtra. Claudia Vargas · WhatsApp <a href="https://wa.me/522293674008" target="_blank" rel="noopener">229 367 4008</a></span></div>
+        <div><b>Pagos, recibos y facturación</b><span>Finanzas y Caja · Mtra. Claudia Pulido · WhatsApp <a href="https://wa.me/522294485605" target="_blank" rel="noopener">229 448 5605</a></span></div>
+        <div><b>Horarios y seguimiento académico</b><span>Coordinación Académica · <a href="tel:+522299323110">229 932 3110</a></span></div>
       </div>
     </div>
-  </div>
-</section>
-
-<footer>
-  <div class="in">
-    <img class="logo" src="/universidad-naciones/sitio/img/logo-un-blanco.webp" alt="Universidad de las Naciones">
-    <div class="redes">
-      <a href="https://www.facebook.com/Uninaciones/" target="_blank" rel="noopener" aria-label="Facebook de la Universidad de las Naciones"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v8h4v-8h3l.5-4h-3.5V8.8c0-.5.3-.8.5-.8z"/></svg></a>
-      <a href="https://www.instagram.com/uninacionesmx/" target="_blank" rel="noopener" aria-label="Instagram de la Universidad de las Naciones"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg></a>
+    <div class="abajo">
+      <img class="logo" src="/universidad-naciones/sitio/img/logo-un-blanco.webp" alt="Universidad de las Naciones" width="900" height="274">
+      <div class="redes">
+        <a href="https://www.facebook.com/Uninaciones/" target="_blank" rel="noopener">Facebook</a>
+        <a href="https://www.instagram.com/uninacionesmx/" target="_blank" rel="noopener">Instagram</a>
+        <a href="https://www.instagram.com/elcolegiodelasnaciones/" target="_blank" rel="noopener">Instagram del Colegio</a>
+      </div>
+      <div class="moon"><img src="/universidad-naciones/img/moon-blanco.png" alt="MOON Digital"> Versión de prueba · MOON Digital</div>
     </div>
-    <div class="moon"><img src="/universidad-naciones/img/moon-blanco.png" alt="MOON Digital"> Versión de prueba · MOON Digital</div>
   </div>
 </footer>
 
+<div class="velo" id="velo"></div>
+<div class="ficha" id="ficha" role="dialog" aria-modal="true" aria-labelledby="fTit">
+  <div class="tapa" id="fTapa"><div class="txt"><small id="fNivel"></small><h3 id="fTit"></h3></div></div>
+  <button class="cerrar" type="button" id="fCerrar" aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+  <div class="cuerpo" id="fCuerpo"></div>
+  <div class="pie-f" id="fPie"></div>
+</div>
+
 <div class="burbuja" id="burbuja"><span class="dice">Hola, ¿te ayudo?</span><button type="button" data-asis aria-label="Platicar con el asistente"><img src="/universidad-naciones/sitio/img/uni-logo.webp" alt=""></button></div>
-
 <div class="chat" id="chat" aria-hidden="true"><button class="cerrar" type="button" id="cerrarChat" aria-label="Cerrar el asistente"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button></div>
-
-<!-- Ventanas de la oferta (se llenan desde OFERTA en el script) -->
-<div class="velo" id="ventana"><div class="caja" role="dialog" aria-labelledby="vTitulo">
-  <button class="cerrar" type="button" data-cierra aria-label="Cerrar"><svg width="20" height="20" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
-  <div id="vIn"></div>
-</div></div>
 
 <script>
 (function(){
-  var $=function(s){return document.querySelector(s)};
-  // Nombre del asistente: todavía no lo confirma la Universidad. Se cambia solo aquí.
-  var ASIS='Uni';
-  document.querySelectorAll('.asis').forEach(function(e){e.textContent=ASIS});
+'use strict';
+var $=function(s,c){return (c||document).querySelector(s)};
+var $$=function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
+var quieto=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var ASIS='Uni'; // nombre del asistente: se cambia solo aquí cuando lo confirmen
+var WA='https://wa.me/522291146364?text=';
+var IMG='/universidad-naciones/sitio/img/carreras/';
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 
-  // Toda la oferta sale del expediente oficial de la Universidad (27-nov-2026).
-  var WA='https://wa.me/522291146364?text=';
-  var OFERTA={
-    colegio:{t:'Secundaria y bachillerato',s:'En El Colegio de las Naciones. Inician en agosto.',una:true,l:[
-      ['Secundaria','3 años · Inglés y francés sin costo · Talleres después de clases, con costo'],
-      ['Bachillerato','6 semestres (3 años) · Inglés, francés y chino sin costo · Talleres gratis una vez por semana']]},
-    licenciaturas:{t:'16 licenciaturas',s:'Sistema cuatrimestral: 3 años y 4 meses (10 cuatrimestres). Gastronomía: 2 años y 8 meses (8 cuatrimestres). Escolarizada (lunes a jueves), sabatina y en línea, según la carrera.',l:[
-      ['Administración de Empresas','RVOE SEV ES/042/2002'],['Administración en Ciencias Aduaneras','RVOE SEV ES/023/2014'],['Administración Pública','RVOE SEV ES/041/2002'],
-      ['Ciencias Políticas y Administración Pública','RVOE SEV ES/025/2002 y ES/024/2002'],['Comercio Exterior y Aduanas','RVOE SEV ES/006/2022'],['Comunicación y Publicidad','RVOE SEV ES/020/2014'],
-      ['Contaduría Pública','RVOE SEV ES/040/2002'],['Derecho','RVOE SEV ES/039/2002'],['Diseño de la Información','RVOE SEV ES/029/2014'],
-      ['Diseño y Mercadotecnia de la Moda','RVOE SEV ES/028/2014'],['Educación','RVOE SEV ES/027/2014'],['Finanzas','RVOE SEV ES/037/2002'],
-      ['Gastronomía (nueva)','RVOE SEV ES/213/204 · Escolarizada y sabatina'],['Ingeniería Industrial','RVOE SEV ES/026/2014'],['Mercadotecnia','RVOE SEV ES/036/2002'],
-      ['Relaciones Internacionales','RVOE SEV ES/038/2002']]},
-    posgrados:{t:'10 maestrías y 1 doctorado',s:'Maestrías: 1 año y 8 meses (5 cuatrimestres). Doctorado: 2 años y 4 meses (1 cuatrimestre y 4 semestres). Inician en mayo y septiembre.',l:[
-      ['Doctorado en Ciencias Jurídicas, Administrativas y de la Educación','RVOE SEV ES/139/2003'],
-      ['Maestría en Ciencias de la Administración','RVOE SEV ES/140/2003'],['Maestría en Ciencias de la Educación y la Comunicación','RVOE SEV ES/142/2003'],
-      ['Maestría en Ciencias Jurídicas y Sociales','RVOE SEV ES/141/2003'],['Maestría en Derecho Fiscal y Tributario','RVOE SEV ES/001/2025'],
-      ['Maestría en Derecho Penal y Juicio Oral','RVOE SEV ES/022/2014'],['Maestría en Ingeniería de Negocios','RVOE SEV ES/023/2014'],
-      ['Maestría en Marketing de Servicios','RVOE SEV ES/025/2014'],['Maestría en Mercadotecnia Digital y Relaciones Públicas','RVOE SEV ES/003/2025'],
-      ['Maestría en Nuevas Tecnologías para la Educación','RVOE SEV ES/024/2014'],['Maestría en Sistemas de Calidad y Gestión de Recursos Humanos','RVOE SEV ES/002/2025']]},
-    tecnica:{t:'Carrera técnica y diplomados',s:'Los diplomados inician según convocatoria.',una:true,l:[
-      ['Estilismo Profesional y Diseño de Imagen','Carrera técnica · 1 año y 8 meses (5 cuatrimestres)'],
-      ['Chef Repostero','Diplomado · 7 meses'],['Maquillaje','Diplomado']]},
-    requisitos:{t:'Requisitos de inscripción',s:'Admisiones te orienta sobre originales, copias y documentos en trámite.',una:true,l:[
-      ['Secundaria','Acta de nacimiento, CURP, certificado de primaria, boletas si ingresas a mitad de la secundaria, identificación de madre, padre o tutor, carta de buena conducta, seis fotografías tamaño infantil y solicitud de inscripción.'],
-      ['Bachillerato','Acta de nacimiento, CURP, certificado de secundaria o documento de estudios en trámite, historial académico si vienes de otra escuela, identificación de madre, padre o tutor cuando corresponda y solicitud de inscripción.'],
-      ['Licenciatura','Acta de nacimiento, CURP, certificado de bachillerato y solicitud de inscripción. Para equivalencias: historial académico y programas de las materias.'],
-      ['Maestría','Acta de nacimiento, CURP, certificado de licenciatura, según el programa, y solicitud de inscripción.'],
-      ['Doctorado','Acta de nacimiento, CURP, certificado de maestría, documentos de grado y solicitud de inscripción.'],
-      ['Diplomados','Acta de nacimiento, CURP y solicitud de inscripción.']]}
-  };
-  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+/* ---------- DATOS (expediente oficial 27-nov + planes de estudio del Drive) ---------- */
+var C={lic:'#1f3c90',pos:'#0aa9b3',doc:'#64676d',colegio:'#0e7a45',tec:'#13265e'};
+var MOD_LIC='Escolarizada (lunes a jueves), sabatina y en línea, según la carrera';
+var MOD_POS='100% en línea (Moodle), asesoría virtual cada semana y 2 sesiones sabatinas opcionales al mes';
+var T=['Inglés I','Inglés II','Inglés III','Inglés IV','Inglés V'];
+function L(id,nombre,rvoe,img,m){return {id:id,g:'lic',nivel:'Licenciatura',nombre:nombre,rvoe:rvoe,img:img,dur:'3 años 4 meses · 10 cuatrimestres',mod:MOD_LIC,m:m}}
+function M(id,nombre,rvoe,img,m,nueva){return {id:id,g:'pos',nivel:'Maestría'+(nueva?' · nueva':''),nombre:nombre,rvoe:rvoe,img:img,dur:'1 año 8 meses · 5 cuatrimestres',mod:MOD_POS,m:m,c:C.pos}}
+var P=[
+ {id:'secundaria',g:'colegio',nivel:'El Colegio de las Naciones',nombre:'Secundaria',dur:'3 años',c:C.colegio,inicio:'Agosto',
+  rasgos:['Inglés y francés sin costo adicional','Talleres extracurriculares después de clases (con costo)','Beca de hasta 40% en colegiaturas','Sin examen de admisión · cupo limitado']},
+ {id:'bachillerato',g:'colegio',nivel:'El Colegio de las Naciones',nombre:'Bachillerato',dur:'6 semestres · 3 años',c:C.colegio,inicio:'Agosto',
+  rasgos:['Sistema mixto incorporado a la SEV, con todas las áreas propedéuticas','Horario de 8:00 a 14:00 y asesorías permanentes','Inglés, francés y chino sin costo adicional','Talleres gratuitos una vez por semana','Beca de hasta 40% en colegiaturas']},
 
-  // entrada: escudo + lema, una vez por visita (un clic la salta)
-  var ent=$('#entrada');
-  function sale(){if(ent.classList.contains('fuera'))return;ent.classList.add('fuera');document.documentElement.style.overflow='';setTimeout(function(){ent.style.display='none'},1100)}
-  if(/[?&]sin-entrada/.test(location.search)){ent.style.display='none'}else{document.documentElement.style.overflow='hidden';setTimeout(sale,3200);ent.addEventListener('click',sale)}
+ L('administracion-empresas','Administración de Empresas','RVOE SEV ES/042/2002','administracion-empresas',[
+  ['Introducción a la administración','Metodología de la investigación','Innovación y desarrollo de modelos de negocios','Taller de redacción profesional',T[0]],
+  ['Contabilidad I','Introducción a la economía','Probabilidad y estadística','Desarrollo de liderazgo',T[1]],
+  ['Microeconomía','Matemáticas financieras','Contabilidad II','Pensamiento crítico',T[2]],
+  ['Productividad y control de calidad','Educación ambiental','Contabilidad de costos','Estrategias para generar riqueza',T[3]],
+  ['Proceso administrativo','Desarrollo de las bellas artes','Administración funcional','Estadística para la toma de decisiones en mercadotecnia',T[4]],
+  ['Análisis de la información financiera','Administración financiera','Comportamiento organizacional y desarrollo del talento humano','Creación de empresas','Tecnología de la información para los negocios'],
+  ['Derecho del trabajo y seguro social','Macroeconomía','Consultoría administrativa','Plan de negocios','Diseño y estructuras organizacionales'],
+  ['Mercadotecnia estratégica','Comercio internacional','Alta dirección','Obligaciones fiscales','Estrategias generales y de administración'],
+  ['Financiamiento e inversión','Análisis y administración de la cadena de valor','Mercados financieros','Mercadotecnia empresarial','Proyecto de vida'],
+  ['Seminario de inversión','Proyectos de inversión','Simulación de negocios','Ética profesional','Desarrollo e imagen profesional']]),
+ L('comercio-exterior','Comercio Exterior y Aduanas','RVOE SEV ES/006/2022','comercio-exterior',[
+  ['Introducción al comercio exterior','Técnicas de investigación','Transporte internacional','Derecho aduanero',T[0]],
+  ['Desarrollo de liderazgo','Desarrollo de las bellas artes','Taller de ortografía','Comercio internacional',T[1]],
+  ['Mercadotecnia internacional','Estrategias para generar riqueza','Envases y embalajes','Operación aduanera',T[2]],
+  ['Probabilidad y estadística','Ética profesional','Taller de redacción','Derecho mercantil',T[3]],
+  ['Modelos estadísticos para la toma de decisiones','Consultoría administrativa','Microeconomía','Economía internacional y desarrollo económico',T[4]],
+  ['Técnicas de negociación','Derecho internacional','Macroeconomía','Pensamiento crítico','Sistema arancelario aduanal'],
+  ['Logística y tráfico','Modalidades internacionales de pago','Tratados de libre comercio','Ventas internacionales','Comercio electrónico'],
+  ['Política exterior de México','Ley de comercio exterior','Contratos internacionales','Planeación estratégica','Legislación aduanera'],
+  ['Políticas económicas internacionales','Comercio exterior de México','Normas y sistemas de calidad internacional','Trámites y documentación para la importación y exportación','Administración de empresas de comercio exterior'],
+  ['Logística internacional','Seminario de investigación','Ética en los negocios','Educación ambiental','Desarrollo e imagen profesional']]),
+ L('comunicacion','Comunicación y Publicidad','RVOE SEV ES/020/2014','comunicacion',[
+  ['Teorías de la comunicación','Metodología de la investigación','Fundamentos del diseño','Taller de redacción profesional',T[0]],
+  ['Teoría y manejo del color','Semiología','Taller de fotografía digital','Desarrollo de liderazgo',T[1]],
+  ['Taller de creatividad','Diseño publicitario','Mercadotecnia y comunicación publicitaria','Pensamiento crítico',T[2]],
+  ['Introducción a la publicidad','Educación ambiental','Relaciones públicas','Estrategias para generar riqueza',T[3]],
+  ['Publicidad multimedia','Desarrollo de las bellas artes','Diseño de sistemas de identidad institucional','Estadística para la toma de decisiones en mercadotecnia',T[4]],
+  ['Manejo de medios','Comunicación publicitaria y responsabilidad social','Gestión de la comunicación en entornos digitales','Creación de empresas','Periodismo en la era digital'],
+  ['Comunicación política y mercadotecnia electoral','Producción de radio','Gestión de marcas','Plan de negocios','Presupuesto y costos de publicidad'],
+  ['Comunicación organizacional','Innovación publicitaria y medios alternativos','Investigación de mercados y comportamiento del consumidor','Obligaciones fiscales','Producción de televisión'],
+  ['Opinión pública, medios y democracia','Marco legal de la comunicación y la publicidad en México','Guionismo y narrativas audiovisuales','Mercadotecnia empresarial','Proyecto de vida'],
+  ['Seminario de investigación','Publicidad y mercadotecnia 4.0','Diseño y desarrollo de campañas publicitarias','Ética profesional','Desarrollo e imagen profesional']]),
+ L('contaduria','Contaduría Pública','RVOE SEV ES/040/2002','contaduria',[
+  ['Introducción a la contabilidad','Metodología de la investigación','Innovación y desarrollo de modelos de negocios','Taller de redacción profesional',T[0]],
+  ['Contabilidad I','Introducción a la economía','Probabilidad y estadística','Desarrollo de liderazgo',T[1]],
+  ['Microeconomía','Matemáticas financieras','Contabilidad II','Pensamiento crítico',T[2]],
+  ['Productividad y control de calidad','Educación ambiental','Contabilidad de costos','Estrategias para generar riqueza',T[3]],
+  ['Proceso administrativo','Desarrollo de las bellas artes','Contabilidad fiscal','Estadística para la toma de decisiones en mercadotecnia',T[4]],
+  ['Análisis de la información financiera','Administración financiera','Comportamiento organizacional y desarrollo del talento humano','Creación de empresas','Tecnología de la información para los negocios'],
+  ['Derecho del trabajo y seguridad social','Macroeconomía','Taller de costos','Plan de negocios','Auditoría'],
+  ['Auditoría II','Comercio internacional','Alta dirección','Obligaciones fiscales','Derecho mercantil'],
+  ['Auditoría III','Taller fiscal','Impuestos','Mercadotecnia empresarial','Proyecto de vida'],
+  ['Seminario de investigación','Reexpresión de estados financieros','Impuestos II','Ética profesional','Desarrollo e imagen profesional']]),
+ L('derecho','Derecho','RVOE SEV ES/039/2002','derecho',[
+  ['Derecho romano','Metodología de la investigación','Introducción al estudio del derecho','Taller de redacción profesional',T[0]],
+  ['Teoría política y constitucional','Derecho civil I','Derecho constitucional','Desarrollo de liderazgo',T[1]],
+  ['Teoría general del proceso','Derecho penal I','Derecho procesal constitucional','Pensamiento crítico',T[2]],
+  ['Derecho civil II','Educación ambiental','Derecho penal II','Estrategias para generar riqueza',T[3]],
+  ['Derecho procesal penal','Desarrollo de las bellas artes','Derecho civil III','Estadística para la toma de decisiones en mercadotecnia',T[4]],
+  ['Derecho administrativo','Derecho del trabajo','Derecho mercantil','Creación de empresas','Derecho penal III'],
+  ['Derecho procesal administrativo','Derecho de la seguridad social','Derecho internacional público','Plan de negocios','Derecho procesal civil'],
+  ['Derecho financiero','Derecho internacional privado','Derecho electoral','Obligaciones fiscales','Derecho notarial y registral'],
+  ['Derecho informático y electrónico','Derecho procesal mercantil','Sociedades mercantiles','Mercadotecnia empresarial','Proyecto de vida'],
+  ['Seminario de investigación','Criminología y criminalística','Concursos mercantiles','Ética profesional','Desarrollo e imagen profesional']]),
+ L('moda','Diseño y Mercadotecnia de la Moda','RVOE SEV ES/028/2014','moda',[
+  ['Historia del vestido','Metodología de la investigación','Fundamentos del diseño','Taller de redacción profesional',T[0]],
+  ['Teoría y manejo del color','Dibujo e ilustración de figurín','Patrones y acabados básicos','Desarrollo de liderazgo',T[1]],
+  ['Taller de creatividad','Diseño y confección de ropa infantil','Transformación de patrones y ensambles','Pensamiento crítico',T[2]],
+  ['Textiles','Educación ambiental','Diseño y confección de ropa casual y deportiva','Estrategias para generar riqueza',T[3]],
+  ['Mercadotecnia de la moda','Desarrollo de las bellas artes','Diseño y confección de trajes de baño y lencería','Estadística para la toma de decisiones en mercadotecnia',T[4]],
+  ['Moda contemporánea','Graduación de patrones','Diseño y confección de ropa de etiqueta','Creación de empresas','Nuevas tecnologías aplicadas al diseño de modas'],
+  ['Producción industrial de la moda','Diseño y elaboración de accesorios y complementos','Gestión de marcas','Plan de negocios','Taller de alta costura'],
+  ['Indumentaria y moda contemporánea de México','Diseño de moda alternativa y sustentable','Taller de sastrería y diseño de moda masculina','Obligaciones fiscales','Análisis de tendencias'],
+  ['Desarrollo de colección I','Escaparatismo','Promoción y eventos de moda','Mercadotecnia empresarial','Proyecto de vida'],
+  ['Seminario de investigación','Portafolio profesional','Desarrollo de colección II','Ética profesional','Desarrollo e imagen profesional']]),
+ L('educacion','Educación','RVOE SEV ES/027/2014','educacion',[
+  ['Historia de la educación','Metodología de la investigación','Teorías del aprendizaje','Taller de redacción profesional',T[0]],
+  ['Sociología de la educación','Didáctica general','Antropología de la educación','Desarrollo de liderazgo',T[1]],
+  ['Bases filosóficas de la educación','Psicología educativa','Planeación didáctica','Pensamiento crítico',T[2]],
+  ['Matemáticas básicas','Educación ambiental','Desarrollo de la creatividad','Estrategias para generar riqueza',T[3]],
+  ['Pedagogías contemporáneas','Desarrollo de las bellas artes','Planeación y evaluación institucional','Estadística para la toma de decisiones en mercadotecnia',T[4]],
+  ['Diseño y desarrollo curricular','Uso didáctico de la tecnología','Estilos de aprendizaje','Creación de empresas','Aprendizaje en la infancia'],
+  ['Psicopedagogía','Evaluación curricular','Bases de la neurodidáctica','Plan de negocios','Aprendizaje en la adolescencia'],
+  ['Educación inclusiva','Epistemología de la educación','Problemas sociales, económicos y políticos de México','Obligaciones fiscales','Aprendizaje en la edad adulta'],
+  ['Economía de la educación','Coeducación','Gestión de instituciones educativas','Mercadotecnia empresarial','Proyecto de vida'],
+  ['Seminario de investigación','Administración educativa','Evaluación de proyectos educativos','Ética profesional','Desarrollo e imagen profesional']]),
+ L('finanzas','Finanzas','RVOE SEV ES/037/2002','finanzas',[
+  ['Introducción a las finanzas','Metodología de la investigación','Contabilidad','Taller de redacción profesional',T[0]],
+  ['Contabilidad financiera','Introducción a la economía','Probabilidad y estadística','Desarrollo de liderazgo',T[1]],
+  ['Microeconomía','Matemáticas financieras','Legislación fiscal','Pensamiento crítico',T[2]],
+  ['Matemáticas para economía','Educación ambiental','Contabilidad de costos','Estrategias para generar riqueza',T[3]],
+  ['Proceso administrativo','Desarrollo de las bellas artes','Contabilidad fiscal','Estadística para la toma de decisiones en mercadotecnia',T[4]],
+  ['Análisis de la información financiera','Administración financiera','Comportamiento organizacional y desarrollo del talento humano','Creación de empresas','Tecnología de la información para los negocios'],
+  ['Derecho del trabajo y seguridad social','Macroeconomía','Taller de costos','Plan de negocios','Auditoría'],
+  ['Auditoría II','Comercio exterior','Alta dirección','Obligaciones fiscales','Finanzas internacionales'],
+  ['Auditoría III','Taller fiscal','Impuestos I','Mercadotecnia empresarial','Proyecto de vida'],
+  ['Seminario de investigación','Análisis integral de riesgos','Impuestos II','Ética profesional','Desarrollo e imagen profesional']]),
+ (function(o){o.dur='2 años 8 meses · 8 cuatrimestres';o.mod='Escolarizada y sabatina';o.nivel='Licenciatura · nueva';return o})(L('gastronomia','Gastronomía','RVOE SEV ES/213/204','gastronomia',null)),
+ L('ingenieria-industrial','Ingeniería Industrial','RVOE SEV ES/026/2014','ingenieria-industrial',[
+  ['Introducción a la administración','Metodología de la investigación','Introducción a la ingeniería industrial','Taller de redacción profesional',T[0]],
+  ['Contabilidad y contabilidad de costos','Álgebra lineal','Probabilidad y estadística','Desarrollo de liderazgo',T[1]],
+  ['Cálculo vectorial','Matemáticas financieras','Química general','Pensamiento crítico',T[2]],
+  ['Física','Educación ambiental','Método numérico','Estrategias para generar riqueza',T[3]],
+  ['Ergonomía y estudio del trabajo','Desarrollo de las bellas artes','Programación lineal','Estadística para la toma de decisiones en mercadotecnia',T[4]],
+  ['Dibujo asistido por computadora','Cálculo diferencial','Programación matemática','Creación de empresas','Modelos de decisión'],
+  ['Derecho del trabajo y seguridad social','Cálculo integral','Procesos de manufactura','Control de calidad','Plan de negocios'],
+  ['Instalaciones industriales','Recursos humanos','Modelos de optimización','Obligaciones fiscales','Gestión y diseño de la cadena de suministro'],
+  ['Administración de operaciones','Logística y administración de inventarios','Manufactura esbelta','Mercadotecnia empresarial','Proyecto de vida'],
+  ['Seminario de investigación','Innovación tecnológica','Proyecto de inversión','Ética profesional','Desarrollo e imagen profesional']]),
+ L('mercadotecnia','Mercadotecnia','RVOE SEV ES/036/2002','mercadotecnia',[
+  ['Introducción a la mercadotecnia','Metodología de la investigación','Innovación y desarrollo de modelos de negocios','Taller de redacción profesional',T[0]],
+  ['Innovación y desarrollo creativo','Semiología','Probabilidad y estadística','Desarrollo de liderazgo',T[1]],
+  ['Microeconomía','Diseño publicitario','Diseño de gestión de marca','Pensamiento crítico',T[2]],
+  ['Productividad y control de calidad','Educación ambiental','Relaciones públicas','Estrategias para generar riqueza',T[3]],
+  ['Presentación multimedia','Desarrollo de las bellas artes','Análisis de mercado','Estadística para la toma de decisiones en mercadotecnia',T[4]],
+  ['Manejo de medios','Administración financiera','Comportamiento organizacional y desarrollo del talento humano','Creación de empresas','Tecnología de la información para los negocios'],
+  ['Derecho del trabajo y seguridad social','Macroeconomía','Mercadotecnia política','Plan de negocios','Presupuesto y costo de publicidad'],
+  ['Mercadotecnia estratégica','Publicidad en medios alternativos','Alta dirección','Obligaciones fiscales','Evaluación y seguimiento publicitario'],
+  ['Financiamiento e inversión','Análisis y administración de la cadena de valor','Estrategias de imagen y publicidad','Mercadotecnia empresarial','Proyecto de vida'],
+  ['Seminario de investigación','Nuevas tendencias del marketing','Simulación de negocios','Ética profesional','Desarrollo e imagen profesional']]),
+ L('relaciones-internacionales','Relaciones Internacionales','RVOE SEV ES/038/2002','relaciones-internacionales',[
+  ['Introducción a las relaciones internacionales','Metodología de la investigación','Introducción al estudio del derecho','Taller de redacción profesional',T[0]],
+  ['Teoría política y constitucional','Problemas sociales, económicos y políticos de México','Teoría de las relaciones internacionales','Desarrollo de liderazgo',T[1]],
+  ['Sistemas microeconómicos y macroeconómicos','Estrategias de negociación','América Latina, América del Norte y el Caribe','Pensamiento crítico',T[2]],
+  ['Análisis de política exterior','Educación ambiental','Asia y Pacífico','Estrategias para generar riqueza',T[3]],
+  ['Comercio internacional','Desarrollo de las bellas artes','África y Medio Oriente','Estadística para la toma de decisiones en mercadotecnia',T[4]],
+  ['Relaciones públicas y protocolo comercial','Derecho del trabajo','Finanzas internacionales','Creación de empresas','Mercados financieros'],
+  ['Comercio exterior de México','Administración de negocios internacionales','Derecho internacional público','Plan de negocios','Política económica de México'],
+  ['Derecho financiero','Derecho internacional privado','Derecho diplomático y consular','Obligaciones fiscales','Europa contemporánea'],
+  ['Derecho informático y electrónico','Alta dirección','Sociedades mercantiles','Mercadotecnia empresarial','Proyecto de vida'],
+  ['Seminario de investigación','Amenazas a la seguridad nacional','Mercados financieros','Ética profesional','Desarrollo e imagen profesional']]),
+ L('admin-publica','Administración Pública','RVOE SEV ES/041/2002',null,null),
+ L('ciencias-aduaneras','Administración en Ciencias Aduaneras','RVOE SEV ES/023/2014',null,null),
+ L('ciencias-politicas','Ciencias Políticas y Administración Pública','RVOE SEV ES/025/2002 y ES/024/2002',null,null),
+ L('diseno-informacion','Diseño de la Información','RVOE SEV ES/029/2014',null,null),
 
-  // isla: abierta arriba; se cierra al bajar un buen tramo; se abre al subir o al picarla
-  var top=$('#top'),ultimo=scrollY,tramo=0,dir=0,quieta=0,pendiente=false;
-  var cel=matchMedia('(max-width:980px)');
-  function pon(cerrada){var cls=cel.matches?'escondida':'cerrada';top.classList.remove(cel.matches?'cerrada':'escondida');
-    if(cerrada&&top.classList.contains('panel'))return;
-    if(top.classList.contains(cls)===cerrada)return;top.classList.toggle(cls,cerrada);quieta=performance.now()+650;tramo=0}
-  $('#abrirIsla').addEventListener('click',function(e){if(!cel.matches)return;e.stopPropagation();top.classList.toggle('panel')});
-  top.querySelectorAll('.menu a,.menu button').forEach(function(a){a.addEventListener('click',function(){top.classList.remove('panel')})});
-  document.addEventListener('click',function(e){if(cel.matches&&!top.contains(e.target))top.classList.remove('panel')});
-  cel.addEventListener&&cel.addEventListener('change',function(){top.classList.remove('cerrada','escondida','panel')});
-  function isla(){pendiente=false;var y=scrollY,d=y-ultimo;ultimo=y;
-    if(y<80){pon(false);return}
-    var nd=d>0?1:d<0?-1:0;if(nd&&nd!==dir){dir=nd;tramo=0}
-    tramo+=Math.abs(d);
-    if(performance.now()<quieta)return;
-    if(dir>0&&tramo>140)pon(true);
-    else if(dir<0&&tramo>90)pon(false)}
-  addEventListener('scroll',function(){if(!pendiente){pendiente=true;requestAnimationFrame(isla)}},{passive:true});
-  top.addEventListener('click',function(e){if(!cel.matches&&top.classList.contains('cerrada')){e.preventDefault();e.stopPropagation();pon(false)}},true);
-  isla();
+ M('m-administracion','Ciencias de la Administración','RVOE SEV ES/140/2003','m-administracion',[
+  ['Redacción de textos científicos y académicos','Teorías de la administración','Desarrollo de habilidades directivas','Metodología avanzada de la investigación I'],
+  ['Economía gerencial','Mercadotecnia digital','Negocios de excelencia y calidad total','Metodología avanzada de la investigación II'],
+  ['Administración financiera','Administración estratégica','Sistemas de información e innovación empresarial','Metodología y técnicas de investigación de mercados'],
+  ['Administración de recursos humanos','Comercio electrónico','Sustentabilidad corporativa','Formulación y evaluación de proyectos de inversión']]),
+ M('m-educacion','Ciencias de la Educación y la Comunicación','RVOE SEV ES/142/2003','m-educacion',[
+  ['Redacción de textos científicos y académicos','Tecnologías aplicadas a la educación','Estrategias didácticas innovadoras','Metodología avanzada de la investigación I'],
+  ['Teorías contemporáneas del aprendizaje','Teorías de la comunicación','Innovación y creatividad en ambientes de aprendizaje','Metodología avanzada de la investigación II'],
+  ['Diseño y evaluación curricular','Fundamentos de la investigación educativa','Comunicación educativa','Educación socioemocional e inclusiva'],
+  ['Evaluación de instituciones educativas','La comunicación digital en la sociedad del conocimiento','Psicología educativa','Diseño de ambientes digitales de aprendizaje']]),
+ M('m-juridicas','Ciencias Jurídicas y Sociales','RVOE SEV ES/141/2003','m-juridicas',[
+  ['Redacción de textos científicos y académicos','Derechos humanos','Derecho familiar','Metodología avanzada de la investigación I'],
+  ['Derecho de la propiedad intelectual','Sistemas políticos contemporáneos','Derecho contractual nacional e internacional','Metodología avanzada de la investigación II'],
+  ['Fundamentos de la investigación social','Estudios sociales contemporáneos','Derecho mercantil electrónico','Derecho tributario'],
+  ['Sistema especializado en combate a la corrupción','Derecho ambiental','Derecho electoral','Amparo en materia civil y mercantil']]),
+ M('m-penal','Derecho Penal y Juicio Oral','RVOE SEV ES/022/2014','m-penal',[
+  ['Redacción de textos científicos y académicos','Principios y garantías del sistema penal acusatorio','Juicio oral','Metodología avanzada de la investigación I'],
+  ['Teoría del caso y teoría del delito','Argumentación jurídica y técnicas de persuasión','La investigación en el sistema penal acusatorio','Metodología avanzada de la investigación II'],
+  ['Las pruebas en el sistema penal acusatorio','Audiencias del juicio oral I','Audiencias del juicio oral II','Medios alternativos de solución de conflictos'],
+  ['Amparo','Ejecución de penas y medidas de seguridad','Lógica jurídica','Temas de investigación en el sistema penal acusatorio y oral']]),
+ M('m-ingenieria-negocios','Ingeniería de Negocios','RVOE SEV ES/023/2014','m-ingenieria-negocios',[
+  ['Redacción de textos científicos y académicos','Planeación estratégica de las tecnologías de la información','Administración de la producción','Metodología avanzada de la investigación I'],
+  ['Gestión de calidad total','Administración estratégica','Análisis e interpretación de la información financiera','Metodología avanzada de la investigación II'],
+  ['Gestión integral de proyectos','Ingeniería del factor humano','Administración de riesgos','Mercadotecnia digital'],
+  ['Herramientas para la toma de decisiones','Comportamiento humano en las organizaciones','Ingeniería de la productividad','Sustentabilidad corporativa']]),
+ M('m-marketing','Marketing de Servicios','RVOE SEV ES/025/2014','m-marketing',[
+  ['Redacción de textos científicos y académicos','Fundamentos de la mercadotecnia de servicios','Diseño de estrategias de mercadotecnia enfocada en los servicios','Metodología avanzada de la investigación I'],
+  ['Gestión integral de proyectos empresariales de servicio','Sistemas de información e innovación empresarial','Planeación estratégica de la mercadotecnia de servicios','Metodología avanzada de la investigación II'],
+  ['Gestión de recursos humanos en organizaciones de servicios','Mercadotecnia digital','Mercadotecnia 3.0 aplicada a los servicios','Investigación de mercados para las organizaciones de servicios'],
+  ['Gestión de la calidad en empresas de servicios','Comunicación y promoción en mercadotecnia de servicios','Principios de la mercadotecnia socialmente responsable','Sustentabilidad corporativa']]),
+ M('m-nuevas-tecnologias','Nuevas Tecnologías para la Educación','RVOE SEV ES/024/2014','m-nuevas-tecnologias',[
+  ['Redacción de textos científicos y académicos','Corrientes pedagógicas contemporáneas','Tendencias globales de la educación','Metodología avanzada de la investigación I'],
+  ['Fundamentos de la educación en línea virtual','Diseño instruccional en entornos virtuales','Tecnología e integración curricular inclusiva','Metodología avanzada de la investigación II'],
+  ['Plataformas digitales y redes sociales en educación','Gamificación en entornos educativos','Evaluación de instituciones educativas','Integración de aplicaciones para fines didácticos'],
+  ['Administración y gestión de instituciones educativas','Competencias digitales y sociedad del conocimiento','Tecnologías e innovación en educación','Formulación y evaluación de proyectos de inversión']]),
+ M('m-fiscal','Derecho Fiscal y Tributario','RVOE SEV ES/001/2025',null,null,true),
+ M('m-digital','Mercadotecnia Digital y Relaciones Públicas','RVOE SEV ES/003/2025',null,null,true),
+ M('m-calidad','Sistemas de Calidad y Gestión de Recursos Humanos','RVOE SEV ES/002/2025',null,null,true),
+ {id:'doctorado',g:'pos',nivel:'Doctorado',nombre:'Ciencias Jurídicas, Administrativas y de la Educación',rvoe:'RVOE SEV ES/139/2003',img:'doctorado',dur:'2 años 4 meses · 1 cuatrimestre y 4 semestres',mod:MOD_POS,c:C.doc,etiqueta:'semestre',
+  m:[['Seminario de temas del área jurídica','Seminario de temas del área administrativa','Seminario de temas del área educativa'],['Metodología de la investigación científica','Redacción de textos científicos','Seminario de titulación'],['Seminario de titulación II','Estadística aplicada a la investigación'],['Seminario de titulación III','Ética y desarrollo profesional en la investigación']]},
 
-  // ventana de la oferta
-  var velo=$('#ventana');
-  function abre(id){var o=OFERTA[id];if(!o)return;
-    var pide=id==='requisitos'?'Quiero informes de inscripción':'Quiero informes de '+o.t;
-    $('#vIn').innerHTML='<h3 id="vTitulo">'+esc(o.t)+'</h3><p class="sub">'+esc(o.s)+'</p>'+
-      '<div class="renglones'+(o.una?' una':'')+'">'+o.l.map(function(r){return '<div class="renglon"><b>'+esc(r[0])+'</b><span>'+esc(r[1])+'</span></div>'}).join('')+'</div>'+
-      '<div class="fila"><a class="pill azul" href="'+WA+encodeURIComponent('Hola, '+pide.charAt(0).toLowerCase()+pide.slice(1)+'.')+'" target="_blank" rel="noopener">Pedir informes por WhatsApp</a><button class="pill linea" type="button" data-asis>Preguntarle a '+esc(ASIS)+'</button></div>';
-    velo.querySelector('.caja').scrollTop=0;velo.classList.add('on')}
-  function cierra(){velo.classList.remove('on')}
-  document.querySelectorAll('[data-abre]').forEach(function(b){b.addEventListener('click',function(){abre(b.dataset.abre)})});
-  velo.addEventListener('click',function(e){if(e.target===velo||e.target.closest('[data-cierra]'))cierra()});
-  addEventListener('keydown',function(e){if(e.key==='Escape'){cierra();cierraChat()}});
+ {id:'estilismo',g:'tec',nivel:'Carrera técnica',nombre:'Estilismo Profesional y Diseño de Imagen',img:'estilismo',dur:'1 año 8 meses · 5 cuatrimestres',mod:'Escolarizada, sabatina e intensiva',c:C.tec,
+  m:[['Técnica y tricología capilar','Diagnóstico del cabello y protocolo del cliente','Cepillados y estilizados','Alto peinado','Extensiones y postizos'],['Visagismo y diseño de cejas','Manicura y pedicura','Uñas de acrílico y gel','Masajes','Epilación','Cosmetología'],['Tratamientos capilares y keratina','Colorimetría'],['Maquillaje profesional','Face painting','Técnicas de corte','Barbería'],['Permacología','Diseño de imagen','Portafolio profesional','Administración y gestión de salas de belleza']]},
+ {id:'repostero',g:'tec',nivel:'Diplomado',nombre:'Chef Repostero',dur:'7 meses',mod:'Inicios según convocatoria',c:'#8a4b2a',
+  grupos:[['Panadería',['Baguette','Pan de caja','Roles de canela','Pan de pizza','Donas','Mantecadas','Conchas','Rosca de Reyes','Croissant','Pan de campo','Pan brioche','Moño','Focaccia','Pelonas','Panqué de chocolate','Pan de muerto','Pan de chorizo']],['Repostería y pastelería',['Hojaldras','Strudel de manzana','Tarta frangipane','Pay de piña','Galletas de mantequilla','Choux','Brazo gitano','Pastel de fresas con crema','Pastel de moka','Pastel Sacher','Fraisier','Cheesecake','Pastel de coco','Pastel trufa','Volovanes','Mil hojas','Tarta de frutas','Pay de limón','Galletas de chispas','Éclairs','Tronco navideño','Pastel tres leches','Cupcakes','Pastel de zanahoria','Macarons','Fondant','Crepas','Tiramisú']]]},
+ {id:'maquillaje',g:'tec',nivel:'Diplomado',nombre:'Maquillaje',mod:'Inicios según convocatoria',c:'#6b2d6e'}
+];
+var BY={};P.forEach(function(p){BY[p.id]=p;if(!p.c)p.c=C[p.g]||C.lic});
+var GRUPOS={colegio:{nota:'El Colegio de las Naciones · inician en agosto'},lic:{nota:'16 licenciaturas · inician en septiembre'},pos:{nota:'10 maestrías y 1 doctorado · inician en mayo y septiembre'},tec:{nota:'Programas cortos · inicios según convocatoria'}};
+var REQ={id:'requisitos',nombre:'Requisitos de inscripción',nivel:'Admisiones',c:C.lic,req:[
+ ['Secundaria','Acta de nacimiento, CURP, certificado de primaria, boletas si ingresas a mitad de la secundaria, identificación de madre, padre o tutor, carta de buena conducta, seis fotografías tamaño infantil y solicitud de inscripción.'],
+ ['Bachillerato','Acta de nacimiento, CURP, certificado de secundaria o documento de estudios en trámite, historial académico si vienes de otra escuela, identificación de madre, padre o tutor cuando corresponda y solicitud de inscripción.'],
+ ['Licenciatura','Acta de nacimiento, CURP, certificado de bachillerato y solicitud de inscripción. Para equivalencias: historial académico y programas de las materias.'],
+ ['Maestría','Acta de nacimiento, CURP, certificado de licenciatura, según el programa, y solicitud de inscripción.'],
+ ['Doctorado','Acta de nacimiento, CURP, certificado de maestría, documentos de grado y solicitud de inscripción.'],
+ ['Diplomados','Acta de nacimiento, CURP y solicitud de inscripción.']]};
+var FOTOS=P.filter(function(p){return p.img}).map(function(p){return IMG+p.img+'.webp'});
 
-  // asistente: el chat (voz y texto) vive en ../asistente/ y se abre aquí dentro
-  var chat=$('#chat'),burbuja=$('#burbuja'),cargado=false;
-  function abreChat(){
-    cierra();
-    if(!cargado){var f=document.createElement('iframe');f.src='../asistente/?embed=1';f.title=ASIS;f.allow='microphone; autoplay';chat.appendChild(f);cargado=true}
-    chat.classList.add('on');chat.setAttribute('aria-hidden','false');burbuja.classList.add('oculta');
-  }
-  function cierraChat(){chat.classList.remove('on');chat.setAttribute('aria-hidden','true');burbuja.classList.remove('oculta')}
-  document.addEventListener('click',function(e){var b=e.target.closest('[data-asis]');if(b){e.preventDefault();abreChat()}});
-  $('#cerrarChat').addEventListener('click',cierraChat);
-  setTimeout(function(){burbuja.classList.add('habla');setTimeout(function(){burbuja.classList.remove('habla')},6000)},4000);
-  if(location.hash==='#uni')abreChat();
+/* ---------- BARRA: fondo al bajar, se esconde al bajar y regresa al subir ---------- */
+var barra=$('#barra'),ultY=scrollY,acum=0;
+function barraScroll(){var y=scrollY,d=y-ultY;ultY=y;barra.classList.toggle('fondo',y>20);
+  if(document.body.classList.contains('abierto'))return;
+  if(y<120){barra.classList.remove('fuera');acum=0;return}
+  if((d>0&&acum<0)||(d<0&&acum>0))acum=0;acum+=d;
+  if(acum>90)barra.classList.add('fuera');else if(acum<-60)barra.classList.remove('fuera')}
+var menuBtn=$('#menuBtn');
+menuBtn.addEventListener('click',function(){var a=document.body.classList.toggle('abierto');menuBtn.setAttribute('aria-expanded',a);menuBtn.setAttribute('aria-label',a?'Cerrar el menú':'Abrir el menú');barra.classList.add('fondo')});
+$$('#hoja a').forEach(function(a){a.addEventListener('click',function(){document.body.classList.remove('abierto');menuBtn.setAttribute('aria-expanded','false')})});
+
+/* ---------- PORTADA: lema que se enciende y abanico de cartas ---------- */
+$$('#lema .pal').forEach(function(w,i){setTimeout(function(){w.classList.add('on')},quieto?0:250+i*160)});
+var ab=$('#abanico');
+var FAN=['derecho','comunicacion','ingenieria-industrial','educacion','gastronomia','moda','m-penal'];
+function armaFan(){
+  var cel=innerWidth<700,n=cel?5:7,lista=cel?FAN.slice(1,6):FAN;
+  $$('.carta',ab).forEach(function(c){c.remove()});
+  var w=ab.clientWidth,step=Math.min(w/(n+0.6),cel?w/4.4:190);
+  lista.forEach(function(id,i){var k=i-(n-1)/2,c=document.createElement('div');c.className='carta';
+    c.style.setProperty('--x',(k*step)+'px');c.style.setProperty('--y',(Math.abs(k)*Math.abs(k)*(cel?5:9))+'px');
+    c.style.setProperty('--r',(k*(cel?6:5))+'deg');c.style.setProperty('--sube',(30+Math.abs(k)*14)+'px');c.style.zIndex=10-Math.abs(Math.round(k));
+    c.style.transitionDelay=(quieto?0:120+Math.abs(k)*70)+'ms';
+    c.innerHTML='<img src="'+IMG+id+'.webp" alt="" decoding="async">';ab.appendChild(c)});
+}
+armaFan();
+requestAnimationFrame(function(){requestAnimationFrame(function(){ab.classList.add('listo')})});
+var anchoPrev=innerWidth;addEventListener('resize',function(){if(Math.abs(innerWidth-anchoPrev)>40){anchoPrev=innerWidth;armaFan()}});
+
+/* ---------- FRASE con fotos adentro ---------- */
+var FR=['Desde','la','secundaria','hasta','el','doctorado','#educacion','con','idiomas','incluidos,','#comunicacion','becas','en','todos','los','niveles','#derecho','y','validez','oficial.'];
+$('#frase').innerHTML=FR.map(function(w,i){if(w[0]==='#')return '<span class="mini" style="--r:'+(i%2?5:-5)+'deg"><img src="'+IMG+w.slice(1)+'.webp" alt="" decoding="async"></span>';return '<span class="pal">'+w+'</span>'}).join(' ');
+
+/* ---------- CINTAS y CARAS ---------- */
+var CINTA=['Sin examen de admisión','Inscripciones todo el año','Inglés, francés y chino sin costo','Becas hasta 50%','Certificación TOEFL','Plataforma Moodle','Sala Mac e impresión 3D'];
+function cinta(el,lista){var h=lista.map(function(t){return '<span>'+esc(t)+'</span><i>✦</i>'}).join('');el.innerHTML=h+h+h+h}
+cinta($('#pista1'),CINTA);cinta($('#pista2'),CINTA.slice(3).concat(CINTA.slice(0,3)));
+function caras(el,desde){var f=FOTOS.slice(desde).concat(FOTOS.slice(0,desde)),h='';for(var i=0;i<f.length;i++)h+='<span class="cara" style="--r:'+((i%3)-1)*3+'deg"><img src="'+f[i]+'" alt="" loading="lazy" decoding="async"></span>';el.innerHTML=h+h}
+caras($('#fila1'),0);caras($('#fila2'),5);caras($('#fila3'),10);caras($('#fila4'),15);
+
+/* ---------- OFERTA: pestañas y tarjetas ---------- */
+var rej=$('#rejilla'),actual='lic';
+function tarjeta(p,i){var fot=!!p.img;
+  return '<button class="prog'+(fot?'':' sinfoto')+'" type="button" data-ficha="'+p.id+'" style="--c:'+p.c+';--i:'+i+';--rr:'+((i%2?1:-1)*2)+'deg">'+
+   (fot?'<img src="'+IMG+p.img+'.webp" alt="" loading="lazy" decoding="async">':'<img class="marca" src="/universidad-naciones/sitio/img/logo-un-blanco.webp" alt="">')+
+   '<span class="txt"><small>'+esc(p.nivel)+'</small><b>'+esc(p.nombre)+'</b><span class="ver">'+(p.m||p.grupos||p.rasgos?'Ver plan':'Ver detalles')+' →</span></span></button>'}
+['colegio','lic','pos','tec'].forEach(function(g){var d=document.createElement('div');d.className='grupo';d.dataset.g=g;d.hidden=g!==actual;
+  d.innerHTML=P.filter(function(p){return p.g===g}).map(tarjeta).join('');rej.appendChild(d)});
+var nota=$('#nota'),desl=$('#desliza'),luz=$('#luz'),tabs=$$('#pestanas button');
+function mueveLuz(){var b=$('#pestanas button[aria-selected=true]');luz.style.left=b.offsetLeft+'px';luz.style.top=b.offsetTop+'px';luz.style.width=b.offsetWidth+'px';luz.style.height=b.offsetHeight+'px'}
+function altoRejilla(){rej.style.minHeight='';var max=0;$$('.grupo',rej).forEach(function(g){var h=g.hidden;g.hidden=false;max=Math.max(max,g.offsetHeight);g.hidden=h});rej.style.minHeight=max+'px'}
+function muestra(g){actual=g;tabs.forEach(function(b){b.setAttribute('aria-selected',b.dataset.g===g)});mueveLuz();
+  nota.textContent=GRUPOS[g].nota;var n=P.filter(function(p){return p.g===g}).length;desl.textContent='Desliza para ver los '+n+' programas →';
+  $$('.grupo',rej).forEach(function(d){var on=d.dataset.g===g;d.hidden=!on;d.classList.remove('ve');if(on){d.scrollLeft=0;void d.offsetWidth;requestAnimationFrame(function(){d.classList.add('ve')})}})}
+tabs.forEach(function(b){b.addEventListener('click',function(){muestra(b.dataset.g)})});
+muestra('lic');$('.grupo[data-g=lic]').classList.remove('ve');
+addEventListener('resize',function(){mueveLuz();altoRejilla()});
+document.fonts&&document.fonts.ready.then(function(){mueveLuz();altoRejilla()});altoRejilla();
+
+/* ---------- FICHA que crece desde la tarjeta ---------- */
+var velo=$('#velo'),ficha=$('#ficha'),origen=null;
+function contenido(p){var h='',f='';
+  var d=[];if(p.dur)d.push(p.dur);if(p.mod)d.push(p.mod);if(p.rvoe)d.push(p.rvoe);if(p.inicio)d.push('Inicia en '+p.inicio);
+  if(d.length)h+='<div class="datos">'+d.map(function(x){return '<span>'+esc(x)+'</span>'}).join('')+'</div>';
+  if(p.m){var et=p.etiqueta||'cuatrimestre';h+='<div class="lista-c">'+p.m.map(function(c,i){return '<div class="cuat"><h4>'+(i+1)+'.º '+et+'</h4><ul>'+c.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>'}
+  else if(p.grupos){h+='<div class="lista-c">'+p.grupos.map(function(g){return '<div class="cuat"><h4>'+esc(g[0])+'</h4><ul>'+g[1].map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></div>'}).join('')+'</div>'}
+  else if(p.rasgos){h+='<ul class="rasgos">'+p.rasgos.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul>'}
+  else if(p.req){h='<ul class="rasgos">'+p.req.map(function(r){return '<li><b>'+esc(r[0])+'.</b> '+esc(r[1])+'</li>'}).join('')+'</ul><p class="pendiente">Admisiones te orienta sobre originales, copias y documentos en trámite.</p>'}
+  else h+='<p class="pendiente">Admisiones te comparte el plan de estudios completo y los horarios de este programa.</p>';
+  var pide=p.req?'Hola, quiero informes de inscripción.':'Hola, quiero informes de '+(p.nivel.indexOf('Licenciatura')===0?'la Licenciatura en ':p.nivel.indexOf('Maestría')===0?'la Maestría en ':p.nivel==='Doctorado'?'el Doctorado en ':'')+p.nombre+'.';
+  f='<a class="boton prim" href="'+WA+encodeURIComponent(pide)+'" target="_blank" rel="noopener">Pedir informes por WhatsApp</a><button class="boton sec" type="button" data-asis>Preguntarle a '+esc(ASIS)+'</button>';
+  return [h,f]}
+function abreFicha(id,btn){var p=BY[id]||(id==='requisitos'?REQ:null);if(!p)return;origen=btn;
+  var tapa=$('#fTapa');tapa.style.setProperty('--c',p.c);ficha.style.setProperty('--c',p.c);
+  var im=$('img',tapa);if(im)im.remove();tapa.classList.toggle('sin',!p.img);
+  if(p.img){im=document.createElement('img');im.src=IMG+p.img+'.webp';im.alt='';tapa.insertBefore(im,tapa.firstChild)}
+  $('#fNivel').textContent=p.nivel;$('#fTit').textContent=p.nombre;var c=contenido(p);$('#fCuerpo').innerHTML=c[0];$('#fPie').innerHTML=c[1];$('#fCuerpo').scrollTop=0;
+  ficha.classList.remove('lista');ficha.classList.add('on');velo.classList.add('on');document.documentElement.style.overflow='hidden';
+  var cel=innerWidth<=700,fin=cel?'none':'translate(-50%,-50%)';
+  if(!quieto&&btn&&btn.classList.contains('prog')){var a=btn.getBoundingClientRect(),b=ficha.getBoundingClientRect();
+    var sx=a.width/b.width,sy=a.height/b.height,dx=a.left-b.left,dy=a.top-b.top;
+    ficha.style.transition='none';ficha.style.transformOrigin='0 0';
+    ficha.style.transform='translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+') '+(cel?'':'translate(0,0)');
+    if(!cel)ficha.style.transform='translate('+(dx)+'px,'+(dy)+'px) scale('+sx+','+sy+')';
+    ficha.style.left=cel?'0':b.left+'px';ficha.style.top=cel?'auto':b.top+'px';
+    void ficha.offsetWidth;ficha.style.transition='transform .6s var(--curva)';ficha.style.transform='none';
+    setTimeout(function(){ficha.classList.add('lista')},380)}
+  else if(!quieto&&cel){ficha.style.transition='none';ficha.style.transform='translateY(100%)';void ficha.offsetWidth;ficha.style.transition='transform .55s var(--curva)';ficha.style.transform='none';setTimeout(function(){ficha.classList.add('lista')},300)}
+  else{ficha.style.transform=fin;ficha.classList.add('lista')}
+  setTimeout(function(){$('#fCerrar').focus({preventScroll:true})},50)}
+function cierraFicha(){if(!ficha.classList.contains('on'))return;velo.classList.remove('on');ficha.classList.remove('lista');
+  var listo=function(){ficha.classList.remove('on');ficha.style.cssText='';document.documentElement.style.overflow='';if(origen&&origen.focus)origen.focus({preventScroll:true})};
+  if(quieto){listo();return}
+  ficha.style.transition='transform .4s var(--curva),opacity .35s';ficha.style.opacity='0';
+  ficha.style.transform=(innerWidth<=700)?'translateY(40px)':((ficha.style.left?'':'translate(-50%,-50%) ')+'scale(.96)');
+  setTimeout(listo,380)}
+document.addEventListener('click',function(e){var b=e.target.closest('[data-ficha]');if(b){e.preventDefault();abreFicha(b.dataset.ficha,b)}});
+velo.addEventListener('click',cierraFicha);$('#fCerrar').addEventListener('click',cierraFicha);
+addEventListener('keydown',function(e){if(e.key==='Escape'){cierraFicha();cierraChat();document.body.classList.remove('abierto')}});
+
+/* ---------- BECAS: números que cuentan ---------- */
+function cuenta(el){var n=+el.dataset.n;if(quieto){el.textContent=n;return}var t0=null;function f(t){if(!t0)t0=t;var k=Math.min(1,(t-t0)/1100);k=1-Math.pow(1-k,3);el.textContent=Math.round(n*k);if(k<1)requestAnimationFrame(f)}requestAnimationFrame(f)}
+
+/* ---------- REVELADOS al entrar ---------- */
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;var t=e.target;t.classList.add('ve');
+  if(t.id==='numeros')$$('[data-n]',t).forEach(cuenta);
+  if(t.classList.contains('grupo'))t.classList.add('ve');
+  io.unobserve(t)})},{rootMargin:'0px 0px -12% 0px'});
+$$('.rev,.paso,#numeros').forEach(function(el){io.observe(el)});
+io.observe($('.grupo[data-g=lic]'));
+
+/* ---------- MOVIMIENTO ligado al scroll ---------- */
+var marco=$('#marco'),lugar=$('#lugar'),frasePal=$$('#frase .pal'),fraseMini=$$('#frase .mini'),confPal=$$('#confia .pal'),pend=false;
+function progreso(el,ini,fin){var r=el.getBoundingClientRect(),h=innerHeight;return Math.max(0,Math.min(1,(h*ini-r.top)/(h*(ini-fin)+r.height*0)))}
+function enciende(lista,p){var n=Math.round(p*lista.length);for(var i=0;i<lista.length;i++)lista[i].classList.toggle('on',i<n)}
+function cuadro(){pend=false;barraScroll();if(quieto)return;
+  var hp=Math.min(1,scrollY/(innerHeight*.8));ab.style.setProperty('--p',hp.toFixed(3));
+  var r=lugar.getBoundingClientRect(),g=Math.max(0,Math.min(1,(innerHeight-r.top-120)/(innerHeight*.7)));marco.style.setProperty('--g',g.toFixed(3));
+  var fr=$('#fraseSec').getBoundingClientRect(),pf=Math.max(0,Math.min(1,(innerHeight*.85-fr.top)/(fr.height*.75)));
+  enciende(frasePal,pf);for(var i=0;i<fraseMini.length;i++)fraseMini[i].classList.toggle('on',pf>(i+1)/(fraseMini.length+1)-.12);
+  var cr=$('#confia').getBoundingClientRect(),pc=Math.max(0,Math.min(1,(innerHeight*.92-cr.top)/(innerHeight*.35)));enciende(confPal,pc)}
+addEventListener('scroll',function(){if(!pend){pend=true;requestAnimationFrame(cuadro)}},{passive:true});
+if(quieto){frasePal.concat(confPal,fraseMini).forEach(function(x){x.classList.add('on')});marco.style.setProperty('--g',1)}
+cuadro();
+
+/* ---------- ASISTENTE (el chat ya existente; sin cambios) ---------- */
+var chat=$('#chat'),burbuja=$('#burbuja'),cargado=false;
+function abreChat(){cierraFicha();if(!cargado){var f=document.createElement('iframe');f.src='../asistente/?embed=1';f.title=ASIS;f.allow='microphone; autoplay';chat.appendChild(f);cargado=true}
+  chat.classList.add('on');chat.setAttribute('aria-hidden','false');burbuja.classList.add('oculta')}
+function cierraChat(){chat.classList.remove('on');chat.setAttribute('aria-hidden','true');burbuja.classList.remove('oculta')}
+document.addEventListener('click',function(e){if(e.target.closest('[data-asis]')){e.preventDefault();abreChat()}});
+$('#cerrarChat').addEventListener('click',cierraChat);
+setTimeout(function(){burbuja.classList.add('habla');setTimeout(function(){burbuja.classList.remove('habla')},6000)},5000);
 })();
 </script>
 </body>
