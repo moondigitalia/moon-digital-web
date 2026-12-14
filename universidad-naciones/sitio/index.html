@@ -193,31 +193,52 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
 .cinta.c2 i{color:var(--cian)}
 @keyframes corre{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
-/* VIDA: fotos reales que corren con el scroll */
-.vida{padding:clamp(50px,9vh,110px) 0 clamp(30px,5vh,60px);overflow-x:clip}
-.carril{display:flex;gap:clamp(12px,1.4vw,20px);width:max-content;padding:clamp(26px,4vh,44px) var(--lado) 0;transform:translate3d(var(--x,0px),0,0);will-change:transform}
-.foto{margin:0;flex:none;height:clamp(300px,32vw,460px);aspect-ratio:var(--a);border-radius:var(--radio);overflow:hidden;position:relative;background:#dfe3ee;opacity:0;transform:translateY(30px) scale(.97);transition:opacity .6s,transform .9s var(--curva);transition-delay:calc(var(--i,0) * 70ms)}
-.vida.ve .foto{opacity:1;transform:none}
-.foto img{width:100%;height:100%;object-fit:cover;display:block}
-.foto figcaption{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--tinta);font-size:15px;font-weight:700;line-height:1.25}
+/* VIDA: una foto a pantalla completa que se encoge y revela el mosaico */
+.vida{position:relative}
+.vida .pega{position:relative;padding:clamp(50px,9vh,110px) 0 clamp(30px,5vh,60px)}
+.vida .cab{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px}
+.vida .pista{font-size:16px;font-weight:700;color:var(--texto)}
+.mosaico{position:relative;margin-top:clamp(18px,3vh,30px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));grid-template-areas:"a h h b" "c h h d" "e f g d";gap:clamp(10px,1.2vw,16px);height:clamp(440px,56vw,660px)}
+.hueco{grid-area:h}
+.pz{position:relative;overflow:hidden;border:0;padding:0;margin:0;border-radius:clamp(16px,1.6vw,24px);background:#dfe3ee;cursor:pointer;font:inherit;display:block;width:100%;height:100%}
+.pz img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .8s var(--curva)}
+.pz:hover img{transform:scale(1.04)}
+.pz:focus-visible{outline:3px solid var(--cian);outline-offset:3px}
+.pz .et{position:absolute;left:10px;bottom:10px;max-width:calc(100% - 20px);padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--tinta);font-size:15px;font-weight:700;line-height:1.25;text-align:left}
+.pz.chica .et{display:none}
+.pz.heroe{grid-area:h}
+.pz.heroe .sombra{position:absolute;inset:0;background:linear-gradient(180deg,rgba(14,20,48,.55),rgba(14,20,48,.15) 45%,rgba(14,20,48,.35));opacity:0;pointer-events:none}
 @media (max-width:700px){
- .carril{width:auto;transform:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:0 var(--lado)}
- .carril::-webkit-scrollbar{display:none}
- .foto{scroll-snap-align:start;max-width:84vw}}
-@media (max-width:700px){.foto{height:min(300px,72vw)}}
-@media (prefers-reduced-motion:reduce){.foto{opacity:1;transform:none;transition:none}}
-
-@media (min-width:701px){
- .vida{padding:0}
- .vida .pega{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;justify-content:center;padding-top:56px;overflow:hidden}
- .foto{height:min(clamp(300px,29vw,420px),calc(100svh - 270px))}}
+ .mosaico{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));grid-template-areas:"a b c" "h h d" "h h e" "f g g";height:min(130vw,640px)}}
+.vida.anima{padding:0}
+.vida.anima .pega{position:sticky;top:0;height:100vh;height:100svh;display:flex;flex-direction:column;padding:clamp(84px,12vh,110px) 0 clamp(18px,3vh,30px);overflow:hidden}
+.vida.anima .mosaico{flex:1;min-height:0;height:auto}
+.vida.anima .pz.heroe{position:absolute;grid-area:auto;z-index:3;border-radius:0}
+.vida.anima .pz:not(.heroe){will-change:transform,opacity}
+.vida.anima .cab{position:relative;z-index:4}
+.vida.anima .titulo,.vida.anima .pista{color:var(--ct,var(--tinta))}
+.vida.anima .titulo .serif{color:var(--cs,var(--azul))!important}
+/* VISOR: la foto crece desde su lugar */
+.visor{position:fixed;inset:0;z-index:62;display:grid;place-items:center;pointer-events:none;visibility:hidden}
+.visor.on{pointer-events:auto;visibility:visible}
+.visor .fondo{position:absolute;inset:0;background:rgba(14,20,48,.82);opacity:0;transition:opacity .45s}
+.visor.on .fondo{opacity:1}
+.visor.saliendo .fondo{opacity:0}
+.visor figure.mueve{transition:left .6s var(--curva),top .6s var(--curva),width .6s var(--curva),height .6s var(--curva),border-radius .6s var(--curva)}
+.visor figure{position:relative;margin:0;border-radius:var(--radio);overflow:hidden;background:#0e1430;transform-origin:0 0}
+.visor figure img{display:block;width:100%;height:100%;object-fit:cover}
+.visor figcaption{position:absolute;left:14px;bottom:14px;max-width:calc(100% - 28px);padding:9px 16px;border-radius:999px;background:rgba(255,255,255,.94);color:var(--tinta);font-size:16px;font-weight:700;opacity:0;transition:opacity .35s}
+.visor.lista figcaption{opacity:1}
+.visor .x{position:absolute;top:clamp(14px,3vh,28px);right:clamp(14px,3vw,28px);width:52px;height:52px;border-radius:50%;border:0;background:#fff;color:var(--tinta);display:grid;place-items:center;cursor:pointer;opacity:0;transform:scale(.8);transition:opacity .3s,transform .4s var(--rebote)}
+.visor.lista .x{opacity:1;transform:none}
+.visor .x svg{width:22px;height:22px}
+@media (prefers-reduced-motion:reduce){.visor .fondo,.visor figcaption,.visor .x{transition:none}}
 /* TELÓN: al picar un enlace la página no recorre todo, aparece */
 .telon{position:fixed;inset:0;z-index:35;background:var(--fondo,#f3f5fa);opacity:0;pointer-events:none;transition:opacity .22s ease-in}
 .telon.on{opacity:1;pointer-events:auto}
 .telon.sale{transition:opacity .5s cubic-bezier(.2,.7,.2,1)}
 .llega{animation:llega .7s var(--curva) both}
 @keyframes llega{from{opacity:.4;transform:translateY(22px)}to{opacity:1;transform:none}}
-@media (min-width:701px) and (prefers-reduced-motion:no-preference){.carril{transition:transform .5s cubic-bezier(.2,.7,.2,1)}}
 @media (prefers-reduced-motion:reduce){.telon{display:none}.llega{animation:none}}
 
 /* COMUNIDAD: caras alrededor */
@@ -482,8 +503,10 @@ button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px 
 </section>
 
 <section class="vida" id="vida" aria-labelledby="vidaT">
-  <div class="pega"><div class="envoltura"><h2 class="titulo rev" id="vidaT">Así se vive <span class="serif" style="color:var(--azul)">la UN</span></h2></div>
-  <div class="carril" id="carril"><figure class="foto" style="--a:2.2261;--i:0"><img src="/universidad-naciones/sitio/img/vida/graduacion.webp" alt="Ceremonia de graduación" decoding="async"><figcaption>Ceremonia de graduación</figcaption></figure><figure class="foto" style="--a:0.8273;--i:1"><img src="/universidad-naciones/sitio/img/vida/certificado.webp" alt="Certificado Universitario Internacional" decoding="async"><figcaption>Certificado Universitario Internacional</figcaption></figure><figure class="foto" style="--a:1.7771;--i:2"><img src="/universidad-naciones/sitio/img/vida/dark-bloom.webp" alt="Pasarela de graduación Dark Bloom" decoding="async"><figcaption>Pasarela de graduación Dark Bloom</figcaption></figure><figure class="foto" style="--a:0.9231;--i:3"><img src="/universidad-naciones/sitio/img/vida/dia-de-muertos.webp" alt="Altar de Día de Muertos" decoding="async"><figcaption>Altar de Día de Muertos</figcaption></figure><figure class="foto" style="--a:1.3333;--i:4"><img src="/universidad-naciones/sitio/img/vida/foro-gastronomia.webp" alt="Foro de Gastronomía y Hotelería" decoding="async"><figcaption>Foro de Gastronomía y Hotelería</figcaption></figure><figure class="foto" style="--a:1.1004;--i:5"><img src="/universidad-naciones/sitio/img/vida/certificados-grupo.webp" alt="Entrega de certificados" decoding="async"><figcaption>Entrega de certificados</figcaption></figure><figure class="foto" style="--a:1.3333;--i:6"><img src="/universidad-naciones/sitio/img/vida/congreso-bni.webp" alt="Congreso Conexión Empresarial 360°" decoding="async"><figcaption>Congreso Conexión Empresarial 360°</figcaption></figure><figure class="foto" style="--a:2.7990;--i:7"><img src="/universidad-naciones/sitio/img/vida/claustro.webp" alt="Autoridades y claustro académico" decoding="async"><figcaption>Autoridades y claustro académico</figcaption></figure></div></div>
+  <div class="pega">
+    <div class="envoltura cab"><h2 class="titulo" id="vidaT">Así se vive <span class="serif" style="color:var(--azul)">la UN</span></h2><p class="pista">Toca una foto para verla completa.</p></div>
+    <div class="envoltura mosaico" id="mosaico"><span class="hueco" aria-hidden="true"></span><button class="pz heroe" type="button" data-src="/universidad-naciones/sitio/img/vida/graduacion.webp" data-t="Ceremonia de graduación"><img src="/universidad-naciones/sitio/img/vida/graduacion.webp" alt="Ceremonia de graduación" decoding="async"><span class="sombra"></span><span class="et">Ceremonia de graduación</span></button><button class="pz" type="button" style="grid-area:a" data-src="/universidad-naciones/sitio/img/vida/dark-bloom.webp" data-t="Pasarela de graduación Dark Bloom"><img src="/universidad-naciones/sitio/img/vida/dark-bloom.webp" alt="Pasarela de graduación Dark Bloom" loading="lazy" decoding="async"><span class="et">Pasarela de graduación Dark Bloom</span></button><button class="pz" type="button" style="grid-area:b" data-src="/universidad-naciones/sitio/img/vida/foro-gastronomia.webp" data-t="Foro de Gastronomía y Hotelería"><img src="/universidad-naciones/sitio/img/vida/foro-gastronomia.webp" alt="Foro de Gastronomía y Hotelería" loading="lazy" decoding="async"><span class="et">Foro de Gastronomía y Hotelería</span></button><button class="pz" type="button" style="grid-area:c" data-src="/universidad-naciones/sitio/img/vida/dia-de-muertos.webp" data-t="Altar de Día de Muertos"><img src="/universidad-naciones/sitio/img/vida/dia-de-muertos.webp" alt="Altar de Día de Muertos" loading="lazy" decoding="async"><span class="et">Altar de Día de Muertos</span></button><button class="pz" type="button" style="grid-area:d" data-src="/universidad-naciones/sitio/img/vida/certificado.webp" data-t="Certificado Universitario Internacional"><img src="/universidad-naciones/sitio/img/vida/certificado.webp" alt="Certificado Universitario Internacional" loading="lazy" decoding="async"><span class="et">Certificado Universitario Internacional</span></button><button class="pz" type="button" style="grid-area:e" data-src="/universidad-naciones/sitio/img/vida/certificados-grupo.webp" data-t="Entrega de certificados"><img src="/universidad-naciones/sitio/img/vida/certificados-grupo.webp" alt="Entrega de certificados" loading="lazy" decoding="async"><span class="et">Entrega de certificados</span></button><button class="pz" type="button" style="grid-area:f" data-src="/universidad-naciones/sitio/img/vida/congreso-bni.webp" data-t="Congreso Conexión Empresarial 360°"><img src="/universidad-naciones/sitio/img/vida/congreso-bni.webp" alt="Congreso Conexión Empresarial 360°" loading="lazy" decoding="async"><span class="et">Congreso Conexión Empresarial 360°</span></button><button class="pz" type="button" style="grid-area:g" data-src="/universidad-naciones/sitio/img/vida/claustro.webp" data-t="Autoridades y claustro académico"><img src="/universidad-naciones/sitio/img/vida/claustro.webp" alt="Autoridades y claustro académico" loading="lazy" decoding="async"><span class="et">Autoridades y claustro académico</span></button></div>
+  </div>
 </section>
 
 <div class="cintas" aria-hidden="true">
@@ -903,15 +926,10 @@ $$('.rev,.paso,#numeros').forEach(function(el){io.observe(el)});
 io.observe($('.grupo[data-g=lic]'));
 
 /* ---------- MOVIMIENTO ligado al scroll ---------- */
-var marco=$('#marco'),lugar=$('#lugar'),frasePal=$$('#frase .pal'),fraseMini=$$('#frase .mini'),confPal=$$('#confia .pal'),pend=false,vida=$('#vida'),carril=$('#carril'),viaje=0,tramo=0;
-function midoVida(){if(getComputedStyle(carril).overflowX==='auto'){vida.style.height='';viaje=0;carril.style.removeProperty('--x');return}
-  tramo=Math.max(0,carril.scrollWidth-innerWidth);viaje=Math.round(tramo*.6);vida.style.height=(innerHeight+viaje)+'px'}
-midoVida();addEventListener('resize',function(){midoVida();cuadro()});
-new IntersectionObserver(function(e,o){if(e[0].isIntersecting){vida.classList.add('ve');o.disconnect()}},{threshold:.15}).observe(vida);
+var marco=$('#marco'),lugar=$('#lugar'),frasePal=$$('#frase .pal'),fraseMini=$$('#frase .mini'),confPal=$$('#confia .pal'),pend=false;
 function progreso(el,ini,fin){var r=el.getBoundingClientRect(),h=innerHeight;return Math.max(0,Math.min(1,(h*ini-r.top)/(h*(ini-fin)+r.height*0)))}
 function enciende(lista,p){var n=Math.round(p*lista.length);for(var i=0;i<lista.length;i++)lista[i].classList.toggle('on',i<n)}
 function cuadro(){pend=false;barraScroll();
-  if(viaje>0){var vr=vida.getBoundingClientRect(),pv=Math.max(0,Math.min(1,-vr.top/viaje));carril.style.setProperty('--x',(-tramo*pv).toFixed(1)+'px')}
   if(quieto)return;
   var hp=Math.min(1,scrollY/(innerHeight*.8));ab.style.setProperty('--p',hp.toFixed(3));
   var r=lugar.getBoundingClientRect(),g=Math.max(0,Math.min(1,(innerHeight-r.top-120)/(innerHeight*.7)));marco.style.setProperty('--g',g.toFixed(3));
@@ -930,6 +948,58 @@ function cierraChat(){chat.classList.remove('on');chat.setAttribute('aria-hidden
 document.addEventListener('click',function(e){if(e.target.closest('[data-asis]')){e.preventDefault();abreChat()}});
 $('#cerrarChat').addEventListener('click',cierraChat);
 setTimeout(function(){burbuja.classList.add('habla');setTimeout(function(){burbuja.classList.remove('habla')},6000)},5000);
+})();
+</script>
+<div class="visor" id="visor" role="dialog" aria-modal="true" aria-label="Foto"><div class="fondo"></div><figure><img alt=""><figcaption></figcaption></figure><button class="x" type="button" aria-label="Cerrar foto"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+<script>
+(function(){
+ var vida=document.getElementById('vida'),pega=vida.querySelector('.pega'),mos=document.getElementById('mosaico'),hueco=mos.querySelector('.hueco'),
+  heroe=mos.querySelector('.heroe'),sombra=heroe.querySelector('.sombra'),otras=[].slice.call(mos.querySelectorAll('.pz:not(.heroe)')),todas=[heroe].concat(otras),
+  tit=vida.querySelector('.titulo'),quieto=matchMedia('(prefers-reduced-motion: reduce)').matches,viaje=0,fin=null,ini=null,pend=false,W=0,H=0;
+ function suave(t){return t<0?0:t>1?1:1-Math.pow(1-t,3)}
+ function lim(t){return t<0?0:t>1?1:t}
+ function mide(){
+  todas.forEach(function(e){e.classList.remove('chica')});
+  if(quieto){vida.classList.remove('anima');vida.style.height='';marcaChicas();return}
+  vida.classList.add('anima');vida.style.height='';
+  W=pega.clientWidth;H=pega.clientHeight;viaje=Math.round(innerHeight*.9);vida.style.height=(innerHeight+viaje)+'px';
+  var pr=pega.getBoundingClientRect(),mr=mos.getBoundingClientRect(),hr=hueco.getBoundingClientRect();fin={l:hr.left-mr.left,t:hr.top-mr.top,w:hr.width,h:hr.height};ini={l:pr.left-mr.left,t:pr.top-mr.top};
+  var cx=W/2,cy=H/2;
+  otras.forEach(function(e){e.style.transform='none';var r=e.getBoundingClientRect(),x=r.left-pr.left+r.width/2,y=r.top-pr.top+r.height/2;e._dx=(x-cx)*.9;e._dy=(y-cy)*.9});
+  marcaChicas();pinta()}
+ function marcaChicas(){todas.forEach(function(e){var w=e===heroe&&fin?fin.w:e.offsetWidth;e.classList.toggle('chica',w<190)})}
+ function mezcla(a,b,k){return 'rgb('+a.map(function(v,i){return Math.round(v+(b[i]-v)*k)}).join(',')+')'}
+ function pinta(){pend=false;if(!vida.classList.contains('anima'))return;
+  var p=lim(-vida.getBoundingClientRect().top/viaje),e=suave(p/.7);
+  var l=ini.l+(fin.l-ini.l)*e,t=ini.t+(fin.t-ini.t)*e,w=W+(fin.w-W)*e,h=H+(fin.h-H)*e;
+  heroe.style.left=l+'px';heroe.style.top=t+'px';heroe.style.width=w+'px';heroe.style.height=h+'px';
+  heroe.style.borderRadius=(e*22).toFixed(1)+'px';sombra.style.opacity=(1-e).toFixed(3);
+  heroe.querySelector('.et').style.opacity=lim((p-.65)/.25).toFixed(3);
+  vida.style.setProperty('--ct',mezcla([255,255,255],[14,20,48],e));vida.style.setProperty('--cs',mezcla([0,214,225],[31,60,144],e));
+  otras.forEach(function(o,i){var q=suave((p-.22-i*.055)/.38);
+   o.style.opacity=q.toFixed(3);o.style.transform='translate('+(o._dx*(1-q)).toFixed(1)+'px,'+(o._dy*(1-q)).toFixed(1)+'px) scale('+(.82+.18*q).toFixed(3)+')'})}
+ addEventListener('scroll',function(){if(!pend){pend=true;requestAnimationFrame(pinta)}},{passive:true});
+ var ancho=innerWidth;addEventListener('resize',function(){if(Math.abs(innerWidth-ancho)>2||!quieto){ancho=innerWidth;mide()}});
+ mide();if(document.fonts)document.fonts.ready.then(mide);
+ /* visor */
+ var vis=document.getElementById('visor'),fig=vis.querySelector('figure'),vim=fig.querySelector('img'),cap=fig.querySelector('figcaption'),xb=vis.querySelector('.x'),desde=null,abierto=false;
+ function caja(img){var a=(img.naturalWidth||16)/(img.naturalHeight||10),mw=Math.min(innerWidth*.92,1200),mh=innerHeight*.8,w=mw,h=w/a;if(h>mh){h=mh;w=h*a}return {w:w,h:h,l:(innerWidth-w)/2,t:(innerHeight-h)/2}}
+ function pon(r,rad){fig.style.left=r.l+'px';fig.style.top=r.t+'px';fig.style.width=r.w+'px';fig.style.height=r.h+'px';fig.style.borderRadius=rad}
+ function de(b){var r=b.getBoundingClientRect();return {l:r.left,t:r.top,w:r.width,h:r.height}}
+ function abre(b){desde=b;var im=b.querySelector('img');vim.src=b.dataset.src;vim.alt=b.dataset.t;cap.textContent=b.dataset.t;
+  var c=caja(im);fig.style.position='fixed';vis.classList.remove('saliendo');
+  document.documentElement.style.overflow='hidden';vis.classList.add('on');abierto=true;
+  if(quieto){pon(c,'');vis.classList.add('lista');xb.focus({preventScroll:true});return}
+  fig.classList.remove('mueve');pon(de(b),getComputedStyle(b).borderRadius);void fig.offsetWidth;
+  fig.classList.add('mueve');pon(c,'');
+  setTimeout(function(){vis.classList.add('lista');xb.focus({preventScroll:true})},420)}
+ function cierra(){if(!abierto)return;abierto=false;vis.classList.remove('lista');
+  var listo=function(){vis.classList.remove('on','saliendo');fig.classList.remove('mueve');fig.style.cssText='';document.documentElement.style.overflow='';if(desde)desde.focus({preventScroll:true})};
+  if(quieto||!desde){listo();return}
+  vis.classList.add('saliendo');pon(de(desde),getComputedStyle(desde).borderRadius);setTimeout(listo,620)}
+ todas.forEach(function(b){b.addEventListener('click',function(){abre(b)})});
+ vis.querySelector('.fondo').addEventListener('click',cierra);xb.addEventListener('click',cierra);
+ addEventListener('keydown',function(e){if(e.key==='Escape')cierra()});
 })();
 </script>
 <div class="telon" id="telon" aria-hidden="true"></div>
