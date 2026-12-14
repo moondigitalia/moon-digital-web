@@ -95,6 +95,12 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .abanico.listo .carta{transform:translate(var(--x),calc(var(--y) - var(--p,0) * var(--sube))) rotate(var(--r))}
 .etq{position:absolute;z-index:20;padding:11px 18px;border-radius:999px;font-size:16px;font-weight:800;white-space:nowrap;box-shadow:0 10px 24px rgba(14,20,48,.16);opacity:0;transform:scale(.6);transition:opacity .5s,transform .7s var(--rebote)}
 .abanico.listo .etq{opacity:1;transform:none}
+a.etq,a.chip{text-decoration:none;cursor:pointer;transition:opacity .5s,transform .7s var(--rebote),box-shadow .25s,filter .25s}
+a.etq:hover,a.chip:hover{filter:brightness(1.08);box-shadow:0 14px 30px rgba(14,20,48,.26)}
+button.carta{padding:0;border:0;cursor:pointer;font:inherit}
+button.carta img{transition:transform .5s var(--curva)}
+button.carta:hover img{transform:scale(1.06)}
+button.carta:focus-visible,a.etq:focus-visible,a.chip:focus-visible{outline:3px solid var(--cian);outline-offset:3px}
 .etq.a{background:var(--azul);color:#fff;left:8%;top:6%;transition-delay:.9s}
 .etq.b{background:var(--cian);color:var(--tinta);right:6%;top:2%;transition-delay:1.05s}
 .etq.c{background:var(--tinta);color:#fff;right:12%;bottom:0;transition-delay:1.2s}
@@ -177,6 +183,20 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
 .cinta i{font-style:normal;color:var(--azul)}
 .cinta.c2 i{color:var(--cian)}
 @keyframes corre{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* VIDA: fotos reales que corren con el scroll */
+.vida{padding:clamp(50px,9vh,110px) 0 clamp(30px,5vh,60px);overflow-x:clip}
+.carril{display:flex;gap:clamp(12px,1.4vw,20px);width:max-content;padding:clamp(26px,4vh,44px) var(--lado) 0;transform:translate3d(var(--x,0px),0,0);will-change:transform}
+.foto{margin:0;flex:none;height:clamp(300px,32vw,460px);aspect-ratio:var(--a);border-radius:var(--radio);overflow:hidden;position:relative;background:#dfe3ee;opacity:0;transform:translateY(30px) scale(.97);transition:opacity .6s,transform .9s var(--curva);transition-delay:calc(var(--i,0) * 70ms)}
+.vida.ve .foto{opacity:1;transform:none}
+.foto img{width:100%;height:100%;object-fit:cover;display:block}
+.foto figcaption{position:absolute;left:12px;bottom:12px;max-width:calc(100% - 24px);padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.92);color:var(--tinta);font-size:15px;font-weight:700;line-height:1.25}
+@media (max-width:700px),(prefers-reduced-motion:reduce){
+ .carril{width:auto;transform:none;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;scroll-padding:0 var(--lado)}
+ .carril::-webkit-scrollbar{display:none}
+ .foto{scroll-snap-align:start;max-width:84vw}}
+@media (max-width:700px){.foto{height:min(300px,72vw)}}
+@media (prefers-reduced-motion:reduce){.foto{opacity:1;transform:none;transition:none}}
 
 /* COMUNIDAD: caras alrededor */
 .comunidad{position:relative;padding:clamp(30px,6vh,70px) 0;overflow:hidden;text-align:center}
@@ -346,10 +366,10 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
     <p class="sub">De la secundaria al doctorado, con más de 25 años formando profesionistas en Veracruz.</p>
   </div>
   <div class="abanico" id="abanico" aria-hidden="true">
-    <span class="etq a flota">16 licenciaturas</span>
-    <span class="etq b flota" style="animation-delay:-1.5s">Sin examen de admisión</span>
-    <span class="etq c flota" style="animation-delay:-3s">Becas hasta 50%</span>
-    <span class="etq d flota" style="animation-delay:-2.2s">Inscripciones todo el año</span>
+    <a class="etq a flota" href="#oferta" data-ir="lic">16 licenciaturas</a>
+    <a class="etq b flota" href="#admisiones" style="animation-delay:-1.5s">Sin examen de admisión</a>
+    <a class="etq c flota" href="#becas" style="animation-delay:-3s">Becas hasta 50%</a>
+    <a class="etq d flota" href="#admisiones" style="animation-delay:-2.2s">Inscripciones todo el año</a>
   </div>
   <div class="envoltura">
     <div class="acciones">
@@ -369,7 +389,7 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
       <img src="/universidad-naciones/sitio/img/campus.jpg" alt="Fachada de la Universidad de las Naciones">
       <video autoplay muted loop playsinline preload="metadata" poster="/universidad-naciones/sitio/img/campus.jpg"><source src="/universidad-naciones/sitio/img/campus.mp4" type="video/mp4"></video>
       <span class="chip uno">Más de 25 años formando profesionistas</span>
-      <span class="chip dos">Secundaria a doctorado</span>
+      <a class="chip dos" href="#oferta" data-ir="colegio">Secundaria a doctorado</a>
     </div>
     <div class="confianza">
       <p id="confia"><span class="pal">Estudios</span> <span class="pal">con</span> <span class="pal">validez</span> <span class="pal">oficial</span> <span class="pal">y</span> <span class="pal">certificaciones</span> <span class="pal">internacionales.</span></p>
@@ -422,6 +442,11 @@ button{font-family:inherit;color:inherit;cursor:pointer;border:0;background:none
       <p class="aviso rev">Admisiones te confirma las promociones vigentes y la beca que aplica a tu caso.</p>
     </div>
   </div>
+</section>
+
+<section class="vida" id="vida" aria-labelledby="vidaT">
+  <div class="envoltura"><h2 class="titulo rev" id="vidaT">Así se vive <span class="serif" style="color:var(--azul)">la UN</span></h2></div>
+  <div class="carril" id="carril"><figure class="foto" style="--a:2.2261;--i:0"><img src="/universidad-naciones/sitio/img/vida/graduacion.webp" alt="Ceremonia de graduación" loading="lazy" decoding="async"><figcaption>Ceremonia de graduación</figcaption></figure><figure class="foto" style="--a:0.8273;--i:1"><img src="/universidad-naciones/sitio/img/vida/certificado.webp" alt="Certificado Universitario Internacional" loading="lazy" decoding="async"><figcaption>Certificado Universitario Internacional</figcaption></figure><figure class="foto" style="--a:1.7771;--i:2"><img src="/universidad-naciones/sitio/img/vida/dark-bloom.webp" alt="Pasarela de graduación Dark Bloom" loading="lazy" decoding="async"><figcaption>Pasarela de graduación Dark Bloom</figcaption></figure><figure class="foto" style="--a:0.9231;--i:3"><img src="/universidad-naciones/sitio/img/vida/dia-de-muertos.webp" alt="Altar de Día de Muertos" loading="lazy" decoding="async"><figcaption>Altar de Día de Muertos</figcaption></figure><figure class="foto" style="--a:1.3333;--i:4"><img src="/universidad-naciones/sitio/img/vida/foro-gastronomia.webp" alt="Foro de Gastronomía y Hotelería" loading="lazy" decoding="async"><figcaption>Foro de Gastronomía y Hotelería</figcaption></figure><figure class="foto" style="--a:1.1004;--i:5"><img src="/universidad-naciones/sitio/img/vida/certificados-grupo.webp" alt="Entrega de certificados" loading="lazy" decoding="async"><figcaption>Entrega de certificados</figcaption></figure><figure class="foto" style="--a:1.3333;--i:6"><img src="/universidad-naciones/sitio/img/vida/congreso-bni.webp" alt="Congreso Conexión Empresarial 360°" loading="lazy" decoding="async"><figcaption>Congreso Conexión Empresarial 360°</figcaption></figure><figure class="foto" style="--a:2.2430;--i:7"><img src="/universidad-naciones/sitio/img/vida/foro-equipo.webp" alt="Foro de Gastronomía y Hotelería" loading="lazy" decoding="async"><figcaption>Foro de Gastronomía y Hotelería</figcaption></figure><figure class="foto" style="--a:2.7990;--i:8"><img src="/universidad-naciones/sitio/img/vida/claustro.webp" alt="Autoridades y claustro académico" loading="lazy" decoding="async"><figcaption>Autoridades y claustro académico</figcaption></figure></div>
 </section>
 
 <div class="cintas" aria-hidden="true">
@@ -732,7 +757,7 @@ function armaFan(){
   var cel=innerWidth<700,n=cel?5:7,lista=cel?FAN.slice(1,6):FAN;
   $$('.carta',ab).forEach(function(c){c.remove()});
   var w=ab.clientWidth,step=Math.min(w/(n+0.6),cel?w/4.4:190);
-  lista.forEach(function(id,i){var k=i-(n-1)/2,c=document.createElement('div');c.className='carta';
+  lista.forEach(function(id,i){var k=i-(n-1)/2,c=document.createElement('button');c.type='button';c.className='carta';c.dataset.ficha=id;c.setAttribute('aria-label','Ver '+(BY[id]?BY[id].nombre:id));
     c.style.setProperty('--x',(k*step)+'px');c.style.setProperty('--y',(Math.abs(k)*Math.abs(k)*(cel?5:9))+'px');
     c.style.setProperty('--r',(k*(cel?6:5))+'deg');c.style.setProperty('--sube',(30+Math.abs(k)*14)+'px');c.style.zIndex=10-Math.abs(Math.round(k));
     c.style.transitionDelay=(quieto?0:120+Math.abs(k)*70)+'ms';
@@ -768,6 +793,7 @@ function muestra(g){actual=g;tabs.forEach(function(b){b.setAttribute('aria-selec
   nota.textContent=GRUPOS[g].nota;var n=P.filter(function(p){return p.g===g}).length;desl.textContent='Desliza para ver los '+n+' programas →';
   $$('.grupo',rej).forEach(function(d){var on=d.dataset.g===g;d.hidden=!on;d.classList.remove('ve');if(on){d.scrollLeft=0;void d.offsetWidth;requestAnimationFrame(function(){d.classList.add('ve')})}})}
 tabs.forEach(function(b){b.addEventListener('click',function(){muestra(b.dataset.g)})});
+$$('[data-ir]').forEach(function(a){a.addEventListener('click',function(){muestra(a.dataset.ir)})});
 muestra('lic');$('.grupo[data-g=lic]').classList.remove('ve');
 addEventListener('resize',function(){mueveLuz();altoRejilla()});
 document.fonts&&document.fonts.ready.then(function(){mueveLuz();altoRejilla()});altoRejilla();
@@ -825,7 +851,8 @@ $$('.rev,.paso,#numeros').forEach(function(el){io.observe(el)});
 io.observe($('.grupo[data-g=lic]'));
 
 /* ---------- MOVIMIENTO ligado al scroll ---------- */
-var marco=$('#marco'),lugar=$('#lugar'),frasePal=$$('#frase .pal'),fraseMini=$$('#frase .mini'),confPal=$$('#confia .pal'),pend=false;
+var marco=$('#marco'),lugar=$('#lugar'),frasePal=$$('#frase .pal'),fraseMini=$$('#frase .mini'),confPal=$$('#confia .pal'),pend=false,vida=$('#vida'),carril=$('#carril');
+new IntersectionObserver(function(e,o){if(e[0].isIntersecting){vida.classList.add('ve');o.disconnect()}},{threshold:.15}).observe(vida);
 function progreso(el,ini,fin){var r=el.getBoundingClientRect(),h=innerHeight;return Math.max(0,Math.min(1,(h*ini-r.top)/(h*(ini-fin)+r.height*0)))}
 function enciende(lista,p){var n=Math.round(p*lista.length);for(var i=0;i<lista.length;i++)lista[i].classList.toggle('on',i<n)}
 function cuadro(){pend=false;barraScroll();if(quieto)return;
@@ -833,6 +860,7 @@ function cuadro(){pend=false;barraScroll();if(quieto)return;
   var r=lugar.getBoundingClientRect(),g=Math.max(0,Math.min(1,(innerHeight-r.top-120)/(innerHeight*.7)));marco.style.setProperty('--g',g.toFixed(3));
   var fr=$('#fraseSec').getBoundingClientRect(),pf=Math.max(0,Math.min(1,(innerHeight*.85-fr.top)/(fr.height*.75)));
   enciende(frasePal,pf);for(var i=0;i<fraseMini.length;i++)fraseMini[i].classList.toggle('on',pf>(i+1)/(fraseMini.length+1)-.12);
+  var vr=vida.getBoundingClientRect();if(getComputedStyle(carril).overflowX!=='auto'&&vr.top<innerHeight&&vr.bottom>0){var tr=Math.max(0,carril.scrollWidth-innerWidth),pv=Math.max(0,Math.min(1,(innerHeight-vr.top)/(innerHeight+vr.height)));carril.style.setProperty('--x',(-tr*pv).toFixed(1)+'px')}
   var cr=$('#confia').getBoundingClientRect(),pc=Math.max(0,Math.min(1,(innerHeight*.92-cr.top)/(innerHeight*.35)));enciende(confPal,pc)}
 addEventListener('scroll',function(){if(!pend){pend=true;requestAnimationFrame(cuadro)}},{passive:true});
 if(quieto){frasePal.concat(confPal,fraseMini).forEach(function(x){x.classList.add('on')});marco.style.setProperty('--g',1)}
