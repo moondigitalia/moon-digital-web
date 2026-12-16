@@ -78,6 +78,7 @@ const CATALOGO = {
     voz: VOZ_QUALIPIG,
     // Más tranquila que en la presentación (Daniel, 16-dic-2026: "demasiado eufórica"): más estable, sin exagerar, un poco más lenta.
     ajustes: { stability: 0.8, similarity_boost: 0.75, style: 0, use_speaker_boost: true, speed: 0.95 },
+    pausas: true, // un respiro corto entre oración y oración (ver PAUSAS en api/voz.js)
     frases: {
       '01': f('Hola, Mauricio. Somos MOON Digital. Antes de proponerte algo, queremos entender tu día a día: el experto eres tú. Son unos 15 minutos y no hay respuestas correctas.'),
       '04': f('Puedes contestar escribiendo o con una nota de voz: pica el micrófono, habla con calma y vuelve a picarlo.'),

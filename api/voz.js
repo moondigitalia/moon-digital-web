@@ -13,6 +13,10 @@ const BASE = '815fc6e5-71ed-4f8c-b7e2-4e66615e8688'; // moon-cuestionarios
 const MODELO = 'eleven_multilingual_v2';
 // Los mismos ajustes con los que Kid aprobó cómo suena Jason (25-nov-2026).
 const AJUSTES = { stability: 0.5, similarity_boost: 0.75, style: 0, use_speaker_boost: true };
+// Pausas entre oraciones (etiqueta de ElevenLabs): punto o signo de cierre seguido de otra oración.
+const PAUSAS = {
+  '. ': '. <break time="0.5s" /> ', '? ': '? <break time="0.5s" /> ', '! ': '! <break time="0.5s" /> ', ': ': ': <break time="0.3s" /> ',
+};
 
 async function d1(sql, params) {
   const { CF_ACCOUNT_ID, CF_D1_TOKEN } = process.env;
@@ -77,7 +81,10 @@ module.exports = async (req, res) => {
   if (!frase) { res.status(404).json({ ok: false }); return; }
   if (!process.env.ELEVENLABS_VOZ || !process.env.CF_D1_TOKEN) { res.status(503).json({ ok: false, falta: 'llaves' }); return; }
 
-  const decir = pedazos(frase.mostrar, frase.decir).map(p => p.decir).join('');
+  // Grupos con "pausas": entre oración y oración se deja un respiro corto, para que se note dónde termina una
+  // y empieza la otra (Daniel, 16-dic-2026: "lo dice todo junto"). Los grupos sin "pausas" no cambian.
+  const extra = Object.assign({}, grupo.pausas ? PAUSAS : {}, frase.decir || {});
+  const decir = pedazos(frase.mostrar, extra).map(p => p.decir).join('');
   // Cada grupo puede traer sus propios ajustes de voz (por ejemplo, más tranquila). Si los trae, entran en la clave:
   // al cambiarlos se graba de nuevo sola. Los grupos sin ajustes propios conservan sus grabaciones aprobadas.
   const ajustes = grupo.ajustes || AJUSTES;
@@ -97,7 +104,7 @@ module.exports = async (req, res) => {
         res.status(502).json({ ok: false }); return;
       }
       const j = await r.json();
-      const palabras = palabrasConTiempo(frase.mostrar, decir, j.alignment, frase.decir);
+      const palabras = palabrasConTiempo(frase.mostrar, decir, j.alignment, extra);
       fila = { audio: j.audio_base64, palabras: JSON.stringify(palabras) };
       await d1('INSERT OR IGNORE INTO voces (clave, grupo, frase, toma, texto, audio, palabras) VALUES (?,?,?,?,?,?,?)',
         [clave, c, f, frase.toma, frase.mostrar, fila.audio, fila.palabras]);
