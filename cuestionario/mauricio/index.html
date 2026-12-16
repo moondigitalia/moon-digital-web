@@ -321,9 +321,30 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
         if (!j || !j.ok) { voces[id] = null; return null; }
         var bin = atob(j.audio), b = new Uint8Array(bin.length);
         for (var i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
-        return { url: URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })), palabras: j.palabras };
+        var ultima = j.palabras[j.palabras.length - 1];
+        var v = { url: URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })), palabras: j.palabras, corte: ultima ? ultima.fin + 0.12 : Infinity };
+        return conTope(finDeVoz(b.buffer), 1500).then(function(seg){ if (seg) v.corte = Math.min(v.corte, seg); return v; });
       }).catch(function(){ voces[id] = null; return null; });
     return voces[id];
+  }
+  // Dónde termina de hablar de verdad: la grabación trae al final una respiración muy bajita que ElevenLabs cuenta
+  // como parte de la última palabra. Se busca, desde el final, el último pedacito con sonido de voz y ahí se corta.
+  var ctxAudio = null;
+  function finDeVoz(buf){
+    return new Promise(function(ok){
+      try {
+        var C = window.AudioContext || window.webkitAudioContext; if (!C) return ok(null);
+        ctxAudio = ctxAudio || new C();
+        ctxAudio.decodeAudioData(buf.slice(0), function(d){
+          var x = d.getChannelData(0), w = Math.max(1, Math.round(d.sampleRate * 0.02)), umbral = Math.pow(10, -42 / 20);
+          for (var i = x.length - w; i > 0; i -= w){
+            var suma = 0; for (var k = i; k < i + w; k++) suma += x[k] * x[k];
+            if (Math.sqrt(suma / w) > umbral) return ok((i + w) / d.sampleRate + 0.05);
+          }
+          ok(null);
+        }, function(){ ok(null); });
+      } catch (e) { ok(null); }
+    });
   }
   function conTope(prom, ms){ return Promise.race([prom, esperar(ms).then(function(){ return null; })]); }
   function desbloquear(){
@@ -347,8 +368,8 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
       audio.src = v.url; audio.currentTime = 0; audio.muted = silencio;
       var pr = audio.play(); if (pr && pr.catch) pr.catch(function(){ q.classList.remove('hablando'); });
       q.classList.add('hablando');
-      // La grabación trae una respiración al final: se corta un instante después de la última palabra.
-      var ultima = v.palabras[v.palabras.length - 1], corte = ultima ? ultima.fin + 0.12 : Infinity;
+      // La grabación trae una respiración al final: se corta donde termina la voz de verdad (ver finDeVoz).
+      var corte = v.corte;
       (function paso(){
         var t = audio.currentTime;
         if (t >= corte && !audio.paused){ audio.pause(); q.classList.remove('hablando'); return; }
