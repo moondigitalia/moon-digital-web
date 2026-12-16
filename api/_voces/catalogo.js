@@ -10,6 +10,8 @@
 
 // Voz de Jason (MOON Digital): "Bryan Locutor", la misma de su agente en ElevenLabs.
 const VOZ_JASON = 'hEKEQC93QpOYMa6WuwWp';
+// Voz de Qualipig: la de la presentación de embajadores (8-dic-2026).
+const VOZ_QUALIPIG = 'qWWAqFomnJ99VwQLREfT';
 
 // Cómo debe decir la voz ciertas palabras (Kid las aprobó escuchándolas, 25-nov-2026).
 const PRONUNCIAR = {
@@ -66,6 +68,44 @@ const CATALOGO = {
       '37': f('¿Alguien más ve tu panel?'),
       '38': f('¿Hay algo que no te preguntamos, o algo que quieras preguntarnos?'),
       '39': f('Listo, Doctora. Gracias por tu tiempo. Ya nos llegaron tus respuestas.'),
+      'otro': f('Escribe cuál es el otro, por favor.'),
+    },
+  },
+
+  // Cuestionario para conocer el día a día de un broker hipotecario (16-dic-2026). Voz de Qualipig,
+  // la misma de la presentación de embajadores. Las frases 05 y 06 le enseñan a dejar notas de voz.
+  mauricio: {
+    voz: VOZ_QUALIPIG,
+    frases: {
+      '01': f('Hola, Mauricio. Somos MOON Digital y nos encantaría trabajar contigo.'),
+      '02': f('Antes de proponerte algo, queremos entender cómo es tu día a día. El experto eres tú.'),
+      '03': f('Son unos 10 minutos. Todo es opcional y no hay respuestas correctas.'),
+      '04': f('Puedes contestar escribiendo, o picando el micrófono para dejarnos una nota de voz.'),
+      '05': f('Pica el micrófono, habla con calma y vuelve a picarlo para terminar. Así de fácil.'),
+      '06': f('Lo que contestas se guarda solo. No hace falta que digas nombres de tus clientes.'),
+      '10': f('¿Cómo está formada tu oficina hoy?'),
+      '11': f('Más o menos, ¿cuántos créditos cierras al mes? Aproximado está perfecto.'),
+      '12': f('¿Con cuántos bancos trabajas normalmente?'),
+      '13': f('¿De dónde te llegan casi siempre tus clientes? Puedes marcar varios.'),
+      '14': f('En una semana normal, ¿en qué se te va más tiempo? Puedes marcar varios.'),
+      '15': f('Y si solo pudieras quitarte una de esas, ¿cuál sería?'),
+      '16': f('Esta es la más importante. Si prefieres, contéstala con una nota de voz.'),
+      '17': f('Cuéntanos tu último crédito de principio a fin. ¿Cuánto tardó y qué fue lo más tardado?'),
+      '18': f('¿En qué momento se te caen más operaciones?'),
+      '19': f('De cada 10 personas que te buscan, ¿cuántas todavía no pueden sacar su crédito?'),
+      '20': f('¿Y qué pasa normalmente con esas personas?'),
+      '21': f('¿Qué usas hoy para trabajar? Puedes marcar varios.'),
+      '21b': f('¿Qué plataforma usas?'),
+      '22': f('¿Has pagado alguna herramienta para tu trabajo? ¿Cuál, y por qué la sigues o la dejaste?'),
+      '23': f('¿Cómo te enteras cuando un banco cambia sus reglas o sus promociones?'),
+      '24': f('Cuando platicas con otros brokers, ¿de qué se quejan más?', { decir: { 'brokers': 'brókers' } }),
+      '25': f('¿Tienes relación con otros brokers o asesores de tu medio?', { decir: { 'brokers': 'brókers' } }),
+      '26': f('¿Qué es lo que más te preguntan, o lo que más les preocupa, a tus clientes?'),
+      '27': f('¿Qué parte de tu trabajo disfrutas más, y solo tú puedes hacer?'),
+      '28': f('Si mañana una parte de tu trabajo se hiciera sola, ¿cuál escogerías?'),
+      '29': f('¿Te gustaría platicar 20 minutos y ver juntos un crédito real, sin datos de tu cliente?'),
+      '30': f('¿Hay algo que no te preguntamos, o algo que quieras preguntarnos?'),
+      '31': f('Gracias, Mauricio. Ya nos llegó todo. Lo revisamos con calma y te buscamos.'),
       'otro': f('Escribe cuál es el otro, por favor.'),
     },
   },
