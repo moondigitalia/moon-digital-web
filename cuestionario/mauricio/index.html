@@ -93,6 +93,7 @@ textarea::placeholder,input::placeholder{color:rgba(255,255,255,.72)}
 .muestra{display:flex;align-items:center;gap:14px;margin-top:6px;font:600 17px/1.35 var(--letra)}
 .muestra svg{width:44px;height:44px;flex:none}
 .saltar{align-self:center}
+.pregunta.larga{font-size:clamp(20px,5.4vw,24px)}
 /* Celulares chicos (por ejemplo iPhone SE): todo se aprieta un poco para que quepa sin scroll. */
 @media (max-width:360px){ .rejilla .boton{font-size:15px;padding:6px 8px} }
 @media (max-height:620px){
@@ -125,12 +126,8 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
   // Las pantallas, en orden. Los textos son los mismos que dice la voz (api/_voces/catalogo.js, grupo "mauricio").
   var PANTALLAS = [
     { id: 'inicio' },
-    { id: '01', tipo: 'va', texto: 'Hola, Mauricio. Somos MOON Digital y nos encantaría trabajar contigo.' },
-    { id: '02', tipo: 'va', texto: 'Antes de proponerte algo, queremos entender cómo es tu día a día. El experto eres tú.' },
-    { id: '03', tipo: 'va', texto: 'Son unos 10 minutos. Todo es opcional y no hay respuestas correctas.' },
-    { id: '04', tipo: 'va', texto: 'Puedes contestar escribiendo, o picando el micrófono para dejarnos una nota de voz.', muestra: 'Este es el micrófono. Lo vas a ver junto a las preguntas abiertas.' },
-    { id: '05', tipo: 'va', texto: 'Pica el micrófono, habla con calma y vuelve a picarlo para terminar. Así de fácil.', muestra: 'La primera vez, tu dispositivo te pedirá permiso para usar el micrófono.' },
-    { id: '06', tipo: 'va', texto: 'Lo que contestas se guarda solo. No hace falta que digas nombres de tus clientes.' },
+    { id: '01', tipo: 'va', larga: true, texto: 'Hola, Mauricio. Somos MOON Digital. Antes de proponerte algo, queremos entender tu día a día: el experto eres tú. Son unos 15 minutos y no hay respuestas correctas.' },
+    { id: '04', tipo: 'va', larga: true, texto: 'Puedes contestar escribiendo o con una nota de voz: pica el micrófono, habla con calma y vuelve a picarlo.', muestra: 'Este es el micrófono. La primera vez, tu dispositivo te pedirá permiso para usarlo. Todo se guarda solo.' },
     { id: '10', tipo: 'uno', texto: '¿Cómo está formada tu oficina hoy?', opciones: [O('Trabajo solo'), O('Tengo equipo'), O('Es parte de una red o franquicia'), O('Otro', { escribir: 'Escribe cómo está formada' })] },
     { id: '11', tipo: 'uno', texto: 'Más o menos, ¿cuántos créditos cierras al mes? Aproximado está perfecto.', opciones: [O('1 a 2'), O('3 a 5'), O('6 a 10'), O('Más de 10'), O('Prefiero platicarlo')] },
     { id: '12', tipo: 'uno', texto: '¿Con cuántos bancos trabajas normalmente?', opciones: [O('1 a 3'), O('4 a 6'), O('7 o más')] },
@@ -350,8 +347,11 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
       audio.src = v.url; audio.currentTime = 0; audio.muted = silencio;
       var pr = audio.play(); if (pr && pr.catch) pr.catch(function(){ q.classList.remove('hablando'); });
       q.classList.add('hablando');
+      // La grabación trae una respiración al final: se corta un instante después de la última palabra.
+      var ultima = v.palabras[v.palabras.length - 1], corte = ultima ? ultima.fin + 0.12 : Infinity;
       (function paso(){
         var t = audio.currentTime;
+        if (t >= corte && !audio.paused){ audio.pause(); q.classList.remove('hablando'); return; }
         v.palabras.forEach(function(w, k){ if (spans[k] && t >= w.ini - 0.03) spans[k].classList.add('dicha'); });
         if (audio.ended || (audio.paused && t > 0)){ q.classList.remove('hablando'); return; }
         raf = requestAnimationFrame(paso);
@@ -393,7 +393,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
       '<div class="grupo"><button class="icono" data-a="voz" type="button">' + (silencio ? ICONOS.mudo + 'Sin voz' : ICONOS.voz + 'Silenciar') + '</button>' +
       '<button class="icono" data-a="repetir" type="button">' + ICONOS.repetir + 'Repetir</button></div></div>' +
       '<div class="avance"><i style="width:' + Math.round(Math.min(1, posicion(p) / TOTAL) * 100) + '%"></i></div>' +
-      '<p class="pregunta">' + p.texto.split(' ').map(function(w){ return '<span>' + esc(w) + '</span>'; }).join(' ') + '</p>' +
+      '<p class="pregunta' + (p.larga ? ' larga' : '') + '">' + p.texto.split(' ').map(function(w){ return '<span>' + esc(w) + '</span>'; }).join(' ') + '</p>' +
       '<div class="respuestas"></div></section>');
     var r = s.querySelector('.respuestas'), crudo = estado.crudo[p.id] || {};
     s.querySelector('[data-a="atras"]').onclick = atras;
@@ -406,7 +406,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 
     if (p.tipo === 'va'){
       if (p.muestra) r.appendChild(el('<p class="muestra">' + ICONOS.mic + '<span>' + esc(p.muestra) + '</span></p>'));
-      r.appendChild(boton('Va', 'lleno', function(){ adelante(p); }));
+      r.appendChild(boton('Adelante', 'lleno', function(){ adelante(p); }));
     }
     if (p.tipo === 'uno'){ armarUno(s, r, p, crudo); saltar(r, p); }
     if (p.tipo === 'varios'){ armarVarios(r, p, crudo); saltar(r, p); }

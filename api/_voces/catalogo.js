@@ -73,16 +73,14 @@ const CATALOGO = {
   },
 
   // Cuestionario para conocer el día a día de un broker hipotecario (16-dic-2026). Voz de Qualipig,
-  // la misma de la presentación de embajadores. Las frases 05 y 06 le enseñan a dejar notas de voz.
+  // la misma de la presentación de embajadores. La frase 04 le enseña a dejar notas de voz.
   mauricio: {
     voz: VOZ_QUALIPIG,
+    // Más tranquila que en la presentación (Daniel, 16-dic-2026: "demasiado eufórica"): más estable, sin exagerar, un poco más lenta.
+    ajustes: { stability: 0.8, similarity_boost: 0.75, style: 0, use_speaker_boost: true, speed: 0.95 },
     frases: {
-      '01': f('Hola, Mauricio. Somos MOON Digital y nos encantaría trabajar contigo.'),
-      '02': f('Antes de proponerte algo, queremos entender cómo es tu día a día. El experto eres tú.'),
-      '03': f('Son unos 10 minutos. Todo es opcional y no hay respuestas correctas.'),
-      '04': f('Puedes contestar escribiendo, o picando el micrófono para dejarnos una nota de voz.'),
-      '05': f('Pica el micrófono, habla con calma y vuelve a picarlo para terminar. Así de fácil.'),
-      '06': f('Lo que contestas se guarda solo. No hace falta que digas nombres de tus clientes.'),
+      '01': f('Hola, Mauricio. Somos MOON Digital. Antes de proponerte algo, queremos entender tu día a día: el experto eres tú. Son unos 15 minutos y no hay respuestas correctas.'),
+      '04': f('Puedes contestar escribiendo o con una nota de voz: pica el micrófono, habla con calma y vuelve a picarlo.'),
       '10': f('¿Cómo está formada tu oficina hoy?'),
       '11': f('Más o menos, ¿cuántos créditos cierras al mes? Aproximado está perfecto.'),
       '12': f('¿Con cuántos bancos trabajas normalmente?'),

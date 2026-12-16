@@ -78,7 +78,11 @@ module.exports = async (req, res) => {
   if (!process.env.ELEVENLABS_VOZ || !process.env.CF_D1_TOKEN) { res.status(503).json({ ok: false, falta: 'llaves' }); return; }
 
   const decir = pedazos(frase.mostrar, frase.decir).map(p => p.decir).join('');
-  const clave = `${c}:${f}:${frase.toma}:` + crypto.createHash('sha1').update(grupo.voz + '|' + decir).digest('hex').slice(0, 12);
+  // Cada grupo puede traer sus propios ajustes de voz (por ejemplo, más tranquila). Si los trae, entran en la clave:
+  // al cambiarlos se graba de nuevo sola. Los grupos sin ajustes propios conservan sus grabaciones aprobadas.
+  const ajustes = grupo.ajustes || AJUSTES;
+  const huella = grupo.voz + '|' + decir + (grupo.ajustes ? '|' + JSON.stringify(grupo.ajustes) : '');
+  const clave = `${c}:${f}:${frase.toma}:` + crypto.createHash('sha1').update(huella).digest('hex').slice(0, 12);
   try {
     await asegurarTabla();
     let fila = (await d1('SELECT audio, palabras FROM voces WHERE clave = ?', [clave]))[0];
@@ -86,7 +90,7 @@ module.exports = async (req, res) => {
       const r = await fetch(`https://api.elevenlabs.io/v1/text-to-speech/${grupo.voz}/with-timestamps?output_format=mp3_44100_64`, {
         method: 'POST',
         headers: { 'xi-api-key': process.env.ELEVENLABS_VOZ, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ text: decir, model_id: MODELO, voice_settings: AJUSTES, language_code: 'es' }),
+        body: JSON.stringify({ text: decir, model_id: MODELO, voice_settings: ajustes, language_code: 'es' }),
       });
       if (!r.ok) {
         console.log('VOZ-ELEVENLABS', r.status, (await r.text()).slice(0, 300));
