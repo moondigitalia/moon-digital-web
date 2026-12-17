@@ -82,6 +82,26 @@
   ],
   "redirects": [
     {
+      "source": "/universidad-naciones/sitio",
+      "destination": "https://uninaciones-web.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/universidad-naciones/sitio/",
+      "destination": "https://uninaciones-web.vercel.app/",
+      "permanent": false
+    },
+    {
+      "source": "/universidad-naciones/asistente",
+      "destination": "https://uninaciones-web.vercel.app/asistente/",
+      "permanent": false
+    },
+    {
+      "source": "/universidad-naciones/asistente/",
+      "destination": "https://uninaciones-web.vercel.app/asistente/",
+      "permanent": false
+    },
+    {
       "source": "/centro",
       "destination": "/tablero",
       "permanent": false
