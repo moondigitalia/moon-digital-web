@@ -1,0 +1,192 @@
+# Universidad de las Naciones · Planes de estudio (materias por periodo)
+
+## Licenciatura en Administración de Empresas
+- Cuatrimestre 1: Introducción a la administración, Metodología de la investigación, Innovación y desarrollo de modelos de negocios, Taller de redacción profesional, Inglés I
+- Cuatrimestre 2: Contabilidad I, Introducción a la economía, Probabilidad y estadística, Desarrollo de liderazgo, Inglés II
+- Cuatrimestre 3: Microeconomía, Matemáticas financieras, Contabilidad II, Pensamiento crítico, Inglés III
+- Cuatrimestre 4: Productividad y control de calidad, Educación ambiental, Contabilidad de costos, Estrategias para generar riqueza, Inglés IV
+- Cuatrimestre 5: Proceso administrativo, Desarrollo de las bellas artes, Administración funcional, Estadística para la toma de decisiones en mercadotecnia, Inglés V
+- Cuatrimestre 6: Análisis de la información financiera, Administración financiera, Comportamiento organizacional y desarrollo del talento humano, Creación de empresas, Tecnología de la información para los negocios
+- Cuatrimestre 7: Derecho del trabajo y seguro social, Macroeconomía, Consultoría administrativa, Plan de negocios, Diseño y estructuras organizacionales
+- Cuatrimestre 8: Mercadotecnia estratégica, Comercio internacional, Alta dirección, Obligaciones fiscales, Estrategias generales y de administración
+- Cuatrimestre 9: Financiamiento e inversión, Análisis y administración de la cadena de valor, Mercados financieros, Mercadotecnia empresarial, Proyecto de vida
+- Cuatrimestre 10: Seminario de inversión, Proyectos de inversión, Simulación de negocios, Ética profesional, Desarrollo e imagen profesional
+
+## Licenciatura en Comercio Exterior y Aduanas
+- Cuatrimestre 1: Introducción al comercio exterior, Técnicas de investigación, Transporte internacional, Derecho aduanero, Inglés I
+- Cuatrimestre 2: Desarrollo de liderazgo, Desarrollo de las bellas artes, Taller de ortografía, Comercio internacional, Inglés II
+- Cuatrimestre 3: Mercadotecnia internacional, Estrategias para generar riqueza, Envases y embalajes, Operación aduanera, Inglés III
+- Cuatrimestre 4: Probabilidad y estadística, Ética profesional, Taller de redacción, Derecho mercantil, Inglés IV
+- Cuatrimestre 5: Modelos estadísticos para la toma de decisiones, Consultoría administrativa, Microeconomía, Economía internacional y desarrollo económico, Inglés V
+- Cuatrimestre 6: Técnicas de negociación, Derecho internacional, Macroeconomía, Pensamiento crítico, Sistema arancelario aduanal
+- Cuatrimestre 7: Logística y tráfico, Modalidades internacionales de pago, Tratados de libre comercio, Ventas internacionales, Comercio electrónico
+- Cuatrimestre 8: Política exterior de México, Ley de comercio exterior, Contratos internacionales, Planeación estratégica, Legislación aduanera
+- Cuatrimestre 9: Políticas económicas internacionales, Comercio exterior de México, Normas y sistemas de calidad internacional, Trámites y documentación para la importación y exportación, Administración de empresas de comercio exterior
+- Cuatrimestre 10: Logística internacional, Seminario de investigación, Ética en los negocios, Educación ambiental, Desarrollo e imagen profesional
+
+## Licenciatura en Comunicación y Publicidad
+- Cuatrimestre 1: Teorías de la comunicación, Metodología de la investigación, Fundamentos del diseño, Taller de redacción profesional, Inglés I
+- Cuatrimestre 2: Teoría y manejo del color, Semiología, Taller de fotografía digital, Desarrollo de liderazgo, Inglés II
+- Cuatrimestre 3: Taller de creatividad, Diseño publicitario, Mercadotecnia y comunicación publicitaria, Pensamiento crítico, Inglés III
+- Cuatrimestre 4: Introducción a la publicidad, Educación ambiental, Relaciones públicas, Estrategias para generar riqueza, Inglés IV
+- Cuatrimestre 5: Publicidad multimedia, Desarrollo de las bellas artes, Diseño de sistemas de identidad institucional, Estadística para la toma de decisiones en mercadotecnia, Inglés V
+- Cuatrimestre 6: Manejo de medios, Comunicación publicitaria y responsabilidad social, Gestión de la comunicación en entornos digitales, Creación de empresas, Periodismo en la era digital
+- Cuatrimestre 7: Comunicación política y mercadotecnia electoral, Producción de radio, Gestión de marcas, Plan de negocios, Presupuesto y costos de publicidad
+- Cuatrimestre 8: Comunicación organizacional, Innovación publicitaria y medios alternativos, Investigación de mercados y comportamiento del consumidor, Obligaciones fiscales, Producción de televisión
+- Cuatrimestre 9: Opinión pública, medios y democracia, Marco legal de la comunicación y la publicidad en México, Guionismo y narrativas audiovisuales, Mercadotecnia empresarial, Proyecto de vida
+- Cuatrimestre 10: Seminario de investigación, Publicidad y mercadotecnia 4.0, Diseño y desarrollo de campañas publicitarias, Ética profesional, Desarrollo e imagen profesional
+
+## Licenciatura en Contaduría Pública
+- Cuatrimestre 1: Introducción a la contabilidad, Metodología de la investigación, Innovación y desarrollo de modelos de negocios, Taller de redacción profesional, Inglés I
+- Cuatrimestre 2: Contabilidad I, Introducción a la economía, Probabilidad y estadística, Desarrollo de liderazgo, Inglés II
+- Cuatrimestre 3: Microeconomía, Matemáticas financieras, Contabilidad II, Pensamiento crítico, Inglés III
+- Cuatrimestre 4: Productividad y control de calidad, Educación ambiental, Contabilidad de costos, Estrategias para generar riqueza, Inglés IV
+- Cuatrimestre 5: Proceso administrativo, Desarrollo de las bellas artes, Contabilidad fiscal, Estadística para la toma de decisiones en mercadotecnia, Inglés V
+- Cuatrimestre 6: Análisis de la información financiera, Administración financiera, Comportamiento organizacional y desarrollo del talento humano, Creación de empresas, Tecnología de la información para los negocios
+- Cuatrimestre 7: Derecho del trabajo y seguridad social, Macroeconomía, Taller de costos, Plan de negocios, Auditoría
+- Cuatrimestre 8: Auditoría II, Comercio internacional, Alta dirección, Obligaciones fiscales, Derecho mercantil
+- Cuatrimestre 9: Auditoría III, Taller fiscal, Impuestos, Mercadotecnia empresarial, Proyecto de vida
+- Cuatrimestre 10: Seminario de investigación, Reexpresión de estados financieros, Impuestos II, Ética profesional, Desarrollo e imagen profesional
+
+## Licenciatura en Derecho
+- Cuatrimestre 1: Derecho romano, Metodología de la investigación, Introducción al estudio del derecho, Taller de redacción profesional, Inglés I
+- Cuatrimestre 2: Teoría política y constitucional, Derecho civil I, Derecho constitucional, Desarrollo de liderazgo, Inglés II
+- Cuatrimestre 3: Teoría general del proceso, Derecho penal I, Derecho procesal constitucional, Pensamiento crítico, Inglés III
+- Cuatrimestre 4: Derecho civil II, Educación ambiental, Derecho penal II, Estrategias para generar riqueza, Inglés IV
+- Cuatrimestre 5: Derecho procesal penal, Desarrollo de las bellas artes, Derecho civil III, Estadística para la toma de decisiones en mercadotecnia, Inglés V
+- Cuatrimestre 6: Derecho administrativo, Derecho del trabajo, Derecho mercantil, Creación de empresas, Derecho penal III
+- Cuatrimestre 7: Derecho procesal administrativo, Derecho de la seguridad social, Derecho internacional público, Plan de negocios, Derecho procesal civil
+- Cuatrimestre 8: Derecho financiero, Derecho internacional privado, Derecho electoral, Obligaciones fiscales, Derecho notarial y registral
+- Cuatrimestre 9: Derecho informático y electrónico, Derecho procesal mercantil, Sociedades mercantiles, Mercadotecnia empresarial, Proyecto de vida
+- Cuatrimestre 10: Seminario de investigación, Criminología y criminalística, Concursos mercantiles, Ética profesional, Desarrollo e imagen profesional
+
+## Licenciatura en Diseño y Mercadotecnia de la Moda
+- Cuatrimestre 1: Historia del vestido, Metodología de la investigación, Fundamentos del diseño, Taller de redacción profesional, Inglés I
+- Cuatrimestre 2: Teoría y manejo del color, Dibujo e ilustración de figurín, Patrones y acabados básicos, Desarrollo de liderazgo, Inglés II
+- Cuatrimestre 3: Taller de creatividad, Diseño y confección de ropa infantil, Transformación de patrones y ensambles, Pensamiento crítico, Inglés III
+- Cuatrimestre 4: Textiles, Educación ambiental, Diseño y confección de ropa casual y deportiva, Estrategias para generar riqueza, Inglés IV
+- Cuatrimestre 5: Mercadotecnia de la moda, Desarrollo de las bellas artes, Diseño y confección de trajes de baño y lencería, Estadística para la toma de decisiones en mercadotecnia, Inglés V
+- Cuatrimestre 6: Moda contemporánea, Graduación de patrones, Diseño y confección de ropa de etiqueta, Creación de empresas, Nuevas tecnologías aplicadas al diseño de modas
+- Cuatrimestre 7: Producción industrial de la moda, Diseño y elaboración de accesorios y complementos, Gestión de marcas, Plan de negocios, Taller de alta costura
+- Cuatrimestre 8: Indumentaria y moda contemporánea de México, Diseño de moda alternativa y sustentable, Taller de sastrería y diseño de moda masculina, Obligaciones fiscales, Análisis de tendencias
+- Cuatrimestre 9: Desarrollo de colección I, Escaparatismo, Promoción y eventos de moda, Mercadotecnia empresarial, Proyecto de vida
+- Cuatrimestre 10: Seminario de investigación, Portafolio profesional, Desarrollo de colección II, Ética profesional, Desarrollo e imagen profesional
+
+## Licenciatura en Educación
+- Cuatrimestre 1: Historia de la educación, Metodología de la investigación, Teorías del aprendizaje, Taller de redacción profesional, Inglés I
+- Cuatrimestre 2: Sociología de la educación, Didáctica general, Antropología de la educación, Desarrollo de liderazgo, Inglés II
+- Cuatrimestre 3: Bases filosóficas de la educación, Psicología educativa, Planeación didáctica, Pensamiento crítico, Inglés III
+- Cuatrimestre 4: Matemáticas básicas, Educación ambiental, Desarrollo de la creatividad, Estrategias para generar riqueza, Inglés IV
+- Cuatrimestre 5: Pedagogías contemporáneas, Desarrollo de las bellas artes, Planeación y evaluación institucional, Estadística para la toma de decisiones en mercadotecnia, Inglés V
+- Cuatrimestre 6: Diseño y desarrollo curricular, Uso didáctico de la tecnología, Estilos de aprendizaje, Creación de empresas, Aprendizaje en la infancia
+- Cuatrimestre 7: Psicopedagogía, Evaluación curricular, Bases de la neurodidáctica, Plan de negocios, Aprendizaje en la adolescencia
+- Cuatrimestre 8: Educación inclusiva, Epistemología de la educación, Problemas sociales, económicos y políticos de México, Obligaciones fiscales, Aprendizaje en la edad adulta
+- Cuatrimestre 9: Economía de la educación, Coeducación, Gestión de instituciones educativas, Mercadotecnia empresarial, Proyecto de vida
+- Cuatrimestre 10: Seminario de investigación, Administración educativa, Evaluación de proyectos educativos, Ética profesional, Desarrollo e imagen profesional
+
+## Licenciatura en Finanzas
+- Cuatrimestre 1: Introducción a las finanzas, Metodología de la investigación, Contabilidad, Taller de redacción profesional, Inglés I
+- Cuatrimestre 2: Contabilidad financiera, Introducción a la economía, Probabilidad y estadística, Desarrollo de liderazgo, Inglés II
+- Cuatrimestre 3: Microeconomía, Matemáticas financieras, Legislación fiscal, Pensamiento crítico, Inglés III
+- Cuatrimestre 4: Matemáticas para economía, Educación ambiental, Contabilidad de costos, Estrategias para generar riqueza, Inglés IV
+- Cuatrimestre 5: Proceso administrativo, Desarrollo de las bellas artes, Contabilidad fiscal, Estadística para la toma de decisiones en mercadotecnia, Inglés V
+- Cuatrimestre 6: Análisis de la información financiera, Administración financiera, Comportamiento organizacional y desarrollo del talento humano, Creación de empresas, Tecnología de la información para los negocios
+- Cuatrimestre 7: Derecho del trabajo y seguridad social, Macroeconomía, Taller de costos, Plan de negocios, Auditoría
+- Cuatrimestre 8: Auditoría II, Comercio exterior, Alta dirección, Obligaciones fiscales, Finanzas internacionales
+- Cuatrimestre 9: Auditoría III, Taller fiscal, Impuestos I, Mercadotecnia empresarial, Proyecto de vida
+- Cuatrimestre 10: Seminario de investigación, Análisis integral de riesgos, Impuestos II, Ética profesional, Desarrollo e imagen profesional
+
+## Licenciatura en Ingeniería Industrial
+- Cuatrimestre 1: Introducción a la administración, Metodología de la investigación, Introducción a la ingeniería industrial, Taller de redacción profesional, Inglés I
+- Cuatrimestre 2: Contabilidad y contabilidad de costos, Álgebra lineal, Probabilidad y estadística, Desarrollo de liderazgo, Inglés II
+- Cuatrimestre 3: Cálculo vectorial, Matemáticas financieras, Química general, Pensamiento crítico, Inglés III
+- Cuatrimestre 4: Física, Educación ambiental, Método numérico, Estrategias para generar riqueza, Inglés IV
+- Cuatrimestre 5: Ergonomía y estudio del trabajo, Desarrollo de las bellas artes, Programación lineal, Estadística para la toma de decisiones en mercadotecnia, Inglés V
+- Cuatrimestre 6: Dibujo asistido por computadora, Cálculo diferencial, Programación matemática, Creación de empresas, Modelos de decisión
+- Cuatrimestre 7: Derecho del trabajo y seguridad social, Cálculo integral, Procesos de manufactura, Control de calidad, Plan de negocios
+- Cuatrimestre 8: Instalaciones industriales, Recursos humanos, Modelos de optimización, Obligaciones fiscales, Gestión y diseño de la cadena de suministro
+- Cuatrimestre 9: Administración de operaciones, Logística y administración de inventarios, Manufactura esbelta, Mercadotecnia empresarial, Proyecto de vida
+- Cuatrimestre 10: Seminario de investigación, Innovación tecnológica, Proyecto de inversión, Ética profesional, Desarrollo e imagen profesional
+
+## Licenciatura en Mercadotecnia
+- Cuatrimestre 1: Introducción a la mercadotecnia, Metodología de la investigación, Innovación y desarrollo de modelos de negocios, Taller de redacción profesional, Inglés I
+- Cuatrimestre 2: Innovación y desarrollo creativo, Semiología, Probabilidad y estadística, Desarrollo de liderazgo, Inglés II
+- Cuatrimestre 3: Microeconomía, Diseño publicitario, Diseño de gestión de marca, Pensamiento crítico, Inglés III
+- Cuatrimestre 4: Productividad y control de calidad, Educación ambiental, Relaciones públicas, Estrategias para generar riqueza, Inglés IV
+- Cuatrimestre 5: Presentación multimedia, Desarrollo de las bellas artes, Análisis de mercado, Estadística para la toma de decisiones en mercadotecnia, Inglés V
+- Cuatrimestre 6: Manejo de medios, Administración financiera, Comportamiento organizacional y desarrollo del talento humano, Creación de empresas, Tecnología de la información para los negocios
+- Cuatrimestre 7: Derecho del trabajo y seguridad social, Macroeconomía, Mercadotecnia política, Plan de negocios, Presupuesto y costo de publicidad
+- Cuatrimestre 8: Mercadotecnia estratégica, Publicidad en medios alternativos, Alta dirección, Obligaciones fiscales, Evaluación y seguimiento publicitario
+- Cuatrimestre 9: Financiamiento e inversión, Análisis y administración de la cadena de valor, Estrategias de imagen y publicidad, Mercadotecnia empresarial, Proyecto de vida
+- Cuatrimestre 10: Seminario de investigación, Nuevas tendencias del marketing, Simulación de negocios, Ética profesional, Desarrollo e imagen profesional
+
+## Licenciatura en Relaciones Internacionales
+- Cuatrimestre 1: Introducción a las relaciones internacionales, Metodología de la investigación, Introducción al estudio del derecho, Taller de redacción profesional, Inglés I
+- Cuatrimestre 2: Teoría política y constitucional, Problemas sociales, económicos y políticos de México, Teoría de las relaciones internacionales, Desarrollo de liderazgo, Inglés II
+- Cuatrimestre 3: Sistemas microeconómicos y macroeconómicos, Estrategias de negociación, América Latina, América del Norte y el Caribe, Pensamiento crítico, Inglés III
+- Cuatrimestre 4: Análisis de política exterior, Educación ambiental, Asia y Pacífico, Estrategias para generar riqueza, Inglés IV
+- Cuatrimestre 5: Comercio internacional, Desarrollo de las bellas artes, África y Medio Oriente, Estadística para la toma de decisiones en mercadotecnia, Inglés V
+- Cuatrimestre 6: Relaciones públicas y protocolo comercial, Derecho del trabajo, Finanzas internacionales, Creación de empresas, Mercados financieros
+- Cuatrimestre 7: Comercio exterior de México, Administración de negocios internacionales, Derecho internacional público, Plan de negocios, Política económica de México
+- Cuatrimestre 8: Derecho financiero, Derecho internacional privado, Derecho diplomático y consular, Obligaciones fiscales, Europa contemporánea
+- Cuatrimestre 9: Derecho informático y electrónico, Alta dirección, Sociedades mercantiles, Mercadotecnia empresarial, Proyecto de vida
+- Cuatrimestre 10: Seminario de investigación, Amenazas a la seguridad nacional, Mercados financieros, Ética profesional, Desarrollo e imagen profesional
+
+## Maestría en Ciencias de la Administración
+- Cuatrimestre 1: Redacción de textos científicos y académicos, Teorías de la administración, Desarrollo de habilidades directivas, Metodología avanzada de la investigación I
+- Cuatrimestre 2: Economía gerencial, Mercadotecnia digital, Negocios de excelencia y calidad total, Metodología avanzada de la investigación II
+- Cuatrimestre 3: Administración financiera, Administración estratégica, Sistemas de información e innovación empresarial, Metodología y técnicas de investigación de mercados
+- Cuatrimestre 4: Administración de recursos humanos, Comercio electrónico, Sustentabilidad corporativa, Formulación y evaluación de proyectos de inversión
+
+## Maestría en Ciencias de la Educación y la Comunicación
+- Cuatrimestre 1: Redacción de textos científicos y académicos, Tecnologías aplicadas a la educación, Estrategias didácticas innovadoras, Metodología avanzada de la investigación I
+- Cuatrimestre 2: Teorías contemporáneas del aprendizaje, Teorías de la comunicación, Innovación y creatividad en ambientes de aprendizaje, Metodología avanzada de la investigación II
+- Cuatrimestre 3: Diseño y evaluación curricular, Fundamentos de la investigación educativa, Comunicación educativa, Educación socioemocional e inclusiva
+- Cuatrimestre 4: Evaluación de instituciones educativas, La comunicación digital en la sociedad del conocimiento, Psicología educativa, Diseño de ambientes digitales de aprendizaje
+
+## Maestría en Ciencias Jurídicas y Sociales
+- Cuatrimestre 1: Redacción de textos científicos y académicos, Derechos humanos, Derecho familiar, Metodología avanzada de la investigación I
+- Cuatrimestre 2: Derecho de la propiedad intelectual, Sistemas políticos contemporáneos, Derecho contractual nacional e internacional, Metodología avanzada de la investigación II
+- Cuatrimestre 3: Fundamentos de la investigación social, Estudios sociales contemporáneos, Derecho mercantil electrónico, Derecho tributario
+- Cuatrimestre 4: Sistema especializado en combate a la corrupción, Derecho ambiental, Derecho electoral, Amparo en materia civil y mercantil
+
+## Maestría en Derecho Penal y Juicio Oral
+- Cuatrimestre 1: Redacción de textos científicos y académicos, Principios y garantías del sistema penal acusatorio, Juicio oral, Metodología avanzada de la investigación I
+- Cuatrimestre 2: Teoría del caso y teoría del delito, Argumentación jurídica y técnicas de persuasión, La investigación en el sistema penal acusatorio, Metodología avanzada de la investigación II
+- Cuatrimestre 3: Las pruebas en el sistema penal acusatorio, Audiencias del juicio oral I, Audiencias del juicio oral II, Medios alternativos de solución de conflictos
+- Cuatrimestre 4: Amparo, Ejecución de penas y medidas de seguridad, Lógica jurídica, Temas de investigación en el sistema penal acusatorio y oral
+
+## Maestría en Ingeniería de Negocios
+- Cuatrimestre 1: Redacción de textos científicos y académicos, Planeación estratégica de las tecnologías de la información, Administración de la producción, Metodología avanzada de la investigación I
+- Cuatrimestre 2: Gestión de calidad total, Administración estratégica, Análisis e interpretación de la información financiera, Metodología avanzada de la investigación II
+- Cuatrimestre 3: Gestión integral de proyectos, Ingeniería del factor humano, Administración de riesgos, Mercadotecnia digital
+- Cuatrimestre 4: Herramientas para la toma de decisiones, Comportamiento humano en las organizaciones, Ingeniería de la productividad, Sustentabilidad corporativa
+
+## Maestría en Marketing de Servicios
+- Cuatrimestre 1: Redacción de textos científicos y académicos, Fundamentos de la mercadotecnia de servicios, Diseño de estrategias de mercadotecnia enfocada en los servicios, Metodología avanzada de la investigación I
+- Cuatrimestre 2: Gestión integral de proyectos empresariales de servicio, Sistemas de información e innovación empresarial, Planeación estratégica de la mercadotecnia de servicios, Metodología avanzada de la investigación II
+- Cuatrimestre 3: Gestión de recursos humanos en organizaciones de servicios, Mercadotecnia digital, Mercadotecnia 3.0 aplicada a los servicios, Investigación de mercados para las organizaciones de servicios
+- Cuatrimestre 4: Gestión de la calidad en empresas de servicios, Comunicación y promoción en mercadotecnia de servicios, Principios de la mercadotecnia socialmente responsable, Sustentabilidad corporativa
+
+## Maestría en Nuevas Tecnologías para la Educación
+- Cuatrimestre 1: Redacción de textos científicos y académicos, Corrientes pedagógicas contemporáneas, Tendencias globales de la educación, Metodología avanzada de la investigación I
+- Cuatrimestre 2: Fundamentos de la educación en línea virtual, Diseño instruccional en entornos virtuales, Tecnología e integración curricular inclusiva, Metodología avanzada de la investigación II
+- Cuatrimestre 3: Plataformas digitales y redes sociales en educación, Gamificación en entornos educativos, Evaluación de instituciones educativas, Integración de aplicaciones para fines didácticos
+- Cuatrimestre 4: Administración y gestión de instituciones educativas, Competencias digitales y sociedad del conocimiento, Tecnologías e innovación en educación, Formulación y evaluación de proyectos de inversión
+
+## Doctorado en Ciencias Jurídicas, Administrativas y de la Educación
+- Semestre 1: Seminario de temas del área jurídica, Seminario de temas del área administrativa, Seminario de temas del área educativa
+- Semestre 2: Metodología de la investigación científica, Redacción de textos científicos, Seminario de titulación
+- Semestre 3: Seminario de titulación II, Estadística aplicada a la investigación
+- Semestre 4: Seminario de titulación III, Ética y desarrollo profesional en la investigación
+
+## Carrera técnica en Estilismo Profesional y Diseño de Imagen
+- Cuatrimestre 1: Técnica y tricología capilar, Diagnóstico del cabello y protocolo del cliente, Cepillados y estilizados, Alto peinado, Extensiones y postizos
+- Cuatrimestre 2: Visagismo y diseño de cejas, Manicura y pedicura, Uñas de acrílico y gel, Masajes, Epilación, Cosmetología
+- Cuatrimestre 3: Tratamientos capilares y keratina, Colorimetría
+- Cuatrimestre 4: Maquillaje profesional, Face painting, Técnicas de corte, Barbería
+- Cuatrimestre 5: Permacología, Diseño de imagen, Portafolio profesional, Administración y gestión de salas de belleza
+
+## Diplomado Chef Repostero
+- Panadería: Baguette, Pan de caja, Roles de canela, Pan de pizza, Donas, Mantecadas, Conchas, Rosca de Reyes, Croissant, Pan de campo, Pan brioche, Moño, Focaccia, Pelonas, Panqué de chocolate, Pan de muerto, Pan de chorizo
+- Repostería y pastelería: Hojaldras, Strudel de manzana, Tarta frangipane, Pay de piña, Galletas de mantequilla, Choux, Brazo gitano, Pastel de fresas con crema, Pastel de moka, Pastel Sacher, Fraisier, Cheesecake, Pastel de coco, Pastel trufa, Volovanes, Mil hojas, Tarta de frutas, Pay de limón, Galletas de chispas, Éclairs, Tronco navideño, Pastel tres leches, Cupcakes, Pastel de zanahoria, Macarons, Fondant, Crepas, Tiramisú
