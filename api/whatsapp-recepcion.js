@@ -316,7 +316,7 @@ module.exports = async (req, res) => {
       const conf = Object.fromEntries(filas.map((f) => [f.clave, f.valor]));
       const cfg = JSON.parse(conf.whatsapp || '{}');
       const negocio = JSON.parse(conf.negocio || '{}');
-      const ultimo = (await sql(bd, "SELECT id, quien, detalle FROM mensajes WHERE telefono = ? ORDER BY id DESC LIMIT 1", [tel]))[0];
+      const ultimo = (await sql(bd, "SELECT id, quien, detalle FROM mensajes WHERE telefono = ? AND quien NOT IN ('negocio-auto','negocio-aviso') ORDER BY id DESC LIMIT 1", [tel]))[0];
       // Solo si lo último del chat sigue siendo ESE mensaje de Sofía (nadie contestó, nadie del negocio escribió)
       // y ese mensaje no era ya un seguimiento: máximo un recordatorio, nunca una cadena.
       let yaEra = false; try { yaEra = !!JSON.parse((ultimo || {}).detalle || '{}').seguimiento; } catch (e) {}
@@ -359,7 +359,15 @@ module.exports = async (req, res) => {
         // Solo cuenta como "lo atiende una persona" lo que de verdad escribió o mandó alguien
         // (texto, foto, audio, documento…). Reacciones, ediciones y avisos del sistema no callan a Sofía.
         const real = ev.texto || ['image', 'audio', 'video', 'document', 'sticker', 'location', 'contacts', 'voice'].includes(ev.clase);
-        await sql(bd, 'INSERT OR IGNORE INTO mensajes (wamid, telefono, quien, texto, prueba, detalle) VALUES (?, ?, ?, ?, ?, ?)', [ev.id, ev.de, real ? 'negocio' : 'negocio-aviso', ev.texto || `[${ev.clase}]`, prueba ? 1 : 0, JSON.stringify({ clase: ev.clase })]);
+        // Los mensajes automáticos de la app (ausencia, bienvenida, catálogo) no son una persona contestando:
+        // llegan a segundos del mensaje del paciente o repiten un texto que la app ya mandó antes.
+        let quien = real ? 'negocio' : 'negocio-aviso';
+        if (real && ev.texto) {
+          const rapido = await sql(bd, "SELECT 1 FROM mensajes WHERE telefono = ? AND quien = 'paciente' AND creado > strftime('%Y-%m-%dT%H:%M:%SZ','now','-20 seconds') LIMIT 1", [ev.de]);
+          const repetido = ev.texto.length >= 40 ? await sql(bd, "SELECT 1 FROM mensajes WHERE quien IN ('negocio','negocio-auto') AND texto = ? AND (wamid IS NULL OR wamid <> ?) LIMIT 1", [ev.texto, ev.id || '']) : [];
+          if (rapido.length || repetido.length) quien = 'negocio-auto';
+        }
+        await sql(bd, 'INSERT OR IGNORE INTO mensajes (wamid, telefono, quien, texto, prueba, detalle) VALUES (?, ?, ?, ?, ?, ?)', [ev.id, ev.de, quien, ev.texto || `[${ev.clase}]`, prueba ? 1 : 0, JSON.stringify({ clase: ev.clase })]);
         hechos.push('negocio');
         continue;
       }
